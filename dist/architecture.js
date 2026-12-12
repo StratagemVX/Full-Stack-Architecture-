@@ -33,7 +33,86 @@ Capacity & cost|38|Handle 120 requests each second|Demand,Instances,Headroom|Mea
 Defend your own design|34|Plan an independent service|Brief,Design,Review|Choose a real user and a measurable outcome. State what you will leave out.~Draw a path from that user to the stored result. Name the access rule and the failure response.~Stress the design, export it and ask a peer to challenge a decision before implementation.|A reusable template speeds a first draft. Starting blank tests whether you can choose components independently.|The diagram looks complete but nobody can explain what happens if storage fails.|Rehearse the failure and write a testable recovery plan.|Add more icons to the diagram
 `.trim().split('\n').map(r=>r.split('|'))
 
-const labs=['Path','Plan','Canvas','Data & API','Operations','Review']
+const decisions=`
+SQL|Document storage|Join customer, booking and payment records with foreign keys|Read a whole product description with varying optional fields|Relationships and constraints are central. Complex joins may cost more.|Related details can live together. Duplicated facts need a consistency strategy.|10
+PostgreSQL|MongoDB|Prevent overlapping room reservations with a database range constraint|Store a catalogue of nested device configurations using the team’s existing document model|Range constraints fit this booking rule. Plan indexes and migration work.|Nested documents fit the current access pattern. Validate shapes and avoid unbounded arrays.|11
+REST|GraphQL|Cache a common public catalogue response at a standard URL|Let several clients request different combinations of fields in one operation|Resource URLs fit ordinary HTTP caching. Clients may need more than one request.|Clients select fields. Bound query complexity and check access per resource.|8
+REST request|WebSocket|Request a receipt once on demand|Exchange rapid messages in both directions during a game|One request has a clear completion. Frequent polling adds overhead.|An open connection avoids repeated setup. Reconnect and replay missed messages.|17
+WebSocket|Server-sent events|Both participants edit a shared document continuously|Stream progress from the server to a browser over a single one-way feed|Two-way messages support collaboration. Order updates and handle reconnections.|The browser receives a stream. Send commands separately with HTTP.|17
+Server session|Signed access token|Immediately invalidate a stolen session reference centrally|Verify short-lived claims locally at several services without a central read per request|A shared session store enables revocation but adds a dependency.|Verify issuer, audience, signature and expiry. Immediate revocation needs additional state. JWT is a token format.|12
+Single deployment|Microservices|A small team needs simple local transactions|Separate teams need independent releases and sharply different scaling|Fewer network hops simplify operations. The whole app is released together.|Teams gain isolation but need timeouts, tracing and recovery plans.|26
+Scale up|Scale out|A memory-bound job fits comfortably on one larger host|Keep serving stateless traffic when one copy fails|A larger machine is simple but still a failure point.|Multiple copies improve availability. Share durable state and monitor the database.|28
+Redis cache|Durable database|Reuse a popular search result for 30 seconds|Keep the authoritative record of a confirmed purchase|A memory cache can lower latency. Define expiry and a fallback on a miss.|Transactions protect the durable record. Plan backups and restore tests.|18
+CDN|Origin service|Reuse the same public cover image close to many readers|Verify the latest private invoice at the authoritative source|Edge delivery saves origin bandwidth. Invalidate outdated assets.|The service checks ownership and freshness but carries the request load.|16
+Containers|Virtual machines|Package several applications that share a host kernel|Run a workload that needs a separate guest kernel|Images bundle runtime files and start quickly. Host-kernel compatibility matters.|A full guest OS adds flexibility and isolation at a memory and startup cost.|24
+Managed functions|Resident servers|Run short image jobs in unpredictable bursts|Maintain a long-lived process with steady traffic and fine control over connections|Pay for invocations under many pricing models. Check startup time and runtime limits.|Always-on capacity can be predictable. Maintain and scale the process.|25
+Polling|Webhooks|A legacy provider only exposes a status endpoint|A partner supports signed notifications when an order changes|Scheduled reads are easy to retry. Select an interval that bounds staleness and cost.|Events reduce empty requests. Verify the sender and deduplicate retries.|8
+Synchronous|Asynchronous|Confirm immediately whether a seat was reserved|Generate a weekly report that takes several minutes|The caller gets a final result but waits for the dependency.|Return a job ID promptly. Track progress and failures separately.|19
+Server rendering|Client rendering|Show personalized HTML in the first response|Keep an already loaded interactive dashboard updating in the browser|The server prepares markup for each request. A static build can precompute shared pages instead.|A browser can update local state without reloading. Budget download and rendering time.|6
+Modular monolith|Distributed services|Preserve domain boundaries inside a single release|Isolate search outages from a checkout team’s release schedule|Define module interfaces and keep cross-module writes explicit.|Network boundaries help isolate work. Use reliable events and tolerate delays.|4
+`.trim().split('\n').map(s=>s.split('|'))
+function compareLab(){
+ main.innerHTML='<h1>Which design fits?</h1><p>Make a choice for a specific constraint. Then switch the requirement and see when the other design becomes useful.</p>'+select('pairA','Technology comparison',decisions.map(([a,b])=>a+' / '+b))+'<div id="choiceA"></div>'
+ let task=0
+ function draw(){
+  const j=num('pairA'),r=decisions[j]
+  $('#choiceA').innerHTML='<div class="noteA"><small>DESIGN BRIEF</small><h2>'+esc(r[2+task])+'</h2></div><div class="formsA">'+[0,1].map(k=>'<section><h2>'+esc(r[k])+'</h2>'+btn('Choose '+r[k],'choose'+k)+'<p class="answerA"></p></section>').join('')+'</div><p id="choiceResult" role="status"></p><div class="lineA">'+btn('Switch requirement','switch')+link('Explore this topic →','level',r[6])+'</div>'
+ }
+ $('#pairA').onchange=()=>{task=num('pairA')%2;draw()}
+ active=op=>{
+  if(op==='switch'){task=1-task;return draw()}
+  const r=decisions[num('pairA')]
+  document.querySelectorAll('.answerA').forEach((x,k)=>x.textContent=r[4+k])
+  $('#choiceResult').textContent=(+op.at(-1)===task?'✓ Good fit. ':'Reconsider this constraint. ')+r[task]+' fits this brief. '+r[4+task]
+ }
+ draw()
+}
+const evidence=`
+list.txt · saved 2 items|RAM · 2 items + 1 unsaved edit|Restart · 2 saved items remain
+shop.test → 192.0.2.1|TCP 443 → TLS established|GET /products → 200 OK
+GET /shop|Shared HTML · 1 cached copy|Private cart · customer 7
+Need · lunch before class|Rule · 1 portion remaining|Receipt P24 · 0 portions left
+Team · 2 people|1 release or 4 services?|Record decision · 1 release
+Click · add book 42 twice|Items · [42, 42]|Badge · 2
+article → image + button|Image box · 240 × 180|Paint · button stays at y = 180
+POST /discount · book 42|₹250 less 10%|Stored total · ₹225
+GET /orders/81|Order 81 · packed|Webhook · order.shipped
+POST /orders · key buy-81|Saved 81 · reply lost|Retry buy-81 → same order 81
+Customers · id 7|Orders · 81 and 82 → customer 7|Lines · 81 → book 42 × 2
+Book 42 · stock 1|Buyer A · 1 → 0|Buyer B · 409 · stock remains 0
+Visitor · signed out|Provider · identity verified|Session · expires in 15 min
+Mira · user 7|Order 81 · owner 7|7 matches 7 → 200 OK
+Review · 42 characters|Validated · limit 200|Rendered as text · 1 review
+Book 42 × 2|201 · total 500|Receipt · ₹500
+Cover · 2 MB|Thumbnail · 48 KB|Public edge copy · 48 KB
+Courier · event 81|Delivered · 81 then 80|Map · 81 retained
+GET /books/42|Miss → fetch → store|Second read · hit · 0 extra origin reads
+Paid · order 81|Queued · receipt 81|Sent once · queue 0
+Rule · stock > 0|2 attempts · 1 seat|1 success · 1 conflict
+P95 · 2.1 seconds|Request R7 · DB 1.8 seconds|Log R7 · inspect query plan
+Branch · returns|Pull request · tests passed|Main · updated policy
+Build · release 12|Staging · smoke test passed|Public host · release 12
+Image · v13|5% traffic · errors rising|Rollback · v12 at 100%
+Incoming · 80 requests/s|Two copies · 40 requests/s each|One shared session store
+Product page · book 42|Checkout · stock 0|Search index · update pending
+Deletion copied to replica|Restore point · 09:00|Verify counts before switching
+Demand · 120 requests/s|3 copies minus 1 → 100/s|4 copies minus 1 → 150/s
+Goal · one seat per student|Student → Booking → Seats|Verify two simultaneous requests
+`.trim().split('\n').map(s=>s.split('|'))
+function caseNotes(j){
+ const x=journeys[j],s=x.steps,find=cap=>s.find(v=>v.cap===cap)
+ return [
+ ['Problem',x.goal],['User action',x.action],['Roles and access',find('Access').body],['First release',x.initial+' → '+x.view],['Failure to prevent',projects[j][5]],['Success measure','Verify the transition to “'+x.view+'” and check how often “'+find('Failure').title+'” occurs.'],
+ ['Frontend state',find('Input').body],['Request',find('Send').payload],['Handler',find('Route').body],['Data model',s.filter(v=>v.group==='Backend').map(v=>v.body).join(' ')],
+ ['Response',find('Reply').payload],['Visible result',find('Render').body],['Failure',find('Failure').body],['Recovery',find('Recover').body],['Integration test',find('Test').body],['Deployment',find('Release').body],
+ ['Load experiment','Model a surge in “'+x.action+'”. Start at 100 requests/s and double the active users. Which dependency fills first?'],
+ ['Cost decision','Compare a larger instance with two smaller copies. Include the cost of storing '+x.actors.d[0].toLowerCase()+' data.'],
+ ['Monitoring','Trace '+x.endpoint+' from the gateway to '+x.actors.a[0]+'. Record status counts without personal data.'],
+ ['Independent challenge','Redesign “'+x.name+'” for a team of two. Explain how your design handles '+projects[j][5]+' and verify it with a second user.']]
+}
+
+
+const labs=['Path','Plan','Canvas','Data & API','Operations','Review','Compare']
 const url=(tab='',id='')=>'#/architect/'+tab+(id!==''?'/'+id:'')
 const link=(t,tab,id='')=>'<a href="'+url(tab,id)+'">'+esc(t)+'</a>'
 const stamp=read('levels',{})
@@ -63,7 +142,7 @@ function lesson(i){
  <div class="lessonA"><section><small>FOLLOW THE JOURNEY</small><h1>${esc(title)}</h1><p>${esc(example)}. Select a component to see what changes.</p>
  <div class="sceneA"><div class="trackA">${names.map((name,k)=>'<button data-act="step'+k+'">'+art(dots[i].split(' ')[k],['mint','gold','purple'][k])+'<b>'+esc(name)+'</b></button>').join('')}</div></div>
  <div class="controlsA">${btn('←','prev','aria-label="Previous step"')}${btn('Play','play')}${btn('→','next','aria-label="Next step"')}<input type="range" aria-label="Step" id="scrub" min="0" max="2" value="0">${select('rateA','Speed',['0.5×','1×','2×'],1)}${btn('Zoom +','in')}${btn('Reset','reset')}${btn('Expand','expand')}</div>
- <div class="noteA" aria-live="polite"></div>
+ <div class="recordA"></div><div class="noteA" aria-live="polite"></div>
  <details><summary>Compare the alternatives</summary><p>${esc(compare)}</p></details>
  <details><summary>Explore this topic in depth</summary><div class="moreA">${modules[m].items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+' ↗</a>').join('')}</div></details></section>
  <section><small>WHAT COULD GO WRONG?</small><h2>${esc(failure)}</h2><p>Choose a recovery. What would you check afterwards?</p>${choices.map((s,k)=>btn(s,'answer'+k)).join('')}<p role="status" id="resultA"></p>
@@ -71,13 +150,15 @@ function lesson(i){
  <div class="moreA"><a href="#/projects/${project+1}/1">Watch · ${projects[project][0]} ↗</a>${link('Try the '+(i<5?'planner':i<10?'canvas':i<20?'data lab':'operations lab'),i<5?'plan':i<10?'canvas':i<20?'data':i===29?'review':'ops')}</div>
  <div class="lineA">${i?link('← Previous','level',i-1):''}${i<29?link('Next level →','level',i+1):link('Design a project →','plan')}</div></section></div>`
  function show(k){
+  $('.trackA').style.setProperty('--durationA',[8.5,4.3,2.15][num('rateA')]+'s')
   frame=k;$('#scrub').value=k
   document.querySelectorAll('.trackA button').forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)))
+  $('.recordA').innerHTML=evidence[i].slice(0,k+1).map((t,j)=>'<div class="entryA"><small>'+esc(names[j])+'</small><br>'+esc(t)+'</div>').join('')
   $('.noteA').innerHTML='<b>'+(k+1)+'/3 · '+esc(names[k])+'</b><p>'+esc(notes[k])+'</p>'
  }
  const play=$('[data-act="play"]')
- function pause(){stop();play.textContent='Play'}
- function start(){if(frame===2)show(0);play.textContent='Pause';timer=setInterval(()=>{show(frame+1);if(frame===2)pause()},[8500,4300,2150][num('rateA')])}
+ function pause(){stop();$('.trackA').classList.remove('playingA');play.textContent='Play'}
+ function start(){$('.trackA').classList.add('playingA');if(frame===2)show(0);play.textContent='Pause';timer=setInterval(()=>{show(frame+1);if(frame===2)pause()},[8500,4300,2150][num('rateA')])}
  $('#scrub').oninput=()=>{pause();show(num('scrub'))}
  $('#rateA').onchange=()=>{if(timer){pause();start()}}
  active=op=>{
@@ -149,7 +230,7 @@ function slots(){return '<div class="lineA">'+select('slotA','Independent projec
 function plan(){
  const selected=journeys[p.scenario-1]
  main.innerHTML=slots()+'<h1>Plan your project</h1><p>Describe one complete user journey. Start blank or use a case study for guidance. Each slot has its own diagram, settings and review.</p>'+select('caseA','Case study',['My own idea',...projects.map(a=>a[0])],p.scenario)+
- (selected?'<section class="briefA"><h2>'+selected.name+'</h2><p>'+esc(selected.goal)+'</p><a href="#/projects/'+p.scenario+'/1">Watch the complete journey →</a><details><summary>Study the design and failure case</summary>'+selected.steps.filter(s=>['Input','Send','Access','Route','Failure','Recover','Test','Release'].includes(s.cap)).map(s=>'<p><b>'+esc(s.title)+'</b> · '+esc(s.body)+'</p>').join('')+'</details></section>':'')+
+ (selected?'<section class="briefA"><h2>'+selected.name+'</h2><p>'+esc(selected.goal)+'</p><a href="#/projects/'+p.scenario+'/1">Watch the complete journey →</a><details><summary>Study the design · 20 checkpoints</summary>'+caseNotes(p.scenario-1).map(([t,v],k)=>'<p><b>'+(k+1)+' · '+esc(t)+'</b><br>'+esc(v)+'</p>').join('')+'</details></section>':'')+
  '<div class="formsA">'+fields.map(([key,label,ph])=>'<label>'+label+'<textarea maxlength="1400" data-field="'+key+'" placeholder="'+esc(ph)+'">'+esc(p[key]||'')+'</textarea></label>').join('')+'</div><div class="lineA">'+link('Next · Draw the system →','canvas')+link('Review and export','review')+'</div>'
  $('#caseA').onchange=()=>{p.scenario=num('caseA');storePlan();render('plan')}
  main.querySelectorAll('[data-field]').forEach(el=>el.oninput=()=>{p[el.dataset.field]=el.value;storePlan()})
@@ -167,7 +248,10 @@ function pathTo(v,targets){
 }
 function audit(v){
  const path=pathTo(v,[9,13]),has=t=>v.nodes.some(n=>n[0]===t)
+ const linked=new Set(path)
+ for(let i=0;i<v.nodes.length;i++)for(const [a,b] of v.edges)if(linked.has(a)||linked.has(b)){linked.add(a);linked.add(b)}
  const checks=[
+ [!path.length||linked.size===v.nodes.length,'Join disconnected groups to the main system.'],
  [path.length>0,'Connect a client to persistent storage in the request direction.'],
  [path.some(i=>[8,23].includes(v.nodes[i][0])),'Put a service or function on the data path.'],
  [!v.edges.some(([a,b])=>v.nodes[a][0]<=2&&[9,18,20].includes(v.nodes[b][0])),'Avoid direct client access to a private database, replica or secrets.'],
@@ -224,6 +308,7 @@ function canvas(){
    if(connecting&&j!==chosen&&!p.edges.some(([a,b])=>a===chosen&&b===j)&&p.edges.length<200){snapshot();p.edges.push([chosen,j])}
    chosen=j;connecting=false;draw();map.focus();return
   }
+  map.querySelector('.packetA')?.remove()
   if(op==='Zoom'||op==='Fit'){scale=op==='Zoom'?Math.min(2,scale+.2):Math.min(1,$('.viewportA').clientWidth/920);map.style.zoom=scale;return}
   if(op==='Simulate'){
    const {path,errors}=audit(p)
@@ -232,7 +317,14 @@ function canvas(){
    let i=0
    function move(){
     chosen=trip[i];draw((i<path.length?'Request':'Response')+' · '+labelNode(p,chosen)+' · '+inside[p.nodes[chosen][0]])
-    if(++i<trip.length)timer=setTimeout(move,1350)
+    if(++i<trip.length){
+     const [,x,y]=p.nodes[chosen],[,X,Y]=p.nodes[trip[i]]
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const dot=document.createElement('i');dot.className='packetA';map.append(dot)
+      dot.animate?.([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+X+'px,'+Y+'px)'}],{duration:1300,fill:'forwards'})
+     }
+     timer=setTimeout(move,1350)
+    }
     else note.textContent='Round trip complete · '+trip.map(k=>labelNode(p,k)).join(' → ')
    }
    connecting=false;return move()
@@ -326,7 +418,11 @@ function ops(){
  }
  $('#incident').onchange=()=>{p.incident=num('incident');update()}
  active=op=>{
-  if(+op.slice(3)===p.incident){const fix=faults[p.incident][2];p.rehearsed=true;p.incident=0;$('#incident').value=0;update();$('#incidentA').textContent='✓ Rehearsed · '+fix+'. Incident cleared. Recheck the baseline for remaining overload.'}
+  if(op==='fix1'&&p.incident===1){
+   $('#incidentA').innerHTML='<p>Traffic now bypasses the failed instance. The remaining copies still have the same capacity. Replace the lost instance and verify its health before restoring it.</p>'+btn('Replace instance and verify health','restore')
+   return
+  }
+  if(op==='restore'||+op.slice(3)===p.incident){const fix=faults[p.incident][2];p.rehearsed=true;p.incident=0;$('#incident').value=0;update();$('#incidentA').textContent='✓ Rehearsed · '+fix+'. Incident cleared. Recheck the baseline for remaining overload.'}
   else $('#judgeA').textContent='That targets a different symptom. Look again at what failed.'
  }
  update()
@@ -378,11 +474,14 @@ function download(name,text){
 }
 function review(){
  const docs=documents(p)
- main.innerHTML=slots()+'<h1>Defend your design</h1><p>These 100 points measure checklist coverage only. Written sections use a minimum word check. Ask a peer to review correctness, security and trade-offs. Prepare three different systems, for example a booking app, a live chat and a media library.</p><div class="controlsA">'+plans.map((v,i)=>btn((v.name||'Project '+(i+1))+' · '+score(v)+'/100','slot'+i)).join('')+'</div><progress max="100" value="'+score(p)+'"></progress><div class="formsA">'+grade(p).map(([title,w,ok,msg],j)=>'<div class="gradeA">'+link((ok?'✓ ':'○ ')+title+' · '+(ok?w:0)+'/'+w,[2,3,7].includes(j)?'canvas':[4,5,6].includes(j)?'data':[10,11,13].includes(j)?'ops':'plan')+(ok?'':'<p>'+esc(msg)+'</p>')+'</div>').join('')+'</div><h2>Export your blueprint</h2><p>Save design.json to reopen the editable draft. The API file describes one operation. Diagram files use Mermaid syntax. Use Print to save a PDF report.</p><div class="controlsA">'+Object.keys(docs).map((k,i)=>btn(k,'doc'+i)).join('')+btn('Print report / PDF','print')+'</div><label>Import a design into this slot<input type="file" accept=".json" id="importA"></label><p id="errorA" role="status"></p><div class="reportA">'+Object.entries(docs).filter(([k])=>k!=='design.json').map(([k,t])=>'<h2>'+k+'</h2><pre>'+esc(t)+'</pre>').join('')+'</div>'
+ main.innerHTML=slots()+'<h1>Defend your design</h1><p>These 100 points measure checklist coverage only. Written sections use a minimum word check. Ask a peer to review correctness, security and trade-offs. Prepare three different systems, for example a booking app, a live chat and a media library.</p><div class="controlsA">'+plans.map((v,i)=>btn((v.name||'Project '+(i+1))+' · '+score(v)+'/100','slot'+i)).join('')+'</div><progress max="100" value="'+score(p)+'"></progress><div class="formsA">'+grade(p).map(([title,w,ok,msg],j)=>'<div class="gradeA">'+link((ok?'✓ ':'○ ')+title+' · '+(ok?w:0)+'/'+w,[2,3,7].includes(j)?'canvas':[4,5,6].includes(j)?'data':[10,11,13].includes(j)?'ops':'plan')+(ok?'':'<p>'+esc(msg)+'</p>')+'</div>').join('')+'</div><h2>Export your blueprint</h2><p>Save design.json to reopen the editable draft. The API file describes one operation. Complete the diagram and endpoint first. Diagram files use Mermaid syntax. Use Print to save a PDF report.</p><div class="controlsA">'+Object.keys(docs).map((k,i)=>btn(k,'doc'+i)).join('')+btn('Print report / PDF','print')+'</div><label>Import a design into this slot<input type="file" accept=".json" id="importA"></label><p id="errorA" role="status"></p><div class="reportA">'+Object.entries(docs).filter(([k])=>k!=='design.json').map(([k,t])=>'<h2>'+k+'</h2><pre>'+esc(t)+'</pre>').join('')+'</div>'
  active=op=>{
   if(op.startsWith('slot'))return switchPlan(+op.at(-1),'review')
   if(op==='print')return window.print()
-  const k=Object.keys(docs)[+op.slice(3)];download(k,docs[k])
+  const k=Object.keys(docs)[+op.slice(3)]
+  if((k==='sequence.mmd'&&!audit(p).path.length)||(k==='architecture.mmd'&&!p.nodes.length)){$('#errorA').textContent='Connect a client to storage before exporting this diagram.';return}
+  if(k==='API-SPECIFICATION.yaml'&&!validPath(p.path)){$('#errorA').textContent='Enter an endpoint path in Data & API first.';return}
+  $('#errorA').textContent='';download(k,docs[k])
  }
  const which=slot
  $('#importA').onchange=async e=>{
@@ -399,15 +498,16 @@ function switchPlan(i,tab){slot=i;p=plans[slot];render(tab)}
 function render(tab,id){
  stop();chosen=-1;connecting=false;historyA=[];future=[];active=()=>{}
  $('main').className='architect'
- const keys=['','plan','canvas','data','ops','review']
+ const keys=['','plan','canvas','data','ops','review','compare']
  $('main').innerHTML='<div class="navA">'+labs.map((v,i)=>'<a href="'+url(keys[i])+'" '+((tab==='level'?0:Math.max(0,keys.indexOf(tab)))===i?'aria-current="page"':'')+'>'+v+'</a>').join('')+'</div><div id="workA"></div>'
  main=$('#workA')
  main.onclick=e=>{const b=e.target.closest('[data-act]');if(b)active(b.dataset.act)}
+ if(tab==='plan'&&/^\d+$/.test(id)&&journeys[+id-1]){p.scenario=+id;storePlan()}
  if(tab==='level'&&/^(?:\d|[12]\d)$/.test(id))lesson(+id)
- else if(keys.indexOf(tab)>0)({plan,canvas,data,ops,review})[tab]()
+ else if(keys.indexOf(tab)>0)({plan,canvas,data,ops,review,compare:compareLab})[tab]()
  else main.innerHTML=index()
  if($('#slotA'))$('#slotA').onchange=()=>switchPlan(num('slotA'),tab)
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.bigA')?.classList.remove('bigA')})
-return {render,stop,rows,clean,blank,grade,score,audit,metrics,documents,response,search:rows.map(([t],i)=>['architect/level/'+i,t])}
+return {render,stop,rows,caseNotes,decisions,evidence,clean,blank,grade,score,audit,metrics,documents,response,search:rows.map(([t],i)=>['architect/level/'+i,t])}
 })()

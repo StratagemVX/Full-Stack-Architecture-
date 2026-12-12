@@ -19,6 +19,8 @@ Maintained by **@the.suryaputraa**. This repository contains the browser applica
 5. In **Operations**, try 1,200 users at six requests per minute, three instances and 50 requests per second per instance. Lose one instance and observe the 20 requests/s shortfall. Capacity and cost assumptions are independent of canvas icons. These are estimates, not measured production results.
 6. In **Review**, save design.json to reopen the project later. Export the planning documents, OpenAPI draft, and Mermaid diagrams or print to PDF. Use fictional data. Local browser preferences control persistence.
 
+Use [Compare](https://full-stack-architecture.vercel.app/#/architect/compare) to switch between paired constraints across 16 technology decisions. Every project has a 20-checkpoint guide under Plan. The outage drill keeps capacity reduced until a replacement is verified.
+
 The 15-part checklist measures structural coverage. It checks a client-to-store path, selected status and recovery exercises, budget and capacity, and minimum text length. It cannot assess the truth of written claims or certify production readiness. Have a peer review the assumptions and test an implementation.
 
 ## Start with a blank file

@@ -254,7 +254,7 @@ function viewStory(p,index){
  $('main').className='learn journey'
  $('main').innerHTML=`<div class="shade" data-action="menu"></div>
  <aside><div class="course">${icon('layers',17)} Project steps<button class="menu" data-action="menu" aria-label="Close menu">${icon('x')}</button></div>
- <a href="#/projects" class="labs-link">${icon('folder-open',15)}All 37 projects</a>
+ <a href="#/projects" class="labs-link">${icon('folder-open',15)}All 37 projects</a><a class="labs-link" href="#/architect/plan/${p.index+1}">Study 20 checkpoints ↗</a>
  <div class="tree journey-list">${p.steps.map((v,i)=>(p.steps[i-1]?.group!=v.group?`<h3>${v.group}</h3>`:'')+`<a href="${storyURL(p.index,i)}" data-index="${i}"><span>${pad(i+1)}</span>${esc(v.title)}</a>`).join('')}</div>
  <a class="challenge panel" href="#/projects/${p.index+1}/challenge">${icon('settings',16)} Build it yourself</a></aside>
  <article class="sheet panel"><div class="head"><a class="crumb" href="#/projects">Real-world projects / ${pad(p.index+1)} of 37</a><div class="headline"><h1>${p.name}</h1><div class="pills"><span>${icon('list-ordered',12)}${total} steps</span><span>Full stack</span></div></div><p>${p.goal}.</p></div>

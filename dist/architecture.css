@@ -56,7 +56,7 @@ header nav a{padding-inline:clamp(3px,.6vw,11px)}
 .trackA svg{width:100%;max-width:165px;overflow:visible}
 .trackA button:nth-child(2){transform:translateY(-14px)}
 .trackA button:not(:last-child):after{content:"";height:2px;width:37%;left:101%;background:var(--edge);top:48%;position:absolute}
-.trackA button[aria-pressed=true]:not(:last-child):before{content:"";position:absolute;width:11px;height:11px;top:calc(48% - 5px);background:var(--ink);border-radius:50%;animation:carry 1.7s linear infinite;z-index:1}
+.trackA button[aria-pressed=true]:not(:last-child):before{content:"";position:absolute;width:11px;height:11px;top:calc(48% - 5px);background:var(--ink);border-radius:50%;left:113%;z-index:1}
 .noteA{background:var(--mint);border-radius:10px;padding:14px;margin:12px 0}
 .noteA p{margin:4px 0}
 .bigA{position:fixed;inset:3%;overflow:auto;z-index:7;box-shadow:0 0 0 100vw #0007!important;max-height:94dvh}
@@ -78,3 +78,10 @@ header nav a{padding-inline:clamp(3px,.6vw,11px)}
 @media(max-width:690px){.chapterGrid,.formsA,.heroA{grid-template-columns:100%}.heroSketch{display:none}.navA{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px;text-align:center}.navA a{padding:6px 2px}.lessonA section,.formsA section{padding:12px}.architect input,.architect textarea{font-size:16px}.trackA button{font-size:10px}.trackA{padding-inline:2%}.numbersA{gap:6px}.viewportA{height:320px}}
 @media(prefers-reduced-motion:reduce){.trackA button:before{animation:none!important;left:110%}}
 @media print{body:has(.reportA){background:white;color:black}body:has(.reportA) :is(header,footer,.navA,.controlsA,.lineA,label,progress,.formsA,.skip){display:none}.reportA{display:block}.reportA pre{white-space:pre-wrap}.reportA h2{break-after:avoid}}
+.trackA.playingA button[aria-pressed=true]:not(:last-child):before{animation:carry var(--durationA) linear forwards}
+.recordA{display:flex;flex-wrap:wrap;gap:6px}
+.entryA{min-width:95px;flex:1;background:var(--face);padding:8px;border-radius:7px;font-size:11px;border:1px solid var(--edge)}
+.entryA:last-child{background:var(--gold)}
+.packetA{position:absolute;left:54px;top:44px;pointer-events:none;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--sheet);box-shadow:0 0 0 2px var(--focus)}
+@media(prefers-reduced-motion:reduce){.trackA.playingA button:before{animation:none!important}}
+@media(max-width:690px){.navA{display:flex;flex-wrap:wrap}.navA a{flex:1 1 21%}}

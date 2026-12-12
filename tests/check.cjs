@@ -154,3 +154,14 @@ assert(JSON.parse(exportsA['API-SPECIFICATION.yaml']).paths['/orders'].post.resp
 assert.equal(run('fixes.length'),projects.length)
 for(const p of journeys)assert(p.steps.every(s=>s.title&&s.tag&&s.payload&&s.body&&!s.body.includes('undefined')))
 console.log('Passed: architecture levels, routes, incidents, grading and blueprint round trip')
+assert.equal(ax.decisions.length,16)
+for(const row of ax.decisions){assert.equal(row.length,7);assert(ax.rows[+row[6]])}
+assert.equal(ax.evidence.length,30)
+for(const row of ax.evidence)assert.equal(row.length,3)
+for(let i=0;i<journeys.length;i++){
+ const notes=ax.caseNotes(i)
+ assert.equal(notes.length,20)
+ for(const [title,note] of notes)assert(note&&!note.includes('undefined'),i+' '+title)
+}
+assert(ax.audit({...sample,nodes:[...sample.nodes,[5,40,60],[10,180,60]],edges:[...sample.edges,[3,4]]}).errors.length)
+console.log('Passed: 16 comparisons, 30 data traces, 740 project checkpoints and disconnected graph detection')
