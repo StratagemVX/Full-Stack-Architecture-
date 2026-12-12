@@ -1,5 +1,5 @@
 
-let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([modules.indexOf(pathway.orderedModules[0])]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/request-journey/1'),exercise=-1,selection=null,scale=0
+let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([modules.indexOf(pathway.orderedModules[0])]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/'+pathway.referenceOrder[0].id+'/1'),exercise=-1,selection=null,scale=0
 const visitedSteps=read('visitedSteps',{})
 for(const l of catalogue)if(!primer.complete(l,scores))done.delete(l.id)
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
@@ -46,7 +46,7 @@ wideCourse.addEventListener?.('change',()=>{placeCourse();revealLesson()})
 function header(){
  document.documentElement.classList.toggle('dark',dark)
  $('header').innerHTML=`<button id="courseButton" data-action="course" aria-controls="coursePanel">${icon('panel-left',16)} Course</button>${currentProject?'<button data-action="menu" class="menu" aria-label="Project steps">Steps</button>':''}<a class="brand" href="#/learn"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
- <nav><a href="#/learn" ${page==='Learn'?'class="chosen" aria-current="page"':''}>Learn</a><a href="#/architect/" ${page==='Architect'?'class="chosen" aria-current="page"':''}>Architect</a><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.slice(1).map((name,j)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${'#/'+name.toLowerCase()}">${icon(['book-open','settings','panels-top-left','layout-grid'][j+1],14)}${name}</a>`).join('')}</nav>
+ <nav><a href="#/learn" ${page==='Learn'?'class="chosen" aria-current="page"':''}>Learn</a><a href="#/roadmap" ${page==='Roadmap'?'class="chosen" aria-current="page"':''}>Roadmap</a><a href="#/architect/" ${page==='Architect'?'class="chosen" aria-current="page"':''}>Architect</a><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.slice(1).map((name,j)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${'#/'+name.toLowerCase()}">${icon(['book-open','settings','panels-top-left','layout-grid'][j+1],14)}${name}</a>`).join('')}</nav>
  <div class="tools"><button class="search" data-action="search" aria-label="Search the course">${icon('search',14)}<span>Search lessons & concepts…</span><kbd>Ctrl K</kbd></button><button data-action="about" title="Course information" aria-label="Course information">${icon('globe',14)} EN</button><button class="theme" aria-label="Switch to ${dark?'light':'dark'} theme" data-action="theme">${icon(dark?'sun':'moon',15)}</button><strong class="signature">@the.suryaputraa</strong></div>`
  courseState()
 }
@@ -55,7 +55,7 @@ function sidebar(){
  let side=$('#coursePanel'),scroll=side.querySelector('.tree')?.scrollTop||0
  const count=m=>m.items.filter(l=>done.has(l.id)).length+'/'+m.items.length
  side.innerHTML=`<div class="course">${icon('folder',17)}Course<small>${lessons.length} lessons</small><button data-action="course" class="closeCourse" aria-label="Close course panel">${icon('x')}</button></div>
- <a class="labs-link outlineLink" href="#/learn">${icon("book-open",14)} Guided lessons · 32</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
+ <a class="labs-link outlineLink" href="#/roadmap">${icon("book-open",14)} Roadmap · 32 lessons</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
  <div class="leaves" ${progressOpen?'':'inert'}><div>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
@@ -195,6 +195,9 @@ function stopTour(){
  $('.tour')?.remove()
 }
 document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
+function learnDestination(hash){
+ return !hash||/^#\/?learn\/?$/.test(hash)?lastRoute:hash
+}
 function navigate(){
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
@@ -211,10 +214,11 @@ function navigate(){
  tourTarget=''
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
  document.body.classList.remove('drawer')
- if(!location.hash)history.replaceState(null,'','#/learn')
+ const destination=learnDestination(location.hash)
+ if(destination!==location.hash)history.replaceState(null,'',destination)
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(path[0]==='learn'){page='Learn';exercise=-1;pathway.render(path[1])}
+ if(path[0]==='roadmap'||path[0]==='learn'){page='Roadmap';exercise=-1;pathway.render(path[0]==='learn'?path[1]:null)}
  else if(path[0]==='architect'){page='Architect';exercise=-1;architecture.render(path[1],path[2])}
  else if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
  else if(['studio','projects','interview'].includes(path[0])){
@@ -233,9 +237,8 @@ function navigate(){
  lessonPage(l,i)
  }
  placeCourse()
- if(path[0]==='learn')sidebar()
- else revealLesson()
- header();if(!currentProject&&path[0]!=='learn')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
+ revealLesson()
+ header();if(!currentProject&&page!=='Roadmap')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
  window.scrollTo(0,0)
 }
 function info(title,content){

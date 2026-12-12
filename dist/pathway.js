@@ -91,14 +91,14 @@ function render(id){
  main.className='architect curriculum'
  if(!/^(?:[1-9]|[12]\d|3[0-2])$/.test(id)){
   main.innerHTML=index()
-  document.title='Learn · Full Stack Architecture'
+  document.title='Roadmap · Full Stack Architecture'
   return
  }
  const i=+id-1,r=chapters[i],[title,basic,caseText,prompt,correct,distractor,reason,,lab]=r
  document.title=title+' · Full Stack Architecture'
  const choices=(i*13%7<3)?[distractor,correct]:[correct,distractor]
  const deeper=topics(r)
- main.innerHTML=`<div class="lineA"><a href="#/learn">← Course outline</a><span>${titles(i)} · ${pad(i+1)} of 32</span></div>
+ main.innerHTML=`<div class="lineA"><a href="#/roadmap">← Roadmap</a><span>${titles(i)} · ${pad(i+1)} of 32</span></div>
  <div class="lessonA"><section><small>${i?'BUILD ON LESSON '+pad(i):'START HERE · NO PREREQUISITES'}</small><h1>${esc(title)}</h1>
  <p>${esc(basic)}</p><div class="noteA"><small>WORKED EXAMPLE</small><p>${esc(caseText)}</p></div>
  <h2>Try it yourself</h2><p>${esc(tasks[i])}</p>
@@ -117,5 +117,5 @@ function render(id){
   $('#pathFeedback').textContent=(ok?'✓ Correct. ':'Try again. ')+reason
  })
 }
-return {render,tasks,chapters,orderedModules:chapters.flatMap(topics),byModule,url,titles,reference,referenceOrder,search:chapters.map((r,i)=>['learn/'+(i+1),r[0]])}
+return {render,tasks,chapters,orderedModules:chapters.flatMap(topics),byModule,url,titles,reference,referenceOrder,search:[['roadmap','Roadmap · 32 guided lessons']].concat(chapters.map((r,i)=>['learn/'+(i+1),r[0]]))}
 })()
