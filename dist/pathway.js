@@ -197,7 +197,7 @@ function evidence(root){
  const form=document.createElement('div')
  form.className='evidence'
  const saved=read('portfolio',{})
- form.innerHTML='<h2>Independent project record</h2><p>Build and test your own service in a test environment. Record actual measurements here. Keep secrets and personal data out. Drafts stay in this browser when local saving is enabled. Export a copy for peer review.</p>'+prompts.map(([name,hint],i)=>'<label>'+name+'<small>'+hint+'</small><textarea maxlength="8000" rows="3"></textarea></label>').join('')+'<p role="status"></p><button>Export project record</button>'
+ form.innerHTML='<h2>Independent project record</h2><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/capstone" target="_blank" rel="noopener">Open the runnable lending assignment and tests ↗</a><p>Build and test your own service in a test environment. Record actual measurements here. Keep secrets and personal data out. Drafts stay in this browser when local saving is enabled. Export a copy for peer review.</p>'+prompts.map(([name,hint],i)=>'<label>'+name+'<small>'+hint+'</small><textarea maxlength="8000" rows="3"></textarea></label>').join('')+'<p role="status"></p><button>Export project record</button>'
  root.after(form)
  const boxes=[...form.querySelectorAll('textarea')]
  const update=()=>{

@@ -250,3 +250,72 @@ for(const l of catalogue){
 }
 return {mark,status,help,independent,cases}
 })()
+
+// The diagram lessons have a final transfer check separate from viewing steps.
+const diagramChecks=(()=>{
+ const cases=new Map(`
+request-journey|A browser receives a stale price even though the database changed. What should you compare first?|The cached response and the origin response|The browser window size and the server clock|A cache can serve an older copy without consulting the origin.
+http|Two responses have the same JSON body. How do you tell whether a resource was created?|Read the status and the API contract|Check whether the JSON contains an ID|An ID can appear on reads too. A 201 response signals creation.
+status|An item was available when listed but sold before checkout. Which response best describes that conflict?|409 Conflict|201 Created|The request is valid but the current state prevents fulfillment.
+render|A title appears but its button does nothing until scripts load. What can already be present?|HTML and styles|All event handlers|Painting a document can precede attaching behavior.
+components|A cart and badge disagree. Where should the shared count come from?|One shared cart state|Independent counters in each component|Derive both displays from the same items to avoid drift.
+forms|A payment form times out during submission. What should the next screen show?|An uncertain status and a way to check|A definite decline and an empty form|A lost reply can hide a successful submission.
+dns|A hostname resolves correctly but the service is down. What did the lookup establish?|A record for the host|A successful checkout connection|Name resolution is separate from connecting to an application.
+fetch|A server answers a fetch with 404. Which check identifies the HTTP error?|Read response.ok or status|Rely only on a network exception|Receiving a valid HTTP reply can fulfill the fetch promise even on a 404.
+cdn|A public logo changes on release. How can you avoid reusing the old cached file?|Reference a versioned asset URL|Keep the URL and extend the old cache lifetime|The new URL gives the changed asset a different cache key.
+routing|Two handlers share /orders. What separates reading and creating in a typical HTTP router?|The request method|The screen title|The router can match the method and path together.
+layers|The API and a scheduled importer must enforce the same stock rule. Where should it live?|A shared business operation|Only in the API route|All callers must reach the same rule.
+fanout|Two independent requests take 80 and 120 ms in parallel. Ignoring overhead, when are both ready?|120 ms|200 ms|Parallel calls overlap and the slower response limits completion.
+rest|The client needs a single existing loan by ID. Which operation matches that intent?|GET /loans/8|POST /loans|The URI identifies the resource and GET retrieves its representation.
+graphql|A query asks for a title and author. Why might it still be slow?|A resolver queries once per book|A single HTTP request guarantees a single database call|Inspect the work done by each resolver.
+rpc|A remote call expires. Can the caller conclude that the server stopped work?|No, reconcile the outcome|Yes, the local deadline cancels every side effect|A deadline limits waiting. A remote operation may already have committed.
+sql|A reader has two loans. How many matching pairs does an inner join by reader ID return for that reader?|Two|One|Each matching loan contributes a pair.
+indexes|A query returns nearly the whole table. Which plan can be cheaper?|A sequential scan|An index lookup is always cheaper|Repeated lookups may cost more than reading the table once.
+transactions|A debit succeeds but its paired credit fails inside one transaction. What should persist after rollback?|Neither change|Only the debit|The transaction commits or rolls back as one unit.
+pagination|Items share the same timestamp. What keeps a cursor deterministic?|Include a unique ID as a tie-breaker|Use only the shared timestamp|A cursor needs unambiguous ordering at the boundary.
+etag|A conditional GET matches the current validator. Which response lets a browser reuse its stored body?|304|201|A matching validator lets the browser reuse the cached representation.
+invalidation|An entry expires at noon. The source changes at 11:55. Without invalidation, how long might it stay stale?|Five minutes|Zero minutes|An origin write need not update a separate cache.
+auth|A reader signs in but asks for another reader’s private receipt. Which check matters next?|Permission to read that receipt|Whether the user has a session cookie|Authentication identifies the reader. Authorization checks this action on this object.
+tenants|Two shops both have order 17. What should scope the lookup?|Verified shop membership and order ID|Order ID alone|An identifier may be unique only within a tenant.
+validation|A basket submits its own total. Which amount should be charged?|The amount computed from trusted prices|The total sent by the form|Validate quantity and compute the actual price on the server.
+limits|A caller exhausts its quota. How should it respond to 429 with a retry delay?|Wait for the stated interval|Immediately increase concurrency|Backoff gives capacity time to recover.
+retries|A 300 ms budget has already spent 260 ms. Can a 60 ms backoff fit?|No, only 40 ms remain|Yes, each attempt restarts the budget|A single deadline covers all waits and attempts.
+idempotency|A saved order loses its reply. Which key belongs on the retry?|The original operation key|A newly generated key|The same key identifies the same intended operation.
+jobs|A report is queued with 202. What should the UI show?|Accepted, with status tracking|Report ready to download|Acceptance and completion happen at different times.
+webhooks|The same paid event arrives twice. How many receipts should be issued?|One|Two|Persist a deduplication record with the effect.
+queues|A worker fails before acknowledging a job. What should another worker expect?|The same job may arrive again|The broker must discard it|A delivery lease can expire and cause redelivery.
+unit|A total is wrong when a discount applies. Which test isolates the arithmetic?|Pass fixed prices into the calculation|Run the whole browser checkout only|Controlling inputs narrows the cause of the error.
+integration|A mocked repository passes but a real insert violates a constraint. What test would expose that?|Run against an isolated database with the same schema|Replace the database with another mock|Real constraints are part of the boundary.
+e2e|An API test passes but clicking Pay never sends a request. What should you exercise?|A browser journey from cart to confirmation|Only the service function|The browser test includes the event handler and network boundary.
+ci|A new commit follows a green build. What should gate its merge?|Run the required checks on the new revision|Reuse the previous build result|The earlier build tested different source code.
+rollout|A canary has 8% errors and stable has 1% under comparable traffic. What is the prudent next action?|Pause expansion and investigate or roll back|Send all traffic to the canary|A limited rollout bounds impact while comparing versions.
+tracing|Two services log different local request numbers. How can you follow the same distributed operation?|Propagate a shared trace context|Match the nearest timestamps alone|Related spans identify the operation across services.
+`.trim().split('\n').map(row=>{const [id,...q]=row.split('|');return [id,q]}))
+ function mount(l){
+  const [question,right,wrong,reason]=cases.get(l.id)
+  const key='diagram-'+l.id
+  const root=document.createElement('section')
+  root.className='quiz'
+  root.innerHTML='<b>'+esc(question)+'</b><div class="choices"></div><p role="status"></p>'
+  const feedback=root.querySelector('p')
+  feedback.textContent=scores[key]?'Previously solved · '+reason:'Check your understanding before moving on.'
+  for(const text of Math.random()<0.5?[right,wrong]:[wrong,right]){
+   const b=document.createElement('button')
+   b.textContent=text
+   b.onclick=()=>{
+    const ok=text===right
+    b.className=ok?'chosen':'danger'
+    feedback.textContent=(ok?'Correct. ':'Try again. ')+reason
+    if(ok){
+     record(key)
+     if(l.steps.every((_,j)=>visitedSteps[l.id+'-'+j])){
+      done.add(l.id);save('completed',[...done]);sidebar()
+     }else feedback.textContent+=' Visit the remaining steps for completion.'
+    }
+   }
+   root.querySelector('.choices').append(b)
+  }
+  $('.guide-copy .fresh h2').after(root)
+ }
+ return {mount,cases}
+})()

@@ -76,3 +76,11 @@
 .trial button:hover,.trial button:focus-visible,.trial button[aria-pressed=true],.trial .updated,.tryModel{color:#181810;background:#dcebbf}
 @media(prefers-reduced-motion:no-preference){.traceTrack span,.deliveryLine i{transition:left .6s ease-in-out}}
 
+
+.journey :is(.screen-value,.screen,.guide-copy,.rail){overflow-wrap:anywhere;min-width:0}
+@media(max-width:360px){
+ .studyViz:has(.pairCompare){min-height:490px}
+ .pairCompare p{padding:7px}
+ .pairCompare{gap:6px;margin:6px 0}
+}
+

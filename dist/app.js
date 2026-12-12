@@ -72,7 +72,7 @@ function lessonPage(l,i){
  // Opening the start screen must not erase the optional Roadmap resume link.
  if(l!==firstLesson||i!==0){lastRoute=href(l,i);save('last',lastRoute)}
  visitedSteps[l.id+'-'+i]=true;save('visitedSteps',visitedSteps)
- if(l.labels?primer.complete(l,scores):l.steps.every((_,j)=>visitedSteps[l.id+'-'+j])){done.add(l.id);save('completed',[...done])}
+ if(l.labels?primer.complete(l,scores):scores['diagram-'+l.id]&&l.steps.every((_,j)=>visitedSteps[l.id+'-'+j])){done.add(l.id);save('completed',[...done])}
  if(refresh)openFolders=new Set([l.m]);else openFolders.add(l.m)
  if(refresh){
  $('main').className='learn'
@@ -92,6 +92,7 @@ function lessonPage(l,i){
  $('.guide-copy').innerHTML=`<div class="fresh"><h2>${esc(s.title)}</h2>${!l.labels&&i===0?'<p><b>In plain English</b> · '+esc(l.meaning)+'</p>':''}${!l.labels&&last?'<p><b>Another case</b> · '+esc(l.variation)+'</p>':''}${s.body.split(/(?<=\.) (?=[A-Z])/).reduce((a,t,j)=>a+(j==2?'</p><p>':' ')+esc(t),'<p>')}</p>
  ${s.quiz?question(l,[2,4,6].indexOf(i)):''}<div class="callout">${icon('sparkles',22)}<div><small>Key idea</small>${esc(s.tip)}</div></div>
  ${i?`<h3>What changed</h3><div class="change"><i>+</i>${esc(s.change)}</div>${!l.index?`<div class="change"><i>~</i>${esc(s.tag)}</div>`:''}`:''}</div>`
+ if(last&&!l.labels)diagramChecks.mount(l)
  $('.guide-copy').scrollTop=0
  $('.foot').innerHTML=`<div class="actions"><button data-action="back" ${!i&&!prev?'disabled':''}>${icon('arrow-left',13)} Back</button><button class="chosen" data-action="next">${last?(next?`Next: ${next.name}`:'Start practice'):`Next: ${l.steps[i+1].caption}`}${icon('arrow-right',14)}</button></div>
  <div class="hints">${icon('keyboard',13)} <kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`

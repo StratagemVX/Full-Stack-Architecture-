@@ -254,3 +254,18 @@ for(const id of [...models.special,...Object.keys(models.examples)]){
  assert(new Set(variants.map(v=>JSON.stringify(v))).size>=2,id)
 }
 console.log('Verified all simulation links and model variants')
+
+const checks=run('diagramChecks.cases')
+assert.equal(checks.size,36)
+for(const l of lessons.filter(l=>!l.labels)){
+ const row=checks.get(l.id)
+ assert(row&&row.length===4&&row.every(Boolean)&&row[1]!==row[2],l.id)
+}
+assert.equal(run('guidedPractice.traces.length'),32)
+assert(run('guidedPractice.traces.every(row=>row.length===4&&row.every(Boolean))'))
+assert(run("guidedPractice.labs.length===32&&guidedPractice.labs.every(id=>id==='-'||simulations.available(id))"))
+assert.equal(run('projectLab.fixtures.length'),37)
+assert.equal(run('new Set(projectLab.fixtures.map(([,v,q])=>q(v))).size'),37)
+assert.equal(run("validState('builds',{0:'verified'},{} )[0]"),'verified')
+assert.equal(run("validState('portfolio',{0:'Draft'},{} )[0]"),'Draft')
+console.log('Passed: final diagram cases, project-specific challenges, saved drafts and guided traces')

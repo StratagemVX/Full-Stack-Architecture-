@@ -14,6 +14,24 @@ Maintained by **@the.suryaputraa**. This repository contains the browser applica
 
 Follow a library reservation from the reader’s screen to a saved loan. Each of four stages has eight lessons. Make a prediction, check the explanation and complete the independent task. The course remembers solved decisions in this browser when storage is enabled. Follow **Go deeper** for related reference material. Use **Architect** for simulations and **Build** for optional implementation practice.
 
+## How to work through the course
+
+Open [Learn](https://full-stack-architecture.vercel.app/) to start with CPU instructions. Use **Roadmap** for the guided sequence. Returning to the root starts at the beginning. Follow a specific link to reopen a particular step or use the explicit resume link. Saved work stays in the current browser profile.
+
+| Area | What to try | Evidence |
+|---|---|---|
+| 32 guided chapters | Step through the example and explain what changes. Use the related lab for practice. | Save a diagram or trace after each stage. |
+| 216 study topics | Predict a result, explain it and apply the rule to a new case. | The last question distinguishes unaided first attempts from review. |
+| 36 system diagrams | Follow each leg and answer the final case. On narrow displays inspect the two active endpoints or expand the map. | New completion requires all steps and a correct answer. Previous progress is retained. |
+| 61 linked simulations | Change an input and compare the snapshots. For example, [threads](https://full-stack-architecture.vercel.app/#/study-threads/1) can race or use a lock. | Explain why the states diverge. Related topics share a model where they teach the same mechanism. |
+| 37 project challenges | Reconstruct the workflow, predict a number and repair a failure. | A saved challenge pass requires all three tasks. Earlier challenges remain available for a fresh attempt. |
+| [Checkout](https://full-stack-architecture.vercel.app/#/projects/1) and [delivery](https://full-stack-architecture.vercel.app/#/projects/2) | Try two buyers, a lost reply and an older GPS sample. | Check the stock, payment total, map position and arrival time. These are deterministic simulations. |
+| [Independent assignment](capstone/README.md) | Run real local HTTP and SQLite tests. Replace the sample service with your own. | Export the [final review record](https://full-stack-architecture.vercel.app/#/learn/32) with measured results, rollback evidence and reviewer feedback. |
+
+The architecture score measures checklist coverage. Automated tests exercise the interface and examples. Neither can certify professional competence. A reviewer should change a requirement and inspect the learner’s implementation and evidence.
+
+See the [original animation audit](docs/ANIMATION-AUDIT.md) for the baseline. The [browser regression suite](tests/motion.cjs) checks states, transfer direction, labels, collisions, controls, simulation inputs, project challenge outcomes and selected layout limits. Run it with `CHROME_BIN=/path/to/google-chrome node tests/check.cjs`. Run the two local service suites with `node --test shopnest/test.mjs capstone/test.mjs` on Node 24.2 or later.
+
 ## Design a system without writing code
 
 [Start the learning path](https://full-stack-architecture.vercel.app/#/architect/) · [Plan a project](https://full-stack-architecture.vercel.app/#/architect/plan) · [Open the canvas](https://full-stack-architecture.vercel.app/#/architect/canvas)
@@ -302,7 +320,7 @@ The checkout sequence earlier in this guide describes the **system being taught*
 |---|---|
 | `#/request-journey/4` | Open step four of the request lesson. |
 | `#/projects/1/9` | Inspect payment authorization in the first project. |
-| `#/projects/1/challenge` | Open the architecture builder for that project. |
+| `#/projects/1/challenge` | Reconstruct the selected workflow, predict an outcome and choose a recovery. |
 | `#/studio/database` | Compare the three book lookup strategies. |
 | `#/interview` | Open the assessment view. |
 
@@ -376,7 +394,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 
 Requests, payment events, identity checks, database changes, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+Project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 

@@ -107,6 +107,15 @@ function probe(){
    for(let j=0;j<l.steps.length;j++)check(href(l,j),()=>{
     document.querySelector('#courseDrawer').append(document.querySelector('#coursePanel'))
     lessonPage(l,j)
+    if(!l.labels&&j===l.steps.length-1){
+     const opts=[...document.querySelectorAll('.guide-copy .quiz button')]
+     const right=diagramChecks.cases.get(l.id)[1]
+     opts.find(b=>b.textContent!==right).click()
+     if(scores['diagram-'+l.id])throw Error('wrong diagram response accepted')
+     opts.find(b=>b.textContent===right).click()
+     if(!done.has(l.id))throw Error('diagram completion')
+     count('diagram checks')
+    }
     if(lessonNow!==l||step!==j)throw Error('wrong lesson')
    })
   }
@@ -358,7 +367,7 @@ async function run(w,h){
   console.log('MOTION_TOTALS',JSON.stringify({...log,warnings:undefined,errors:undefined}))
   console.log('MOTION_ERRORS',JSON.stringify(log.errors))
   for(const row of Object.entries(log.warnings))console.log('MOTION_FLAG',JSON.stringify(row))
-  if(log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
+  if(Object.keys(log.warnings).length||log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
  }finally{server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
-run(320,700).then(()=>run(768,1024)).catch(e=>{console.error(e);process.exitCode=1})
+run(1366,800).then(()=>run(390,844)).then(()=>run(320,700)).then(()=>run(768,1024)).catch(e=>{console.error(e);process.exitCode=1})

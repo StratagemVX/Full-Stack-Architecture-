@@ -5,7 +5,7 @@
 
 **Verdict — good guided introduction, insufficient evidence of independent professional competence.** A learner can follow a request, find the relevant components and rehearse many decisions. The largest gaps appear when a learner must predict a result without hints, interpret a real failure and verify a fix on a project they have never seen. The evaluation focuses on architecture and delivery skills. Programming-language fluency is outside the intended scope.
 
-Keep the illustrated interface, prominent Course menu, separate Roadmap and stable first lesson. Fix the learning interactions inside these screens. The findings below describe the deployed version. This audit branch changes tests and documentation only.
+Keep the illustrated interface, prominent Course menu, separate Roadmap and stable first lesson. Fix the learning interactions inside these screens. This document records the earlier baseline at efb71e6. Its counts and deficiencies describe that revision. The current implementation adds compact transfer cards, corrected paths and playback, new assessments, project-specific challenges and guided practice. See the [current course guide](../README.md#how-to-work-through-the-course) and [independent assignment](../capstone/README.md). The accompanying CSV is a historical inventory.
 
 ## What was tested
 
