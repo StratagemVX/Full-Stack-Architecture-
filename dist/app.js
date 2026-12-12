@@ -79,13 +79,13 @@ function lessonPage(l,i){
  $('main').innerHTML=`
  <article class="sheet panel"><div class="head"><div class="crumb">${pad(pathway.orderedModules.indexOf(m)+1)}. ${m.name} <span>/</span> Lesson ${l.pos+1} of ${m.items.length}</div>
  <div class="headline"><h1>${l.name}</h1><div class="pills"><span>Self-paced</span><span>${icon('chart-no-axes-column',12)}${pathway.titles(pathway.byModule(l.m))}</span><span>${icon('list-ordered',12)}${l.steps.length} steps</span></div></div>
- <p><a class="startLink" href="${pathway.url(pathway.byModule(l.m))}">↖ Lesson ${pad(pathway.byModule(l.m)+1)}</a>${l.labels?'':esc(l.question)} ${academy.bridge(l)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
+ <p><a class="startLink" href="${pathway.url(pathway.byModule(l.m))}">${l===firstLesson?'New here? Start the guided course →':'↖ Roadmap '+pad(pathway.byModule(l.m)+1)}</a>${l.labels?'':esc(l.question)} ${academy.bridge(l)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
  <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div>
  <div class="goals panel"></div></section>`
  }
  placeCourse()
  sidebar()
- $('.timeline').innerHTML=`<div class="timeline-title">In this lesson<span>Step ${i+1} of ${l.steps.length}</span></div><div class="strip"><div class="markers" style="--n:${l.steps.length};--pct:${100*i/(l.steps.length-1)}%">${l.steps.map((v,j)=>`<button data-step="${j}" ${i==j?'aria-current="step"':''} class="${j<i?'past':''}" title="${esc(v.title)}"><b>${j+1}</b><span>${v.caption}</span></button>`).join('')}</div></div>`
+ $('.timeline').innerHTML=`<div class="timeline-title">In this lesson<span>Step ${i+1} of ${l.steps.length}</span></div><div class="strip"><div class="markers" style="--n:${l.steps.length};--pct:${100*i/(l.steps.length-1)}%">${l.steps.map((v,j)=>`<button data-step="${j}" ${i==j?'aria-current="step"':''} class="${j<i?'past':''}" title="${esc(l.labels?v.caption:v.title)}"><b>${j+1}</b><span>${v.caption}</span></button>`).join('')}</div></div>`
  let marker=$('[aria-current=step]'),strip=$('.strip')
  strip.scrollLeft=marker.offsetLeft-(strip.clientWidth-marker.offsetWidth)/2
  $('.topline').innerHTML=`Step ${i+1} / ${l.steps.length}<span class="pill ${s.kind=='Error'?'danger':i?'success':''}">${s.kind}</span>`
@@ -95,10 +95,10 @@ function lessonPage(l,i){
  $('.guide-copy').scrollTop=0
  $('.foot').innerHTML=`<div class="actions"><button data-action="back" ${!i&&!prev?'disabled':''}>${icon('arrow-left',13)} Back</button><button class="chosen" data-action="next">${last?(next?`Next: ${next.name}`:'Start practice'):`Next: ${l.steps[i+1].caption}`}${icon('arrow-right',14)}</button></div>
  <div class="hints">${icon('keyboard',13)} <kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`
- $('.goals').innerHTML=`<h3>You’ll learn</h3>${l.goals.map(([n,title])=>`<div class="${i+1>=n?'checked':''}"><i>${i+1>=n?icon('check',11):''}</i>${title}</div>`).join('')}`
+ $('.goals').innerHTML=`<h3>You’ll learn</h3>${l.goals.map(([n,title])=>`<div class="${(l.labels?scores[l.id+[3,5,7].indexOf(n)]:visitedSteps[l.id+'-'+(n-1)])?'checked':''}"><i>${(l.labels?scores[l.id+[3,5,7].indexOf(n)]:visitedSteps[l.id+'-'+(n-1)])?icon('check',11):''}</i>${title}</div>`).join('')}`
  lessonScene()
  $('.tour')?.remove()
- if(!l.index&&(i===0||touring))$('.foot').insertAdjacentHTML('afterbegin',`<button class="tour" data-action="tour">${icon(touring?'x':'play',13)}${touring?'Stop walkthrough':'Play full journey'}</button>`)
+ if(!l.index&&(i===0||touring))$('.foot').insertAdjacentHTML('afterbegin',`<button class="tour" data-action="tour">${icon(touring?'x':'play',13)}${touring?'Stop walkthrough':'Play all 10 steps'}</button>`)
 }
 function lessonScene(){
  let l=lessonNow,s=l.steps[step]
@@ -280,7 +280,7 @@ const actions={
  if(touring){stopTour();return}
  touring=true;paused=false;reduce=false;tourTarget=href(lessonNow,1);location.hash=tourTarget
  },
- next:()=>stepBy(1),back:()=>stepBy(-1),replay:()=>replay(),pause:()=>{if(reduce){reduce=false;paused=false}else paused=!paused;replay(false)},expand,
+ next:()=>stepBy(1),back:()=>stepBy(-1),replay:()=>{if(!reduce)paused=false;replay()},pause:()=>{if($('.studyViz')?.dataset.ended==='yes'){paused=false;return visuals.play(true)}if(reduce){reduce=false;paused=false}else paused=!paused;replay(false)},expand,
  theme:()=>{dark=!dark;save('dark',dark);header()},
  progress:()=>{progressOpen=!progressOpen;toggle($('#coursePanel .progress button'))},
  course:toggleCourse,
@@ -341,7 +341,7 @@ window.addEventListener('keydown',e=>{
  if($('#info').open||e.target.matches('input,textarea,select'))return
  if(k=='Escape'){document.body.classList.remove('drawer');if($('.expanded'))expand();return}
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'){e.preventDefault();search();return}
- if(e.ctrlKey||e.altKey||e.metaKey||!$('.board'))return
+ if(e.target.closest('.trial,.caseLab,.walk,.focusView')||e.ctrlKey||e.altKey||e.metaKey||!$('.board'))return
  if(e.target.closest('[data-node]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();stepBy(k=='ArrowRight'?1:-1)}
  if((k=='r'||k=='R')&&$('.board'))replay()

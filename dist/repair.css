@@ -1,0 +1,39 @@
+/* Mobile transfer view and zoomable overview */
+.focusView{display:none}
+.board.noMotion :is(.transport button:not(:last-child),.speed){display:none}
+@container(max-width:604px){
+ .board:not(.expanded) .focusView{position:absolute;inset:93px 9px 34px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:13px;text-align:center;overflow:auto}
+ .board:not(.expanded) .scene{visibility:hidden;overflow:hidden}
+ .board .scene #world{min-width:var(--detailWidth,1180px);min-height:calc(var(--detailWidth,1180px)*.527);flex-shrink:0}
+ .board.expanded .scene{overflow:auto;justify-content:start;align-items:start;inset:104px 0 80px}
+ .board.expanded .scene .snippet{display:none}
+ .board:not(.expanded) .trace{display:none}
+ .board .transport{left:8px;right:auto;top:55px}
+ .board .transport button{min-height:31px;font-size:11px}
+ .board .speed{top:55px;bottom:auto;left:auto;right:9px;height:31px;font-size:12px}
+ .board .hud{left:7px;right:7px;gap:4px;justify-content:center}
+ .board .metric{min-width:0;flex:1;padding:4px;overflow:hidden}
+ .board .metric strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .board .inspect{top:auto;bottom:3px;right:4px;margin:0;font-size:11px}
+ .board.comparing .focusView{bottom:66px}
+ .board.comparing .compare{bottom:30px;top:auto;right:8px}
+ .board.expanded .trace{left:8px;top:auto;bottom:47px;font-size:12px}
+ .board .legend{font-size:9px;gap:6px;left:6px}
+ .focusView>div{display:flex;align-items:center;gap:6px;justify-content:center;width:100%}
+ .focusView button,.trial button,.walk button,.caseLab button{padding:7px;border:1px solid var(--heavy);border-radius:7px;background:var(--face);font-size:inherit;min-height:32px;overflow-wrap:anywhere}
+ .focusView [data-focus-node]{font-size:14px;line-height:1.35;background:var(--mint);box-shadow:var(--pressed);padding:9px;min-width:0}
+ .focusView .pass+div button{background:var(--gold)}
+ .focusView .pass{position:relative;min-height:42px}
+ .pass:before{content:"";position:absolute;left:50%;height:100%;border-left:2px solid var(--ink)}
+ .pass i{position:absolute;left:calc(50% - 5px);width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);top:0}
+ .pass b{position:absolute;left:55%;font-size:11px}
+ .hopArrows button{width:34px}
+ .focusView output{width:100%;padding:5px;overflow-wrap:anywhere;font-size:12px;max-height:58px;overflow:auto}
+ .stillNodes{flex-wrap:wrap}
+}
+@media(max-width:760px){.board:not(.studyViz):not(.expanded){height:444px}}
+@media(min-width:761px) and (max-width:1250px){.board:not(.studyViz):not(.expanded){min-height:412px}.learn:has(.board:not(.studyViz)),.lab:has(.board){min-height:725px}}
+#flow:not(.running) button[aria-pressed=true]:before{animation-play-state:paused;opacity:0}
+.trackA:not(.playingA) button[aria-pressed=true]:before{animation:carry var(--durationA) linear both;animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.studyViz .vizTools :is(button:not([data-action=expand]),select){display:none}}
+

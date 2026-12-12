@@ -303,14 +303,25 @@ function scene(l,j){
 function play(reset){
  const b=$('.studyViz')
  if(!b)return
+ const effects=b.getAnimations({subtree:true}).filter(a=>a.animationName?.startsWith('unfoldViz'))
+ if(!effects.length)return
+ const button=b.querySelector('[data-action=pause]')
+ const last=effects.reduce((a,v)=>v.effect.getComputedTiming().endTime>a.effect.getComputedTiming().endTime?v:a)
+ const finish=()=>{
+  if(last.playState!=='finished'||!last.effect.target.isConnected)return
+  b.dataset.ended='yes';button.innerHTML=icon('play',13)+'Play again'
+ }
+ if(!reset&&b.dataset.ended==='yes')return
+ b.dataset.ended='no'
  syncPlay()
- for(const a of b.getAnimations({subtree:true})){
-  if(!a.animationName?.startsWith('unfoldViz'))continue
+ last.onfinish=finish
+ for(const a of effects){
   a.playbackRate=playbackRate
   if(reset)a.currentTime=0
   if(paused||reduce){if(reset)a.finish();else a.pause()}
-  else if(reset||a.playState==='paused'||a.playState==='finished')a.play()
+  else if(reset||a.playState==='paused')a.play()
  }
+ finish()
 }
 return {boardHTML,scene,play,picture}
 })()

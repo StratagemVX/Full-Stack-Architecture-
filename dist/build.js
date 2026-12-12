@@ -372,13 +372,13 @@ function render(id){
   document.querySelectorAll('[data-frame]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
   $('#caption').textContent=(i+1)+'/3 · '+captions[i]
  }
- function stop(){clearInterval(timer);timer=null;$('#play').textContent='▷ Play steps'}
+ function stop(){clearInterval(timer);timer=null;$('#flow').classList.remove('running');$('#play').textContent='▷ Play steps'}
  stop()
  document.querySelectorAll('[data-frame]').forEach((b,i)=>b.onclick=()=>{stop();show(i)})
  $('#play').onclick=()=>{
   if(timer)return stop()
   if(frame===2)show(0)
-  $('#play').textContent='Ⅱ Pause'
+  $('#flow').classList.add('running');$('#play').textContent='Ⅱ Pause'
   timer=setInterval(()=>{show(frame+1);if(frame===2)stop()},3200)
  }
  show(0);update()

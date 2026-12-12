@@ -51,6 +51,11 @@ function probe(){
      if(m)minText=Math.min(minText,Math.hypot(m.a,m.b)*parseFloat(getComputedStyle(t).fontSize))
     }
     if(minText<9)warn('node labels under 9 CSS px',minText.toFixed(1))
+    if(getComputedStyle(svg).visibility==='hidden'&&activeStep.nodes.length){
+     const cards=document.querySelectorAll('.focusView [data-focus-node]')
+     if(!cards.length||[...cards].some(b=>b.offsetHeight<24||parseFloat(getComputedStyle(b).fontSize)<12))throw Error('Missing readable compact labels')
+     count('compact cards checked')
+    }
     let hit=false
     for(const e of events){
      count('SVG hops')
@@ -249,7 +254,7 @@ function probe(){
    button('[data-action=pause]')
    button('[data-action=replay]')
    if(!animations().length||animations().some(a=>a.playState!=='running'))warn('replay state')
-   for(const a of animations())a.finish()
+   for(const a of animations()){a.finish();a.dispatchEvent(new Event('finish'))}
    if(document.querySelector('[data-action=pause]').textContent.includes('Pause'))warn('Pause displayed after finish')
    if(document.querySelector('[data-step="3"]').title===l.questions[0][1])warn('answer visible in result tooltip')
    count('study controls')

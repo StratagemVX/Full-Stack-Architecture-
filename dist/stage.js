@@ -139,7 +139,7 @@ function board(){
  <button data-action="pause" title="Pause or resume (Space)"></button>
  <button data-action="expand" aria-label="Expand diagram" title="Expand diagram">${icon('maximize-2',13)}</button></div>
  <select class="speed" aria-label="Animation speed">${[0.25,0.5,1,1.5,2].map(rate=>`<option value="${rate}" ${rate===playbackRate?"selected":""}>${rate}×</option>`).join("")}</select><div class="scene"><svg id="world" viewBox="0 0 760 400" role="group" aria-label="Architecture diagram">${defs}<g id="paths"></g><g id="traffic"></g><g id="nodes"></g><g id="notes"></g></svg></div>
- <div class="trace" aria-hidden="true"></div><button class="inspect" data-lab="packet" title="Inspect transfer" aria-label="Inspect transfer">${icon("scan-search",14)} Inspect</button><div class="legend"><span>request</span><span>response</span><span>event</span><span>error</span></div><div class="compare"></div></div>`
+ <div class="focusView"></div><div class="trace" aria-hidden="true"></div><button class="inspect" data-lab="packet" title="Inspect transfer" aria-label="Inspect transfer">${icon("scan-search",14)} Inspect</button><div class="legend"><span>request</span><span>response</span><span>event</span><span>error</span></div><div class="compare"></div></div>`
 }
 let touring=false,tourTarget="",activeLeg=-1,progressLine,clock=0,prev=0,raf=0,paused=false,duration=0,events=[],activeStep,sceneId,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 function syncPlay(){let btn=$('[data-action=pause]');if(btn)btn.innerHTML=icon(paused?'play':'pause',13)+(paused?'Play':'Pause')}
@@ -152,6 +152,7 @@ function animate(t){
  progressLine.innerHTML=e.label
  }
  let p=(elapsed-e.start)/e.time
+ if(activeLeg===e.index)focusPlayer.update(e.index,p)
  if(p>=0&&p<=1){
  const pt=e.path.getPointAtLength((e.reverse?1-p:p)*e.len)
  e.token.setAttribute('transform',`translate(${pt.x},${pt.y})`)
@@ -170,7 +171,7 @@ function tick(t){
  autoProject=false;tourSwitch()
  }
  if(touring&&-clock>duration+1050){
- if(step<6){tourTarget=href(lessonNow,step+1);location.hash=tourTarget;return}
+ if(step<lessonNow.steps.length-1){tourTarget=href(lessonNow,step+1);location.hash=tourTarget;return}
  stopTour()
  }
  if(!touring&&-clock>duration)clock=0
@@ -180,7 +181,7 @@ function tick(t){
 function replay(reset=true){
  if($('.studyViz'))return visuals.play(reset)
  cancelAnimationFrame(raf);prev=0
- if(reset){activeLeg=-1;progressLine=$('.trace');progressLine.innerHTML=events.length&&!reduce?events[0].label:'';clock=0;document.querySelectorAll('.received').forEach(el=>el.classList.remove('received'));animate(0)}
+ if(reset){focusPlayer.update(0,0);activeLeg=-1;progressLine=$('.trace');progressLine.innerHTML=events.length&&!reduce?events[0].label:'';clock=0;document.querySelectorAll('.received').forEach(el=>el.classList.remove('received'));animate(0)}
  syncPlay()
  if(!paused&&!reduce&&events.length)raf=requestAnimationFrame(tick)
 }
@@ -240,6 +241,7 @@ function draw(s,id,metrics,compare=''){
  delay+=longest+170
  }
  duration=delay+680
+ focusPlayer.bind(s)
  let [x,y,z]=pos[0],label=s.tag
  $('#notes').innerHTML=first?
  (nodes.length<=2?capsule(x-(nodes.length==1?39:12),y-z*139,label,'var(--face)','globe',nodes.length==1?15:14):capsule(375,350,label,s.values[1]=='404'?'var(--rose)':s.values[1]=='200'?'var(--green)':'var(--face)',s.values[1]=='404'?'triangle-alert':s.values[1]=='200'?'check':'terminal',15))
