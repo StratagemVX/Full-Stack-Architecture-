@@ -192,7 +192,10 @@ for(const l of lessons){
  for(const mask of [true,false])assert.doesNotMatch(visuals.picture(l,mask),/undefined|NaN|Infinity/,l.id)
  assert(!primer.complete(l,{[l.id+2]:true}))
  assert(primer.complete(l,{[l.id+2]:true,[l.id+1]:true,[l.id+0]:true}))
- for(const q of l.questions)assert.equal(new Set(q.slice(1)).size,3,l.id)
+ assert.notEqual(l.questions[2][1],l.variation)
+ assert.notEqual(l.questions[1][1],l.why)
+ assert(l.questions.every(q=>q.length===3&&q.every(Boolean)))
+ for(const q of l.questions)assert.equal(new Set(q.slice(1)).size,2,l.id)
 }
 console.log('Passed: 32 chapters, full reference coverage, 216 worked displays, 13 diagram types and quiz gates')
 
@@ -239,3 +242,14 @@ assert.equal(run("(()=>{const prev=page;page='Roadmap';const pinned=coursePinned
 console.log('Passed: Learn opens a reference, Roadmap stays separate and guided links survive')
 
 if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN)require('./motion.cjs')
+
+const models=run('simulations')
+for(const id of [...models.special,...Object.keys(models.examples)]){
+ assert(lessons.some(l=>l.id===id),id)
+ const ex=models.examples[id]
+ if(!ex)continue
+ const variants=ex.options.map((o,i)=>ex.compute(typeof o==='number'?o:i))
+ assert(variants.every(v=>v.length>=2&&v.every(f=>f.note&&Object.keys(f.data).length)),id)
+ assert(new Set(variants.map(v=>JSON.stringify(v))).size>=2,id)
+}
+console.log('Verified all simulation links and model variants')

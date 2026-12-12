@@ -272,6 +272,12 @@ function picture(l,conceal=false){
  const total=nums.reduce((a,b)=>a+b,0),max=Math.max(...nums)
  const cell=(label,i,style='')=>'<div class="piece" style="--order:'+i+';'+style+'">'+esc(hide(i)?'？':label)+'</div>'
  let html=''
+ if(l.id==='study-css-grid'||l.id==='study-flexbox'||l.id==='study-box-model'){
+   const grid=l.id==='study-css-grid',flex=l.id==='study-flexbox'
+   const size=grid?320:flex?300:120
+   const inside=nums.map((n,i)=>'<span class="piece" style="--order:'+i+';flex:'+n+'">'+(conceal?'?':n)+'</span>').join('')
+   return '<div class="realLayout"><div class="dimension">'+size+' px</div><div class="rowModel">'+inside+'</div><small>'+(grid?'Columns and two 10 px gaps':flex?'Equal flexible items':'Padding on both sides')+'</small></div>'
+ }
  if(numeric){
   const bars=mode==='bars'
   html='<div class="meterWrap">'+values.map((v,i)=>'<div class="piece" style="--order:'+i+';--offsetX:'+(hide(i)?0:100*nums.slice(0,i).reduce((a,b)=>a+b,0)/total)+'%;--amount:'+(hide(i)?0:100*nums[i]/(bars?max:total))+'%"><span>'+esc(hide(i)?'？':v.replace(':',' · '))+'</span><i></i></div>').join('')+'</div>'
@@ -292,9 +298,9 @@ function scene(l,j){
  const {mode,values}=l.visual
  const stage=$('.vizFrame')
  const compare=j===5
- stage.innerHTML='<div class="vizInner"><small>'+esc(modules[l.m].name)+' / '+esc(titles[mode])+'</small><h2>'+esc(j===0?l.name:j===6?'Which example fits?':l.input)+'</h2>'+(j===0?'<div class="studySymbol">'+icon(l.symbol,54)+'</div>':j===5?'<div class="pairCompare"><p><b>Original</b><br>'+esc(l.input)+' → '+esc(l.out)+'</p><p><b>Second case</b><br>'+esc(l.variation)+'</p></div>':picture(l,hidden))+'<p class="vizNote">'+esc(j===1?'Predict the result before revealing the remaining values.':hidden?'Choose an answer in the guide.':compare?'Which rule stays the same?':j===0?l.context:j===4?l.input+' → '+l.out:l.out)+'</p></div>'
- $('.vizFoot').innerHTML='<button data-explain>Inspect example</button><span>'+[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks</span>'
- $('[data-explain]').onclick=()=>info(l.name,'<p>'+esc(l.meaning)+'</p><h3>Worked example</h3><p>'+esc(l.input)+' → '+esc(l.out)+'</p><p>'+esc(l.why)+'</p><h3>Another case</h3><p>'+esc(l.variation)+'</p>')
+ stage.innerHTML='<div class="vizInner"><small>'+esc(modules[l.m].name)+' / '+esc(titles[mode])+'</small><h2>'+esc(j===0?l.name:j===6?'New case':l.input)+'</h2>'+(j===0?'<div class="studySymbol">'+icon(l.symbol,54)+'</div>':j===5?'<div class="pairCompare"><p><b>Original</b><br>'+esc(l.input)+' → '+esc(l.out)+'</p><p><b>Second case</b><br>'+esc(l.variation)+'</p></div>':j===6?'<div class="pairCompare"><p class="piece" style="--order:0">'+esc(l.questions[2][0])+'</p></div>':j===2?'<div class="piece predictTile" style="--order:0">What happens next?</div>':j===4?'<div class="pairCompare"><p class="piece" style="--order:0">'+esc(l.input)+'</p><p class="piece" style="--order:1">'+esc(l.out)+'</p></div>':picture(l,hidden))+'<p class="vizNote">'+esc(j===1?'Predict the result before revealing the remaining values.':hidden?(j===6?assessments.status(l):'Choose an answer in the guide.'):compare?'Which rule stays the same?':j===0?l.meaning:j===4?'Which rule connects these states?':l.out)+'</p></div>'
+ $('.vizFoot').innerHTML='<button data-explain>Review example</button><span>'+[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks</span>'
+ $('[data-explain]').onclick=()=>{assessments.help(l);info(l.name,'<p>'+esc(l.meaning)+'</p><h3>Worked example</h3><p>'+esc(l.input)+' → '+esc(l.out)+'</p><p>'+esc(l.why)+'</p><h3>Another case</h3><p>'+esc(l.variation)+'</p>')}
  const movable=!!stage.querySelector('.piece')
  $('.vizTools').hidden=!movable
  if(!movable){$('.vizFoot').insertAdjacentHTML('afterbegin','<button data-action="expand" aria-label="Expand diagram">'+icon('maximize-2',15)+'</button>')}

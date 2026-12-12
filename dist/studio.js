@@ -41,15 +41,21 @@ const ids='cfgakdqwoesl'
 let scores=read('scores',{}),builds=read('builds',{}),picked=[],target,activeQuiz,questionIndex=0
 function record(k){scores[k]=true;save('scores',scores)}
 function question(l,n){
- let [ask,good,...wrong]=l.questions[n],choices=[...wrong];choices.splice((l.index*7+n+1)%3,0,good)
+ let [ask,good,...wrong]=l.questions[n],choices=[...wrong];choices.splice(Math.floor(Math.random()*(choices.length+1)),0,good)
  activeQuiz={l,n,good,choices}
  return `<section class="quiz"><b>${esc(ask)}</b><div class="choices">${choices.map((c,i)=>`<button data-pick="${i}">${esc(c)}</button>`).join('')}</div><p role="status"></p></section>`
 }
 function testAnswer(i){
  const {l,n,good,choices}=activeQuiz,ok=choices[i]===good
+ assessments.mark(l,n,ok)
  if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(primer.complete(l,scores)){done.add(l.id);save('completed',[...done]);if(page=='Learn')sidebar()}}
  if($('.vizFoot span'))$('.vizFoot span').textContent=[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks'
- $('.quiz p').innerText=ok?'Correct. '+(n===2?l.variation:l.why):'Try again. '+l.meaning
+  const feedback=n===2?good+' · '+l.rule+'.':l.why
+ $('.quiz p').innerText=ok?'Correct. '+feedback+(n===2?' · '+assessments.status(l):''):'Try again. '+(n===0?l.meaning:l.why)
+ if(ok&&page==='Learn'){
+  const goal=document.querySelectorAll('.goals>div')[n]
+  if(goal){goal.classList.add('checked');goal.querySelector('i').innerHTML=icon('check',11)}
+ }
  $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
 }
 const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
@@ -112,7 +118,7 @@ function pathLayout(nodes){
 function interview(){
  const index=exerciseIndex(path[1],catalogue.length*3),l=catalogue[Math.floor(index/3)%catalogue.length]||catalogue[0],n=index%3<0?0:index%3,count=catalogue.length*3
  $('main').className='index'
- $('main').innerHTML=`<section class="exam panel"><h3>Assessment · ${index+1} / ${count}</h3><h1>${l.name}</h1><p>${esc([l.input,l.out,l.meaning][n])}</p>${question(l,n)}<a class="backlink" href="#/${l.id}/1">Study this lesson</a><p><span id="solved">${Object.keys(scores).filter(k=>k.startsWith('study-')).length}</span> questions solved on this device</p><div class="actions"><button data-lab="random">Shuffle</button><a class="raised chosen" href="#/interview/${(index+1)%count+1}">Next question</a></div></section>`
+ $('main').innerHTML=`<section class="exam panel"><h3>Assessment · ${index+1} / ${count}</h3><h1>${l.name}</h1><p>${esc([l.input,l.input+' → '+l.out,'Apply the concept without hints.'][n])}</p>${question(l,n)}<a class="backlink" href="#/${l.id}/1">Study this lesson</a><p><span id="solved">${Object.keys(scores).filter(k=>k.startsWith('study-')).length}</span> questions solved on this device</p><div class="actions"><button data-lab="random">Shuffle</button><a class="raised chosen" href="#/interview/${(index+1)%count+1}">Next question</a></div></section>`
 }
 const scales=[['1','ca','Local prototype'],['100','cad','Dedicated storage'],['1,000','cgad','Gateway routing'],['10,000','cgayd','Balance two servers'],['1,00,000','cgakd','Cache popular reads'],['10,00,000','cgaqw','Queue background work'],['1,00,00,000','cgaydl','Regional replicas']]
 function scaleLab(i){

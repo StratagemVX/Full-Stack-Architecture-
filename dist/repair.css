@@ -37,3 +37,20 @@
 .trackA:not(.playingA) button[aria-pressed=true]:before{animation:carry var(--durationA) linear both;animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.studyViz .vizTools :is(button:not([data-action=expand]),select){display:none}}
 
+
+.realLayout{width:95%;max-width:460px;text-align:center;margin:auto}
+.dimension{border-bottom:1px dashed;padding:4px}
+.rowModel,.trial .buttons,.bitsTrial{display:flex;align-items:center;margin:10px 0}
+.rowModel .piece{padding:12px 0;min-width:22px;font-size:12px;border-radius:3px;box-shadow:none}
+.rowModel .piece:nth-child(even){background:#ffe5b7}
+.predictTile{padding:12px;max-width:440px;margin:auto;border:1px dashed;border-radius:8px}
+.tryModel{margin:6px 0;padding:7px 12px;background:#dcebbf}
+.trial .stateGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.stateGrid>div,.trial output{display:block;padding:10px;border:1px solid;border-radius:8px;overflow-wrap:anywhere}
+.stateGrid small,.stateGrid b{display:block}.stateGrid .updated,.trial button[aria-pressed=true]{background:#dcebbf}
+.trial :is(select,button,input){font:inherit;padding:7px;border:1px solid;max-width:100%;border-radius:6px}
+.trial .buttons,.bitsTrial{flex-wrap:wrap;gap:6px}
+.sampleLayout{overflow-x:auto;margin:15px 0}.sampleLayout div{background:#f7dfb4;box-sizing:border-box}
+.sampleLayout span{display:block;background:#b3dbce;text-align:center;border:1px solid;padding:15px 0}
+@media(prefers-reduced-motion:no-preference){.stateGrid .updated{animation:emergeState .35s ease-out}@keyframes emergeState{from{transform:translateY(4px);background:#faddad}}}
+
