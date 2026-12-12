@@ -8,6 +8,31 @@ Follow a browser click through a frontend, a gateway, application services and s
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
 
+## Table of contents
+
+| For learners | For developers | For reviewers |
+|---|---|---|
+| [Visual tour](#visual-tour) | [Technology stack](#technology-stack) | [Project overview](#project-overview) |
+| [First session](#a-first-session) | [System architecture](#system-architecture) | [Feature verification](#feature-verification) |
+| [Learning map](#learning-map) | [Animation engine](#animation-engine) | [Simulated API](#simulated-api) |
+| [Project directory](#project-directory) | [Source files](#source-files) | [Tests and results](#tests-and-results) |
+| [Practice and controls](#practice-and-controls) | [Run locally](#run-locally) | [Five-minute demo](#five-minute-demo) |
+| [Troubleshooting](#troubleshooting) | [Deployment](#deployment) | [Contributing](#contributing) |
+
+## Project overview
+
+**Why does a checkout page still show “Processing” after a payment is authorized?** A screen can hide several independent operations. The course lets you follow each one, inspect the data it carries and replay the point where a different outcome becomes possible.
+
+The application runs in a browser. It uses interactive diagrams to teach frontend development, API design, backend processing, data storage, testing and operations. The servers, queues, payment providers and databases in the lessons are simulated.
+
+| Learning objective | How to explore it |
+|---|---|
+| Trace a request | Follow the packet from the browser to a service and back. Match each hop to the explanation. |
+| Understand state | Compare a cache miss, a successful database read and a missing record. |
+| Diagnose a failure | Replay a failed purchase and identify which component prevented a second sale. |
+| Evaluate a design | Change the access path in the database lab, then explain the cost of maintaining an index. |
+| Practice independently | Assemble a project path, attempt its challenge and review the feedback. |
+
 ## Visual tour
 
 ### 1. Follow a request through the stack
@@ -190,7 +215,97 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 On Windows, use `py -3` in place of `python3`. Open [localhost](http://127.0.0.1:8080/) and stop the server with Ctrl+C.
 
-## Implementation
+## Technology stack
+
+| Technology | Where it is used | Why it fits |
+|---|---|---|
+| HTML5 | Page structure, native dialogs, controls and navigation | Provides the document structure and built-in interaction patterns. |
+| CSS | Responsive layouts, themes, transitions and focus states | Adapts the same lesson to desktop and mobile screens. |
+| Vanilla JavaScript (ES6+) | Routing, scenario data, state, quizzes and playback | Runs directly in the browser without a framework or bundler. |
+| SVG | Isometric components, connectors, labels and moving packets | Keeps the 2.5D diagrams sharp at different sizes and makes individual nodes selectable. |
+| `requestAnimationFrame` | Playback loop in [stage.js](dist/stage.js) | Updates packet position in sync with browser rendering. |
+| Web Storage (`localStorage`) | Theme, progress, quiz results and last lesson | Supports returning learners without an account or remote database. |
+| Lucide and JetBrains Mono | Interface icons and locally hosted type | Keeps controls recognizable and code examples aligned. |
+| Node.js | [Integrity tests](tests/check.cjs) with built-in modules | Validates course data without installing a test framework. |
+| Python 3 | Optional local HTTP server | Serves the static files during development. |
+| Git, GitHub and Vercel | Version history, documentation and static hosting | Keeps the published course separate from tests and documentation assets. |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    Host["Vercel static files"] --> UI["Browser interface"]
+    UI --> Router["Hash router"]
+    Router --> Lessons["Lessons and models"]
+    Router --> Projects["Project walkthroughs"]
+    Router --> Labs["Practice labs"]
+    Lessons --> Scene["SVG scene and timeline"]
+    Projects --> Scene
+    Labs --> Scene
+    Scene --> Guide["Packet trace and guide"]
+    UI <--> Progress["Browser local storage"]
+```
+
+The checkout sequence earlier in this guide describes the **system being taught**. This diagram describes the **software running the lesson**. A visitor can play the entire checkout scenario without creating a real order.
+
+### Routes
+
+| URL fragment | Meaning |
+|---|---|
+| `#/request-journey/4` | Open step four of the request lesson. |
+| `#/projects/1/9` | Inspect payment authorization in the first project. |
+| `#/projects/1/challenge` | Open the architecture builder for that project. |
+| `#/studio/database` | Compare the three book lookup strategies. |
+| `#/interview` | Open the assessment view. |
+
+The browser keeps the fragment after `#` on the client. A direct link loads the same HTML entry point, then [app.js](dist/app.js) selects the requested view.
+
+## Animation engine
+
+[stage.js](dist/stage.js) draws SVG objects and moves packets along their connecting paths. The raised faces and shadows give the scene depth without a 3D rendering engine.
+
+1. **Describe the transfer.** The route `c>g g>a a<g g<c` sends a request from the browser to the gateway, then to the application. A response returns along the same chain.
+2. **Build the scene.** The renderer places the actors, creates connectors and measures each path with `getTotalLength()`.
+3. **Schedule the motion.** Each transfer receives a start time and duration. Parallel transfers share a start time. The next group waits for the longest transfer in the current group.
+4. **Move the packet.** Each frame converts elapsed time into a fraction of the path. The renderer calls `getPointAtLength()` and moves the SVG token to that coordinate.
+5. **Update the explanation.** The active hop highlights in the guide. The destination briefly changes appearance when a packet arrives.
+
+| Symbol | Visual | Meaning |
+|---|---|---|
+| `>` | Orange dot | Request |
+| `<` | Green dot | Response |
+| `~` | Purple envelope | Event |
+| `!` | Red cross | Error |
+
+**Worked timing example.** A 200-unit SVG path takes `max(570, 200 × 4.2) = 840 ms`. At 420 ms after departure, the token is halfway along the path. This duration controls readability. It does not measure real network latency.
+
+## Simulated API
+
+The [checkout story](dist/journeys.js) contains the following example exchange. These values are fixtures for the inspector. There is no live ordering endpoint on this site.
+
+**Request** · `POST /api/orders`
+
+```json
+{
+  "sku": "H42",
+  "qty": 1,
+  "key": "buy-81"
+}
+```
+
+**Successful response** · `201 Created`
+
+```json
+{
+  "order": "O81",
+  "total": 2499,
+  "state": "paid"
+}
+```
+
+The service looks up the catalogue price instead of trusting a client-supplied amount. In the alternative `409 Conflict` path, the final unit is unavailable. Compare [reservation](https://full-stack-architecture.vercel.app/#/projects/1/8) with [the conflict](https://full-stack-architecture.vercel.app/#/projects/1/15) to see why checkout needs both a stock check and a retry key.
+
+## Source files
 
 The browser loads classic scripts in the order specified in the HTML. Hash navigation selects a lesson or project without a server round trip. Each step supplies named actors, a route and example data. The renderer turns each transfer into timed motion on an SVG scene. The guide highlights the active transfer.
 
@@ -214,19 +329,40 @@ Requests, payment events, identity checks, database changes, terminal exercises 
 
 Preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
-### Editing and testing
+### Privacy and limitations
 
-1. Keep existing lesson IDs stable so bookmarked links continue to work. Project URLs use one-based positions. Append projects to preserve old links.
-2. Keep the project catalogue, stories, failure routes and challenge answers aligned by index. Give each actor coordinates and check each transfer in both directions.
-3. Run the following from the repository root with Node.js 22 or later.
+- Use fictional inputs. The simulated terminal supports selected exercises and cannot administer a machine.
+- Local progress has no account-based recovery or cross-device synchronization. Clearing site storage also removes completed challenges.
+- The lab cost models simplify hardware, contention and network behavior. Use real measurements before choosing an architecture for production.
+- The course includes reduced-motion handling. Use the step controls to review the explanation at your own pace.
+
+## Feature verification
+
+| Feature | Reproduce it | Expected result |
+|---|---|---|
+| Deep links | Open [checkout step nine](https://full-stack-architecture.vercel.app/#/projects/1/9) in a new tab. | Payment authorization opens directly. |
+| Packet inspection | Select **Inspect** during a transfer. | Playback pauses and the current transfer data appears. |
+| Recovery | Select **Next** from the conflict step. | The guide explains what to do after inventory runs out. |
+| Database comparison | Select **Use B-tree index** in the database lab. | The illustration describes four page reads under the model assumptions. |
+| Persistence | Switch themes and refresh in the same browser profile. | The selected theme returns when local storage is available. |
+
+## Tests and results
+
+Run the integrity check from the repository root with Node.js 22 or later.
 
 ```sh
 node tests/check.cjs
 ```
 
+The check produced this output under Node.js 24.24.0.
+
+```text
+Passed: 39 modules, 252 lessons, 25 projects, 369 steps
+```
+
 The check reads HTML assets, loads the scripts in a minimal context, checks lesson IDs, project ordering, coordinates, route endpoints and published counts. Update expected counts when intentionally expanding the course. It skips DOM rendering.
 
-For browser QA, load a deep link directly, play and pause a walkthrough, inspect a transfer, open a challenge, switch themes and refresh. Check desktop and phone widths for obscured labels. If a script fails to load, confirm the server root is `dist` and filenames match exactly. If a route opens the first lesson, check its ID and the leading `#/`.
+For browser QA, load a deep link directly, play and pause a walkthrough, inspect a transfer, open a challenge, switch themes and refresh. Check desktop and phone widths for obscured labels.
 
 ## Deployment
 
@@ -242,6 +378,34 @@ vercel --prod
 ```
 
 Serve only `dist` with the Other framework preset. The hash routes need no rewrite rule. For rollback, redeploy a previously verified version of this project. Keep the site configuration and credentials outside version control.
+
+## Five-minute demo
+
+| Time | Demonstration | Question to answer |
+|---|---|---|
+| 0:00–1:00 | Step through the book request. | Why does a cache miss still allow a successful response? |
+| 1:00–2:00 | Inspect payment authorization and capture. | Why is the amount represented in paise? |
+| 2:00–3:00 | Replay the last-item conflict. | Which operation prevents overselling? |
+| 3:00–4:00 | Trace the courier update. | How should the interface handle an old position? |
+| 4:00–5:00 | Switch between a scan, an index and a cached result. | Which cost does the index add when data changes? |
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Local server shows a directory listing | Serve `dist` using the command in [Run locally](#run-locally). |
+| A link opens the first lesson | Check the lesson ID and keep the `#/` prefix. |
+| Animation appears stationary | Check pause and reduced-motion settings. Try manual stepping or replay. |
+| Progress is missing | Check the browser profile, site origin and storage settings. Localhost and Vercel have separate storage. |
+| The integrity test fails after a content edit | Check for duplicate IDs, missing actors, invalid routes and a mismatch between the project catalogue and walkthrough order. |
+
+## Contributing
+
+1. Create a focused branch from `main`. Keep existing lesson IDs stable so saved links continue to work. Append new projects to preserve the one-based URLs.
+2. Update related stories, failure routes, challenge answers and project metadata together. Assign coordinates to each actor.
+3. Run `node tests/check.cjs`. If the course size changes, review the expected totals and update the directories in this README.
+4. Verify a successful path and a failure path in a browser. Include reproduction steps and screenshots for visible changes in the pull request. Store documentation images in [docs/screenshots](docs/screenshots).
+5. Keep private data, credentials and local hosting configuration out of commits.
 
 ## Rights and acknowledgements
 
