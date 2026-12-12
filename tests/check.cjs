@@ -237,3 +237,5 @@ assert.equal(run("learnDestination('#/roadmap')"),'#/roadmap')
 for(let i=1;i<=32;i++)assert.equal(run("learnDestination('#/learn/"+i+"')"),'#/learn/'+i)
 assert.equal(run("(()=>{const prev=page;page='Roadmap';const pinned=coursePinned();page=prev;return pinned})()"),false)
 console.log('Passed: Learn opens a reference, Roadmap stays separate and guided links survive')
+
+if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN)require('./motion.cjs')
