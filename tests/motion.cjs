@@ -1,15 +1,15 @@
 // Run against a disposable copy of dist with a fresh local browser profile.
 // No network, account, credentials, package installation or production writes.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path')
-const {spawnSync}=require('node:child_process')
-const {pathToFileURL}=require('node:url')
+const {spawn}=require('node:child_process')
+const http=require('node:http')
 const chrome=process.env.CHROME_BIN||'google-chrome'
 function probe(){
  const result={width:innerWidth,height:innerHeight,visited:{},errors:[],warnings:{},totals:{}}
  let category,key
  const count=(name,n=1)=>result.totals[name]=(result.totals[name]||0)+n
  function warn(name,detail=''){
-  const bucket=result.warnings[name]??={count:0,examples:[]}
+  const bucket=result.warnings[category+' / '+name]??={count:0,examples:[]}
   bucket.count++
   if(bucket.examples.length<5)bucket.examples.push(key+' '+detail)
  }
@@ -37,7 +37,7 @@ function probe(){
       if(a.effect.getComputedTiming().progress===null)warn('CSS midframe absent')
       a.finish()
      }
-     if([...pieces].some(p=>p.scrollWidth>p.clientWidth+2&&!p.querySelector('i')))warn('piece content width')
+     if([...pieces].some(p=>p.getBoundingClientRect().width<18))warn('narrow piece')
     }else count('static example steps')
    }
    if(document.querySelector('#world')){
@@ -81,26 +81,36 @@ function probe(){
    }
   }catch(e){count('exceptions');if(result.errors.length<12)result.errors.push([id,e.message,e.stack?.split('\n')[1]?.slice(0,130)])}
  }
- function go(url){history.replaceState(null,'',url);navigate()}
+ function go(url){history.replaceState(null,'',url)
+  if(location.hash!==url)throw Error('navigation throttled '+url)
+  navigate()}
  function visit(url){check(url,()=>go(url))}
  try{
   category='Roadmap'
   visit('#/roadmap')
-  for(let i=1;i<=32;i++)visit('#/learn/'+i)
+  for(let i=1;i<=32;i++)check('#/learn/'+i,()=>pathway.render(String(i)))
   category='References'
   for(const l of pathway.referenceOrder){
-   for(let j=0;j<l.steps.length;j++)visit(href(l,j))
+   for(let j=0;j<l.steps.length;j++)check(href(l,j),()=>{
+    document.querySelector('#courseDrawer').append(document.querySelector('#coursePanel'))
+    lessonPage(l,j)
+    if(lessonNow!==l||step!==j)throw Error('wrong lesson')
+   })
   }
   category='Recap variants'
   for(const mode of ['Warm','Missing'])check(mode,()=>{go('#/request-journey/10');caseName=mode;lessonScene()})
   category='Projects'
-  for(const j of journeys)for(let k=0;k<j.steps.length;k++)visit(storyURL(j.index,k))
+  go('#/projects')
+  for(const j of journeys)for(let k=0;k<j.steps.length;k++)check(storyURL(j.index,k),()=>{
+   viewStory(j,k)
+   if(currentProject!==j||projectStep!==k)throw Error('wrong project')
+  })
   category='Challenges'
-  for(let i=1;i<=projects.length;i++)check('challenge '+i,()=>{go('#/projects/'+i+'/challenge');picked=[0,3,1,2];updateBuilder(true)})
+  for(let i=1;i<=projects.length;i++)check('challenge '+i,()=>{builder(projects[i-1]);picked=[0,3,1,2];updateBuilder(true)})
   category='Architect'
   for(let i=0;i<30;i++){
    const url='#/architect/level/'+i
-   visit(url)
+   check(url,()=>architecture.render('level',String(i)))
    for(let j=1;j<=2;j++)check(url+' step '+j,()=>{
     document.querySelector('[data-act="step'+j+'"]').click()
     if(document.querySelector('#scrub').value!=j)throw Error('wrong step')
@@ -109,7 +119,7 @@ function probe(){
   category='Build'
   for(let i=1;i<=20;i++){
    const url='#/build/'+i
-   visit(url)
+   check(url,()=>academy.render(String(i)))
    for(let j=1;j<=2;j++)check(url+' step '+j,()=>{
     const b=document.querySelector('[data-frame="'+j+'"]')
     b.click()
@@ -125,18 +135,18 @@ function probe(){
   }
   category='Code'
   for(let i=1;i<=100;i++){
-   visit('#/studio/code/'+i)
+   check('input '+i,()=>codeLab(i-1))
    for(let k=1;k<=3;k++)check('code '+i+' step '+k,()=>line())
   }
   category='Terminal'
   for(let i=0;i<100;i++)check('command '+i,()=>{
-   go('#/studio/terminal/'+(i+1))
+   terminal(i)
    document.querySelector('.lab-guide input').value=commands[i%20][0]
    document.querySelector('.lab-guide form').requestSubmit()
   })
   category='Incidents'
   for(let i=0;i<50;i++){
-   visit('#/studio/debug/'+(i+1))
+   check('incident '+i,()=>debugLab(i))
    check('recovery '+i,()=>debugLab(i,i%10))
   }
   category='Scale'
@@ -153,23 +163,41 @@ function probe(){
   category='Other'
   for(const p of ['architect/','architect/plan','architect/canvas','architect/data','architect/ops','architect/compare','architect/review','build','practice','blueprints','cheatsheets','studio','interview','projects'])visit('#/'+p)
  }catch(e){result.fatal=String(e.stack).slice(0,320)}
- document.body.innerHTML='<pre>'+btoa(unescape(encodeURIComponent(JSON.stringify(result))))+'</pre>'
+ parent.document.querySelector("#summary").innerHTML='<pre>'+btoa(unescape(encodeURIComponent(JSON.stringify(result))))+'</pre>'
 }
-for(const [w,h] of [[1366,800],[390,844]]){
+// A loopback-only server lets Chrome use a real 390px viewport inside an iframe.
+// Render the long catalogs directly to avoid flooding the browser history API.
+async function run(w,h){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'course-audit-'))
+ const files=new Map()
+ for(const name of fs.readdirSync('dist')){
+  if(!/\.(js|css|svg|woff2|html)$/.test(name))continue
+  files.set('/'+name,fs.readFileSync('dist/'+name))
+ }
+ files.set('/index.html',files.get('/index.html').toString().replace('</body>','<script src="probe.js"></script></body>'))
+ files.set('/probe.js','('+probe.toString()+')()')
+ files.set('/','<div id="summary"></div><iframe width="'+w+'" height="'+h+'" src="/index.html"></iframe>')
+ const server=http.createServer((req,res)=>{
+  const data=files.get(req.url)
+  if(!data){res.writeHead(404);res.end();return}
+  const mime={js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2'}
+  res.setHeader('Content-Type',(mime[req.url.split('.').pop()]||'text/html')+'; charset=utf-8')
+  res.end(data)
+ })
  try{
-  const copy=path.join(tmp,'site')
-  fs.cpSync('dist',copy,{recursive:true})
-  const entry=path.join(copy,'index.html')
-  fs.writeFileSync(entry,fs.readFileSync(entry,'utf8').replace('</body>','<script src="probe.js"></script></body>'))
-  fs.writeFileSync(path.join(copy,'probe.js'),'('+probe.toString()+')()')
-  const proc=spawnSync(chrome,['--headless','--disable-gpu','--disable-background-networking','--no-first-run','--user-data-dir='+path.join(tmp,'profile'),'--window-size='+w+','+h,'--dump-dom',pathToFileURL(entry).href],{timeout:116000,encoding:'utf8',maxBuffer:4000000})
-  const data=proc.stdout?.match(/<pre>([A-Za-z0-9+/=]+)<\/pre>/)
-  if(!data)throw Error('chrome '+[proc.status,proc.error,proc.stderr?.slice(-600),proc.stdout?.slice(-300)])
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const proc=spawn(chrome,['--headless','--disable-gpu','--disable-background-networking','--no-first-run','--user-data-dir='+path.join(tmp,'profile'),'--window-size=1480,960','--dump-dom','http://127.0.0.1:'+server.address().port+'/'],{timeout:124000})
+  let out='',err=''
+  proc.stdout.on('data',chunk=>out+=chunk)
+  proc.stderr.on('data',chunk=>err=(err+chunk).slice(-600))
+  const status=await new Promise((resolve,reject)=>{proc.once('error',reject);proc.once('close',resolve)})
+  const data=out.match(/<pre>([A-Za-z0-9+/=]+)<\/pre>/)
+  if(!data)throw Error('Chrome '+[status,err,out.slice(-200)])
   const log=JSON.parse(Buffer.from(data[1],'base64').toString())
   console.log('MOTION_TOTALS',JSON.stringify({...log,warnings:undefined,errors:undefined}))
   console.log('MOTION_ERRORS',JSON.stringify(log.errors))
   for(const row of Object.entries(log.warnings))console.log('MOTION_FLAG',JSON.stringify(row))
-  if(log.fatal||log.errors.length)process.exitCode=1
- }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+  if(log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
+ }finally{server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
+run(1366,800).then(()=>run(390,844)).catch(e=>{console.error(e);process.exitCode=1})
