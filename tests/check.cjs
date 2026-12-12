@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 const html = fs.readFileSync('dist/index.html','utf8')
-const files = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1])
+const files = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(f=>!f.startsWith('https:')&&!f.startsWith('#'))
 const env = vm.createContext({window:{addEventListener(){}},document:{addEventListener(){}},matchMedia:()=>({matches:false})})
 for(const file of files){
   const data = fs.readFileSync('dist/'+file)
@@ -39,3 +39,55 @@ for(const [i,p] of journeys.entries()){
 }
 assert.equal(count,369)
 console.log('Passed:',modules.length,'modules,',lessons.length,'lessons,',projects.length,'projects,',count,'steps')
+
+// Exercise the persisted data boundary without writing browser state.
+const memory=new Map()
+env.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
+const run=expr=>vm.runInContext(expr,env)
+const checkSaved=(key,value,expected)=>{
+ memory.set('stack-'+key,JSON.stringify(value))
+ assert.equal(JSON.stringify(run("read('"+key+"',null)")),JSON.stringify(expected))
+}
+checkSaved('last','#/request-journey/4','#/request-journey/4')
+for(const bad of [null,{},'https://invalid.example/','#/unknown/1','#/request-journey/999','#/request-journey/0'])checkSaved('last',bad,null)
+checkSaved('completed',{},null)
+checkSaved('completed',['request-journey','unknown','request-journey'],['request-journey'])
+checkSaved('dark','true',null)
+checkSaved('scores',{good:true,bad:'true'},{good:true})
+memory.set('stack-dark','malformed')
+assert.equal(run("read('dark',false)"),false)
+memory.set('unrelated','keep')
+memory.set('stack-disabled','1')
+run("save('dark',true)")
+assert.equal(memory.get('stack-dark'),'malformed')
+run('forgetCourse(localStorage)')
+assert.deepEqual([...memory.keys()],['unrelated','stack-disabled'])
+env.localStorage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}
+assert.equal(run("read('dark',false)"),false)
+run("save('dark',true)")
+for(const [num,max,index] of [['100',100,99],['51',50,0],['3',50,2],['-1',50,0],['n/a',50,0],['9'.repeat(400),50,0]]){
+ env.value=num
+ assert.equal(run('exerciseIndex(value,'+max+')'),index)
+}
+for(const rate of [0.25,0.5,1,1.5,2]){
+ run('changeSpeed('+rate+')')
+ assert.equal(run('playbackRate'),rate)
+ assert(run('board()').includes('value="'+rate+'" selected'))
+}
+run('changeSpeed(-1)')
+assert.equal(run('playbackRate'),2)
+for(const lesson of lessons)for(const s of lesson.steps){
+ assert(s.body && s.title && s.tip,lesson.id)
+ for(const hop of s.route.split(/[ +]/).filter(Boolean)){
+  assert(s.nodes.includes(hop[0])&&s.nodes.includes(hop[2]),lesson.id+' '+hop)
+ }
+}
+const htmlFiles=['index.html','guide.html','404.html']
+for(const name of htmlFiles){
+ const doc=fs.readFileSync('dist/'+name,'utf8')
+ for(const [,asset] of doc.matchAll(/(?:href|src)="(?!https:|#)([^"]+)"/g))assert(fs.existsSync('dist/'+asset),asset)
+}
+const policies=JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers
+assert(policies.find(x=>x.key==='Content-Security-Policy').value.includes("script-src 'self'"))
+assert(!/\sonchange="/.test(fs.readFileSync('dist/studio.js','utf8')))
+console.log('Passed: storage recovery, lab bounds, speed selection, lesson routes, document assets and header configuration')

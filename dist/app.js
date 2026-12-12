@@ -1,10 +1,10 @@
-const save=(key,value)=>{try{localStorage.setItem('stack-'+key,JSON.stringify(value))}catch{}}
+
 let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([0]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/request-journey/1'),exercise=-1,selection=null,scale=0
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
 function header(){
  document.documentElement.classList.toggle('dark',dark)
  $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/request-journey/1"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
- <nav>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():lastRoute}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
+ <nav>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():esc(lastRoute)}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
  <div class="tools"><button class="search" data-action="search" aria-label="Search the course">${icon('search',14)}<span>Search lessons & concepts…</span><kbd>Ctrl K</kbd></button><button data-action="about" title="Course information" aria-label="Course information">${icon('globe',14)} EN</button><button class="theme" aria-label="Switch to ${dark?'light':'dark'} theme" data-action="theme">${icon(dark?'sun':'moon',15)}</button><strong class="signature">@the.suryaputraa</strong></div>`
 }
 function sidebar(){
@@ -148,7 +148,10 @@ function stopTour(){
  touring=false;tourTarget=''
  $('.tour')?.remove()
 }
+document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
 function navigate(){
+ cancelAnimationFrame(raf)
+ if(location.hash==='#content'){history.replaceState(null,'',lastRoute)}
  if(location.hash!==projectUrl)autoProject=false
  projectUrl=''
  if(!/^#\/projects\/\d+(\/\d+)?$/.test(location.hash)){currentProject=null;autoProject=false}
@@ -272,7 +275,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||!$('#world'))return
  if(e.target.closest('[data-node]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();stepBy(k=='ArrowRight'?1:-1)}
- if(k=='r'||k=='R')replay()
+ if((k=='r'||k=='R')&&$('.trace'))replay()
  if(k==' '&&!e.target.closest('a')&&(!e.target.closest('button')||e.target.closest('.transport,.actions,.markers'))){e.preventDefault();actions.pause()}
 })
 window.addEventListener('hashchange',navigate)

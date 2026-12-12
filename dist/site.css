@@ -195,3 +195,13 @@ footer{display:flex;flex-direction:column;gap:1px;text-align:center;line-height:
 @media(max-width:760px){header{gap:6px}.journey .rail .guide-copy p{font-size:14px}.journey .guide-copy{overflow:visible}.journey .screen{padding:14px}.journey .foot{padding-top:5px}footer{padding:15px}.signature{font-size:11px}.journey .tour{min-height:36px}.journey .hoplist li{font-size:12px}.journey .markers{min-width:calc(var(--n)*68px)}}
 @media(max-width:390px){.brand{font-size:11px}.signature{font-size:9px;padding-left:4px}.tools{gap:3px}.brand img{width:16px}.menu{padding:3px}header{gap:4px;padding-inline:5px}}
 @media(max-width:760px){body:not(.expanded) .journey .scene .snippet{bottom:-17px;max-width:94%}}
+.notice{height:auto;overflow:auto}.notice main{max-width:700px;padding:32px 20px;margin:auto;line-height:1.7;font-size:15px;display:block}
+.notice h2,.notice h1{margin:28px 0 8px}.notice p{font:inherit;color:inherit;margin:12px 0}
+.notice a,footer a{text-decoration:underline;text-underline-offset:2px}
+.notice input{width:18px;height:18px;vertical-align:middle}.notice button{padding:10px}
+:focus-visible{outline:3px solid #2461b9;outline-offset:2px}.dark :focus-visible{outline-color:#ffdd8b}
+.skip{position:fixed;left:8px;top:-120px;padding:10px;background:var(--face);z-index:200}.skip:focus{top:4px}
+main:focus{outline:none}
+.speed{position:absolute;right:96px;top:44px;background:var(--face);color:var(--ink);font:inherit;font-size:11px;border:1px solid var(--edge);border-radius:5px;z-index:2;padding:3px}
+@container (max-width:490px){.speed{top:auto;bottom:3px;right:54px;font-size:10px}.legend{gap:5px}}
+@media(max-width:420px){footer{font-size:9px;padding-inline:4px}.legend{font-size:8px;gap:4px}.legend span{gap:2px}}

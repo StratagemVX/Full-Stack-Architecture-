@@ -119,12 +119,17 @@ function places(s,id){
  if(id=='invalidation'&&n==3)return [[216,190,.95],[516,84,.83],[516,274,.81]]
  return layouts[['','','two','three','four','five','six'][n]]
 }
+let playbackRate=1
+function changeSpeed(value){
+ if([0.25,0.5,1,1.5,2].includes(Number(value)))playbackRate=Number(value)
+}
+document.addEventListener('change',e=>{if(e.target.matches('.speed'))changeSpeed(e.target.value)})
 function board(){
  return `<div class="board"><div class="grid"></div><div class="hud"></div><div class="transport">
  <button data-action="replay" title="Replay this step (R)">${icon('rotate-ccw',13)}Replay</button>
  <button data-action="pause" title="Pause or resume (Space)"></button>
  <button data-action="expand" aria-label="Expand diagram" title="Expand diagram">${icon('maximize-2',13)}</button></div>
- <div class="scene"><svg id="world" viewBox="0 0 760 400" role="group" aria-label="Architecture diagram">${defs}<g id="paths"></g><g id="traffic"></g><g id="nodes"></g><g id="notes"></g></svg></div>
+ <select class="speed" aria-label="Animation speed">${[0.25,0.5,1,1.5,2].map(rate=>`<option value="${rate}" ${rate===playbackRate?"selected":""}>${rate}×</option>`).join("")}</select><div class="scene"><svg id="world" viewBox="0 0 760 400" role="group" aria-label="Architecture diagram">${defs}<g id="paths"></g><g id="traffic"></g><g id="nodes"></g><g id="notes"></g></svg></div>
  <div class="trace" aria-hidden="true"></div><button class="inspect" data-lab="packet" title="Inspect transfer" aria-label="Inspect transfer">${icon("scan-search",14)} Inspect</button><div class="legend"><span>request</span><span>response</span><span>event</span><span>error</span></div><div class="compare"></div></div>`
 }
 let touring=false,tourTarget="",activeLeg=-1,progressLine,clock=0,prev=0,raf=0,paused=false,duration=0,events=[],activeStep,sceneId,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -149,7 +154,7 @@ function animate(t){
 }
 function tick(t){
  if(!paused&&!reduce&&events.length){
- if(prev)clock-=Math.min(180,t-prev)
+ if(prev)clock-=Math.min(180,t-prev)*playbackRate
  prev=t
  if(autoProject&&currentProject&&-clock>duration){
  if(projectStep<currentProject.steps.length-1){goStage(projectStep+1,true);return}

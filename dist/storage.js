@@ -1,2 +1,32 @@
-
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('stack-'+key))??fallback}catch{return fallback}}
+// Only resume known course routes. Treat browser storage as untrusted input.
+const courseKeys=['last','completed','practice','scores','builds','dark']
+function validState(key,value,fallback){
+ if(key==='last'){
+  const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)
+  const lesson=match&&lessons.find(l=>l.id===match[1])
+  return lesson&&Number(match[2])<=lesson.steps.length ? value : fallback
+ }
+ if(key==='dark')return typeof value==='boolean'?value:fallback
+ if(key==='completed'){
+  if(!Array.isArray(value))return fallback
+  const ids=new Set(lessons.map(l=>l.id))
+  return [...new Set(value.filter(id=>ids.has(id)))]
+ }
+ if(!value||typeof value!=='object'||Array.isArray(value))return fallback
+ return Object.fromEntries(Object.entries(value).filter(([id,v])=>/^[a-z0-9-]{1,120}$/i.test(id)&&v===true))
+}
+function read(key,fallback){
+ try{
+  if(localStorage.getItem('stack-disabled')==='1')return fallback
+  return validState(key,JSON.parse(localStorage.getItem('stack-'+key)),fallback)
+ }catch{return fallback}
+}
+function save(key,value){
+ try{
+  if(courseKeys.includes(key)&&localStorage.getItem('stack-disabled')!=='1')
+   localStorage.setItem('stack-'+key,JSON.stringify(value))
+ }catch{} // In-memory progress remains usable when storage is blocked.
+}
+function forgetCourse(storage){
+ for(const key of courseKeys)storage.removeItem('stack-'+key)
+}

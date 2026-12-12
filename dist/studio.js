@@ -36,12 +36,12 @@ function question(l,n){
 function testAnswer(i){
  const {l,n,good,choices}=activeQuiz,ok=choices[i]===good
  if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(page=='Learn'&&n===2){done.add(l.id);save('completed',[...done]);sidebar()}}
- $('.quiz p').innerText=ok?'Correct. '+l.why:'Try again. '+(n===1?l.input:l.name)
+ $('.quiz p').innerText=ok?'Correct. '+l.why:'Review your choice. '+l.why
  $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
 }
 const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 25 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
 function studio(){
- const mode=path[1],num=Math.max(0,parseInt(path[2])-1||0)
+ const mode=path[1],num=exerciseIndex(path[2],mode==='debug'?50:100)
  if(!mode)return catalog('Engineering labs','Choose a hands-on activity. These simulations run locally in your browser.',[
  ['fetch','Click to render','Trace a product lookup from a click to a screen update.','mouse-pointer-2'],['database','Search 10,00,000 records','Compare a scan, an index and a cache hit.','database'],['code','Code & trace','Edit an input and follow the executed JavaScript.','code-xml'],['terminal','Terminal','Practise Git, npm, Docker and Linux commands.','terminal'],['debug','Debug a system','Find a failure and restore service.','bug'],['play','Architecture playground','Arrange a path, then send a request.','network'],['scale','Traffic simulator','Grow a system from one user to ten million.','activity']].map(([a,b,c,d])=>card('studio/'+a+'/1',d,'Lab',b,c)))
  if(mode=='database')databaseLab()
@@ -97,7 +97,7 @@ function pathLayout(nodes){
  return [[122,112,.66],[367,91,.68],[629,99,.68],[631,295,.68],[376,294,.68],[116,301,.68]]
 }
 function interview(){
- const index=Math.max(0,(parseInt(path[1])||1)-1)%648,l=catalogue[Math.floor(index/3)%catalogue.length]||catalogue[0],n=index%3<0?0:index%3,count=catalogue.length*3
+ const index=exerciseIndex(path[1],catalogue.length*3),l=catalogue[Math.floor(index/3)%catalogue.length]||catalogue[0],n=index%3<0?0:index%3,count=catalogue.length*3
  $('main').className='index'
  $('main').innerHTML=`<section class="exam panel"><h3>Assessment · ${index+1} / ${count}</h3><h1>${l.name}</h1><p>${esc([l.input,l.out,l.why][n])}</p>${question(l,n)}<a class="backlink" href="#/${l.id}/1">Study this lesson</a><p><span id="solved">${Object.keys(scores).filter(k=>k.startsWith('study-')).length}</span> questions solved on this device</p><div class="actions"><button data-lab="random">Shuffle</button><a class="raised chosen" href="#/interview/${(index+1)%count+1}">Next question</a></div></section>`
 }
@@ -120,13 +120,18 @@ const failures=[
  ['Queue backlog','Jobs arrive too quickly','Add a consumer','Both workers process jobs','qw','q~w','q~w+q~r'],
  ['Release failure','Canary errors rise','Roll back the release','Stable service restored','gj','g>j j!g','g>a a<g'],
  ['Pool exhausted','All connections busy','Release idle connections','A waiting query obtains a slot','ad','a>d d!a','a>d d<a']]
+const exerciseIndex=(v,size)=>/^\d{1,6}$/.test(v)&&Number(v)>=1&&Number(v)<=size?Number(v)-1:0
+document.addEventListener('change',e=>{
+ const mode=e.target.dataset.mode
+ if(['terminal','debug','code'].includes(mode))location.hash='#/studio/'+mode+'/'+e.target.value
+})
 function selector(items,i,mode){
- return `<select aria-label="Choose exercise" onchange="location.hash='#/studio/${mode}/'+this.value">${items.map((a,j)=>`<option value="${j+1}" ${j==i?'selected':''}>${j+1}. ${esc(a)}</option>`).join('')}</select>`
+ return `<select aria-label="Choose exercise" data-mode="${mode}">${items.map((a,j)=>`<option value="${j+1}" ${j==i?'selected':''}>${j+1}. ${esc(a)}</option>`).join('')}</select>`
 }
 function debugLab(i,chosen=-1){
  i%=50
  const j=i%10,[name,desc,fix,result,nodes,before,after]=failures[j],system=projects[Math.floor(i/10)][0],ok=chosen==j
- lab(system+' · '+name,'Observe the failure and choose a recovery action.',selector(Array.from({length:50},(_,n)=>projects[Math.floor(n/10)][0]+' · '+failures[n%10][0]),i,'debug')+`<h2>${desc}</h2><p>${ok?result:chosen>=0?'That change does not address this symptom. Try again.':'Which change addresses this problem?'}</p><div class="choices">${[j,(j+2)%10,(j+7)%10].sort().map(n=>`<button data-repair="${n}" class="${chosen==n?ok?'chosen':'danger':''}">${failures[n][2]}</button>`).join('')}</div><button class="raised" data-lab="reset">Reset simulation</button>`)
+ lab(system+' · '+name,'Observe the failure and choose a recovery action.',selector(Array.from({length:50},(_,n)=>projects[Math.floor(n/10)][0]+' · '+failures[n%10][0]),i,'debug')+`<h2>${desc}</h2><p>${ok?result:chosen>=0?'That change addresses '+failures[chosen][0]+'. Here the problem is '+name+'. Try again.':'Which change addresses this problem?'}</p><div class="choices">${[j,(j+2)%10,(j+7)%10].sort().map(n=>`<button data-repair="${n}" class="${chosen==n?ok?'chosen':'danger':''}">${failures[n][2]}</button>`).join('')}</div><button class="raised" data-lab="reset">Reset simulation</button>`)
  if(ok)record('debug'+i)
  draw({title:name,nodes:ok?[...new Set(nodes+after.replace(/[^a-z]/g,''))].join(''):nodes,route:ok?after:before,tag:ok?result:desc},'repair',[['State',ok?'Recovered':'Incident'],['Service',system]])
 }
@@ -137,7 +142,7 @@ const commands=[
 function terminal(i){
  i%=100
  let project=projects[Math.floor(i/20)][0]
- lab('Terminal practice','Local command simulator. Each exercise starts from an independent project snapshot.',selector(Array.from({length:100},(_,n)=>projects[Math.floor(n/20)][0]+' · '+commands[n%20][1]),i,'terminal')+`<h2>${commands[i%20][1]}</h2><p>${project} · Step ${i%20+1} of 20</p><form><input aria-label="Command" autocomplete="off" placeholder="$ Enter command"><button class="raised chosen">Execute</button></form><details><summary>Show command</summary><code>${commands[i%20][0]}</code></details><pre role="status">$ Ready</pre><a class="backlink" href="#/studio/terminal/${(i+1)%100+1}">Next exercise</a>`)
+ lab('Terminal practice','Local command simulator. Each exercise starts from an independent project snapshot.',selector(Array.from({length:100},(_,n)=>projects[Math.floor(n/20)][0]+' · '+commands[n%20][1]),i,'terminal')+`<h2>${commands[i%20][1]}</h2><p>${project} · Step ${i%20+1} of 20</p><form><input aria-label="Command" maxlength="512" autocomplete="off" placeholder="$ Enter command"><button class="raised chosen">Execute</button></form><details><summary>Show command</summary><code>${commands[i%20][0]}</code></details><pre role="status">$ Ready</pre><a class="backlink" href="#/studio/terminal/${(i+1)%100+1}">Next exercise</a>`)
  const run=cmd=>{
  let match=commands.find(([k])=>k===cmd),ok=match===commands[i%20],nodes=match?.[3]||'c'
  if(ok)record('terminal'+i)
@@ -192,7 +197,7 @@ document.addEventListener('click',e=>{
  let el=e.target.closest('[data-lab],[data-pick],[data-add],[data-repair],[data-fix],#traffic g')
  if(!el)return
  if(el.closest('#traffic'))return inspectPacket()
- let d=el.dataset,i=Number(path[2]||1)-1
+ let d=el.dataset,i=exerciseIndex(path[2],path[1]==='debug'?50:100)
  if(d.pick!=null)testAnswer(+d.pick)
  if(d.add!=null)addPart(+d.add)
  if(d.repair!=null)debugLab(i,+d.repair)
