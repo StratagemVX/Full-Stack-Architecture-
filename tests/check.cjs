@@ -215,8 +215,24 @@ const layout=run(`(()=>{
 })()`)
 assert.deepEqual([...layout],[true,false,false])
 console.log('Passed: desktop course column, mobile drawer mode and first folder')
-assert.equal(run("learnDestination('')"),'#/'+pathway.referenceOrder[0].id+'/1')
-assert.equal(run("learnDestination('#/learn')"),run("lastRoute"))
+// A returning visitor with a later bookmark should still start at Computer basics.
+assert.equal(run("startRoute"),'#/study-cpu-instructions/1')
+run(`(()=>{
+ const original=lastRoute
+ try {
+  for(const saved of [pathway.referenceOrder[30],pathway.orderedModules[30].items[0],lessons[0]]){
+   lastRoute=href(saved,1)
+   for(const entry of ['','#','#/','#content','#learn','#/learn','#/learn/']){
+    if(learnDestination(entry)!==startRoute)throw Error('Wrong entry for '+entry)
+   }
+   if(lastRoute!==href(saved,1)||learnDestination(lastRoute)!==lastRoute)throw Error('Resume lost')
+  }
+ }finally{lastRoute=original}
+})()`)
+for(const l of lessons)for(let i=1;i<=l.steps.length;i++){
+ const url='#/'+l.id+'/'+i
+ assert.equal(run('learnDestination('+JSON.stringify(url)+')'),url)
+}
 assert.equal(run("learnDestination('#/roadmap')"),'#/roadmap')
 for(let i=1;i<=32;i++)assert.equal(run("learnDestination('#/learn/"+i+"')"),'#/learn/'+i)
 assert.equal(run("(()=>{const prev=page;page='Roadmap';const pinned=coursePinned();page=prev;return pinned})()"),false)

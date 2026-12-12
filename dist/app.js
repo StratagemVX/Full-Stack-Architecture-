@@ -1,5 +1,8 @@
 
-let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([modules.indexOf(pathway.orderedModules[0])]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/'+pathway.referenceOrder[0].id+'/1'),exercise=-1,selection=null,scale=0
+// The displayed course order differs from the order used to load the modules.
+const firstLesson=pathway.referenceOrder[0]
+const startRoute='#/'+firstLesson.id+'/1'
+let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=firstLesson,step=0,page='',openFolders=new Set([modules.indexOf(pathway.orderedModules[0])]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last',startRoute),exercise=-1,selection=null,scale=0
 const visitedSteps=read('visitedSteps',{})
 for(const l of catalogue)if(!primer.complete(l,scores))done.delete(l.id)
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
@@ -59,13 +62,15 @@ function sidebar(){
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
  <div class="leaves" ${progressOpen?'':'inert'}><div>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
- side.querySelector('.tree').scrollTop=scroll
+ side.querySelector('.tree').scrollTop=reference&&lessonNow===firstLesson&&step===0?0:scroll
  revealLesson()
 }
 function lessonPage(l,i){
  const m=modules[l.m],s=l.steps[i],last=i==l.steps.length-1,next=pathway.reference(l,1),prev=pathway.reference(l,-1)
  let refresh=page!='Learn'||lessonNow!==l||!$('.board')
- page='Learn';lessonNow=l;step=i;caseName='Cold';lastRoute=href(l,i);save('last',lastRoute)
+ page='Learn';lessonNow=l;step=i;caseName='Cold'
+ // Opening the start screen must not erase the optional Roadmap resume link.
+ if(l!==firstLesson||i!==0){lastRoute=href(l,i);save('last',lastRoute)}
  visitedSteps[l.id+'-'+i]=true;save('visitedSteps',visitedSteps)
  if(l.labels?primer.complete(l,scores):l.steps.every((_,j)=>visitedSteps[l.id+'-'+j])){done.add(l.id);save('completed',[...done])}
  if(refresh)openFolders=new Set([l.m]);else openFolders.add(l.m)
@@ -196,7 +201,7 @@ function stopTour(){
 }
 document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
 function learnDestination(hash){
- return !hash||/^#\/?learn\/?$/.test(hash)?lastRoute:hash
+ return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
 function navigate(){
  const drawer=$('#courseDrawer')
@@ -206,7 +211,6 @@ function navigate(){
  drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
  architecture.stop();academy.stop()
  cancelAnimationFrame(raf)
- if(location.hash==='#content'){history.replaceState(null,'',lastRoute)}
  if(location.hash!==projectUrl)autoProject=false
  projectUrl=''
  if(!/^#\/projects\/\d+(\/\d+)?$/.test(location.hash)){currentProject=null;autoProject=false}
@@ -232,7 +236,8 @@ function navigate(){
  if(tab=='Blueprints')blueprint()
  if(tab=='Practice')practice()
  }else{
- let l=lessons.find(l=>l.id==path[0])||lessons[0],i=Math.max(0,Math.min(l.steps.length-1,(parseInt(path[1])||1)-1))
+ const target=lessons.find(l=>l.id===path[0])
+ const l=target||firstLesson,i=target?Math.max(0,Math.min(l.steps.length-1,(parseInt(path[1])||1)-1)):0
  if(location.hash!==href(l,i))history.replaceState(null,'',href(l,i))
  lessonPage(l,i)
  }
