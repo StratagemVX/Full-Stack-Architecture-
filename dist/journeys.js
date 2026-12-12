@@ -129,41 +129,41 @@ Rank|a>w w<a|B4 0.94 · B7 0.82 · B9 0.76|Order the matches|A title match gets 
 
 const additionalStories=`
 #Send 20 credits|Balance 70|Show a pending transfer until a receipt arrives.|POST /transfers|{"to":"B","amount":20,"key":"t1"}|Check the sender owns the wallet and has available credits.|Transfer|Ledger|Partner|200 OK|{"balance":50}|50 credits left|Duplicate request|Look up the prior result using t1 before debiting.|Reuse the transfer receipt|Retry t1 twice and expect one debit of 20.
-Read|a>d d<a|Ledger lookup|Check current state|Lock the two accounts in a stable order and check available credits.
-Process|a>d d<a|Transfer result|Apply the rule|Write offsetting entries in one transaction and store t1 with the new balance.
+Read|a>d d<a|Ledger lookup|Lock both balances|Lock the two accounts in a stable order and check available credits.
+Process|a>d d<a a>d d<a|Transfer result|Post paired entries|Write offsetting entries in one transaction and store t1 with the new balance. The second round trip reads back the stored receipt using the transfer key.
 #Reserve room 5|12–14 May|Collect arrival and departure dates. Display the quote until confirmed.|POST /stays|{"room":5,"nights":2,"arrival":"2027-05-12"}|Check the traveller and validate the dates.|Booking|Rooms|Partner|201 Created|{"stay":83}|Stay 83 confirmed|409 Dates taken|Another guest committed first. Leave both nights uncharged.|Offer new dates after checking availability|Try overlapping stays and allow exactly one booking.
-Read|a>d d<a|Rooms lookup|Check current state|Check the requested interval against existing stays using an exclusive departure date.
-Process|a>d d<a|Booking result|Apply the rule|Commit both nights together under a constraint that prevents overlapping stays.
+Read|a>d d<a a>d d<a|Rooms lookup|Check the stay interval|Check the requested interval against existing stays using an exclusive departure date. The availability check covers both night records. Each request here checks one night.
+Process|a>d d<a|Booking result|Reserve both nights|Commit both nights together under a constraint that prevents overlapping stays.
 #Apply for role 8|Developer opening|Preview the selected CV and ask before sharing it.|POST /applications|{"job":8,"cv":3}|Verify ownership of CV 3 and the right to apply.|Hiring|Jobs|Partner|201 Created|{"application":24}|Application 24 received|409 Position closed|An old search result still lists a closed vacancy.|Refresh the listing and keep the draft|Close the job during submission and check that the CV stays private.
-Read|a>d d<a|Jobs lookup|Check current state|Read the current vacancy status rather than trusting the search index.
-Process|a>d d<a|Hiring result|Apply the rule|Write one application per job and candidate. Allow only the assigned hiring team to view it.
-#Send a note|Draft 7|Keep the draft until the server accepts the message.|POST /messages|{"draft":7}|Verify the mailbox and authorized sender.|Mailer|Outbox|Partner|202 Accepted|{"message":7,"state":"queued"}|Queued for delivery|Provider delay|The message remains pending until delivery is confirmed.|Retry delivery with a stable message ID|Delay delivery and verify a single recipient copy after recovery.
-Read|a>d d<a|Outbox lookup|Check current state|Save the message and pending delivery record together.
-Process|a~q q~r|Mailer result|Apply the rule|A dispatcher hands the message to a worker. Record provider acceptance separately from recipient delivery.
+Read|a>d d<a|Jobs lookup|Recheck the vacancy|Read the current vacancy status rather than trusting the search index.
+Process|a>s s<a a>d d<a|Hiring result|Protect the application|Write one application per job and candidate. Allow only the assigned hiring team to view it. Resolve the hiring team through Access before storing the permissions.
+#Send a note|Draft 7|Keep the draft until the server accepts the message.|POST /messages|{"draft":7}|Verify the mailbox and authorized sender.|Mailer|Outbox|Mail provider|202 Accepted|{"message":7,"state":"queued"}|Queued for delivery|Provider delay|The message remains pending until delivery is confirmed.|Retry delivery with a stable message ID|Delay delivery and verify a single recipient copy after recovery.
+Read|a>d d<a|Outbox lookup|Save a pending email|Save the message and pending delivery record together.
+Process|a~q q~r r>w w<r r>d d<r|Mailer result|Dispatch the email|A dispatcher hands the message to a worker. Record provider acceptance separately from recipient delivery. The worker stores the provider receipt for later delivery updates.
 #Submit attempt 4|12 answers saved|Display the last saved revision and remaining time.|POST /submissions|{"attempt":4,"version":12}|Check enrolment and match the attempt owner.|Exam|Attempts|Partner|201 Created|{"receipt":"E4"}|Submission E4 received|409 Deadline passed|The browser timer and server clock disagree.|Preserve saved work and use server receipt time|Test both sides of the deadline with a controlled clock.
-Read|a>d d<a|Attempts lookup|Check current state|Read the authoritative deadline and saved answers for attempt 4.
-Process|a>d d<a|Exam result|Apply the rule|Freeze the accepted answer revision and issue one receipt per attempt.
+Read|a>d d<a|Attempts lookup|Check the deadline|Read the authoritative deadline and saved answers for attempt 4.
+Process|a>d d<a a~q q~r|Exam result|Freeze the attempt|Freeze the accepted answer revision and issue one receipt per attempt. After commit a worker prepares a copy of the receipt.
 #Add a teammate|Organization A|Show the active team and requested role before inviting.|POST /invites|{"team":"A","role":"viewer"}|Check the inviter is an administrator of team A.|Workspace|Tenants|Partner|201 Created|{"invite":18}|Invitation 18 created|403 Wrong organization|No membership exists in the requested tenant.|Enforce tenant membership before each write|Use a second team fixture and verify it cannot read the invite.
-Read|a>d d<a|Tenants lookup|Check current state|Read plan limits and current seat count for team A only.
-Process|a>d d<a|Workspace result|Apply the rule|Reserve one seat and store the tenant identifier on the invitation.
+Read|a>s s<a a>d d<a|Tenants lookup|Count team seats|Read plan limits and current seat count for team A only. Resolve the team membership before counting seats.
+Process|a>d d<a|Workspace result|Reserve an invitation|Reserve one seat and store the tenant identifier on the invitation.
 #Move tile 3|Round 8|Show a tentative move until the server acknowledges the version.|POST /moves|{"round":8,"tile":3,"version":2}|Check membership and whose turn it is.|Match|Rounds|Partner|200 OK|{"version":3}|Round updated to version 3|409 Stale move|A different move changed the puzzle first.|Reload the latest round before replaying|Submit two moves against version 2 and accept only one.
-Read|a>d d<a|Rounds lookup|Check current state|Read the authoritative board and verify the move is legal.
-Process|a>d d<a|Match result|Apply the rule|Advance the version conditionally and publish the accepted board to all players.
+Read|a>d d<a|Rounds lookup|Validate the move|Read the authoritative board and verify the move is legal.
+Process|a>d d<a a~g g~c|Match result|Broadcast the new board|Advance the version conditionally and publish the accepted board to all players. The client represents a subscribed player on an existing connection.
 #Record reading|Device 3 at 22°C|Display device time separately from ingestion time.|POST /readings|{"device":3,"seq":8,"celsius":22}|Check device identity and reading range.|Collector|Readings|Partner|201 Created|{"seq":8}|Latest reading 22°C|Older sample arrives|The sequence is behind the latest displayed reading.|Keep history but advance only on newer samples|Send sequence 7 after 8 and confirm the latest remains 8.
-Read|a>d d<a|Readings lookup|Check current state|Look up the last recorded sequence for device 3.
-Process|a>d d<a|Collector result|Apply the rule|Store the sample by device and sequence and update the current display only when newer.
+Read|a>s s<a a>d d<a|Readings lookup|Read the last sequence|Look up the last recorded sequence for device 3. Check device access before reading the last sequence.
+Process|a>d d<a a>d d<a|Collector result|Record the sample|Store the sample by device and sequence and update the current display only when newer.
 #Scan parcel 9|Arrived at hub 2|Show the last confirmed location and next expected hub.|POST /scans|{"parcel":9,"hub":2}|Verify the operator is assigned to hub 2.|Tracking|Parcels|Partner|201 Created|{"parcel":9,"state":"arrived"}|Parcel 9 at hub 2|Unexpected handoff|The parcel has no recorded departure from the previous hub.|Flag the gap for reconciliation|Omit the departure event and expect an exception record.
-Read|a>d d<a|Parcels lookup|Check current state|Load the expected route and compare the last scan with this handoff.
-Process|a>d d<a|Tracking result|Apply the rule|Append the scan rather than overwriting history. Refresh the customer tracking view.
+Read|a>d d<a|Parcels lookup|Compare route history|Load the expected route and compare the last scan with this handoff.
+Process|a>d d<a a~q q~r r>d d<r|Tracking result|Append a handoff|Append the scan rather than overwriting history. Refresh the customer tracking view. The worker refreshes the customer view from the appended event.
 #Release earnings|Sale 38 · ₹500|Display pending earnings separately from settled amounts.|POST /settlements|{"sale":38}|Check seller membership and settlement permissions.|Payout|Sales|Partner|201 Created|{"net":450}|₹450 recorded|409 Refund pending|A refund and a settlement cannot both claim this balance.|Hold settlement until the refund clears|Submit settlement twice and verify one ledger entry.
-Read|a>d d<a|Sales lookup|Check current state|Read the sale and subtract the agreed ₹50 fee. Check the refund state.
-Process|a>d d<a|Payout result|Apply the rule|Post one settlement entry for the sale and record an outstanding payout.
+Read|a>d d<a a>d d<a|Sales lookup|Check fees and refunds|Read the sale and subtract the agreed ₹50 fee. Check the refund state.
+Process|a>d d<a a~q|Payout result|Record the payout|Post one settlement entry for the sale and record an outstanding payout. After recording the payout, relay a settlement task to the queue.
 #Take ticket 6|Unassigned tickets|Show pending assignment before updating the queue.|PATCH /tickets/6|{"assign":"self"}|Verify team membership and the right to take tickets.|Routing|Tickets|Partner|200 OK|{"owner":"Mira"}|Assigned to Mira|409 Already assigned|A colleague claimed the same ticket first.|Refresh the current owner and remove the pending claim|Race two assignments and check that one owner remains.
-Read|a>d d<a|Tickets lookup|Check current state|Read the queue and verify that ticket 6 is still open.
-Process|a>d d<a|Routing result|Apply the rule|Update ownership only while the ticket remains unassigned and append an audit event.
+Read|a>d d<a|Tickets lookup|Find an open ticket|Read the queue and verify that ticket 6 is still open.
+Process|a>d d<a a~q|Routing result|Claim and audit|Update ownership only while the ticket remains unassigned and append an audit event. Publish a notification task for the assigned agent after commit.
 #Refresh report|09:00–10:00|Display the reporting period and the last processed time.|GET /reports/hourly?hour=09|hour=09|Limit report access to the selected workspace.|Reports|Events|Partner|200 OK|{"visits":82}|82 visits|Duplicate batch|The same visit events arrived in two batches.|Deduplicate by event ID before aggregation|Replay a batch twice and expect the same hourly total.
-Read|a>d d<a|Events lookup|Check current state|Read events in the requested hour with an exclusive end boundary.
-Process|a>d d<a|Reports result|Apply the rule|Group by hour and count distinct visit identifiers. Include the freshness timestamp.
+Read|a>d d<a|Events lookup|Select the hour|Read events in the requested hour with an exclusive end boundary.
+Process|a>d d<a a>d d<a a>d d<a|Reports result|Count distinct visits|Group by hour and count distinct visit identifiers. Include the freshness timestamp. Read the count, processing watermark and last batch ID in one consistent snapshot.
 `
 const journeys=(stories+moreStories+additionalStories).trim().split(/^#/m).filter(t=>t.trim()).map((raw,index)=>{
  const [head,...data]=raw.trim().split('\n'),[action,initial,client,endpoint,request,access,service,storeName,partner,status,answer,view,error,repair,recovery,assertion]=head.split('|')

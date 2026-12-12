@@ -30,6 +30,7 @@ const entities={
  y:['Server B','server','blue','Shares traffic with another stateless instance.','rollout/3']
 }
 function entity(k,id){
+ if(id==='challenge')return projectLab.current.actors[k]
  if(id=='journey')return currentProject.actors[k]
  if(id?.startsWith('study-')){
  const l=catalogue.find(l=>l.id==id),j=roles.indexOf(k)

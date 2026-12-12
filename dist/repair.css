@@ -54,3 +54,11 @@
 .sampleLayout span{display:block;background:#b3dbce;text-align:center;border:1px solid;padding:15px 0}
 @media(prefers-reduced-motion:no-preference){.stateGrid .updated{animation:emergeState .35s ease-out}@keyframes emergeState{from{transform:translateY(4px);background:#faddad}}}
 
+
+.challenge .choices{display:grid;gap:7px}
+.challenge :is(button,select,input){display:block;font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:7px;padding:8px 10px;max-width:100%;text-align:left;white-space:normal}
+.challenge input,.challenge select,.challenge form button{margin:8px 0}
+.challenge button:hover,.challenge button:focus-visible{background:#dcebbf;color:#20201f}
+.challenge ol{padding-left:24px}
+.challenge p,.challenge li{overflow-wrap:anywhere}
+

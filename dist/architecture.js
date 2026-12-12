@@ -428,7 +428,12 @@ function ops(){
  update()
 }
 function grade(v){
- const filled=k=>new Set((v[k]||'').trim().toLowerCase().split(/\s+/)).size>=4
+ const fields='goal scope stack front back schema access test release scale recover watch notes'.split(' ')
+ const normalized=k=>(v[k]||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ const filled=k=>{
+  const text=normalized(k)
+  return text.length>=24&&new Set(text.split(' ')).size>=5&&!fields.some(other=>other!==k&&normalized(other)===text)
+ }
  const a=audit(v),q=metrics(v),ok=!a.errors.length
  return [
  ['Requirements',10,filled('goal')&&filled('scope')&&!!v.users?.trim(),'Define the user, outcome and excluded scope.'],
@@ -474,7 +479,7 @@ function download(name,text){
 }
 function review(){
  const docs=documents(p)
- main.innerHTML=slots()+'<h1>Defend your design</h1><p>These 100 points measure checklist coverage only. Written sections use a minimum word check. Ask a peer to review correctness, security and trade-offs. Prepare three different systems, for example a booking app, a live chat and a media library.</p><div class="controlsA">'+plans.map((v,i)=>btn((v.name||'Project '+(i+1))+' · '+score(v)+'/100','slot'+i)).join('')+'</div><progress max="100" value="'+score(p)+'"></progress><div class="formsA">'+grade(p).map(([title,w,ok,msg],j)=>'<div class="gradeA">'+link((ok?'✓ ':'○ ')+title+' · '+(ok?w:0)+'/'+w,[2,3,7].includes(j)?'canvas':[4,5,6].includes(j)?'data':[10,11,13].includes(j)?'ops':'plan')+(ok?'':'<p>'+esc(msg)+'</p>')+'</div>').join('')+'</div><h2>Export your blueprint</h2><p>Save design.json to reopen the editable draft. The API file describes one operation. Complete the diagram and endpoint first. Diagram files use Mermaid syntax. Use Print to save a PDF report.</p><div class="controlsA">'+Object.keys(docs).map((k,i)=>btn(k,'doc'+i)).join('')+btn('Print report / PDF','print')+'</div><label>Import a design into this slot<input type="file" accept=".json" id="importA"></label><p id="errorA" role="status"></p><div class="reportA">'+Object.entries(docs).filter(([k])=>k!=='design.json').map(([k,t])=>'<h2>'+k+'</h2><pre>'+esc(t)+'</pre>').join('')+'</div>'
+ main.innerHTML=slots()+'<h1>Defend your design</h1><p>These 100 points measure checklist coverage only. Each narrative needs at least five distinct words and 24 characters. Duplicate entries earn no credit. This checks completion only. Site simulations cannot validate a production system. Ask a peer to review correctness, security and trade-offs. Prepare three different systems, for example a booking app, a live chat and a media library.</p><div class="controlsA">'+plans.map((v,i)=>btn((v.name||'Project '+(i+1))+' · '+score(v)+'/100','slot'+i)).join('')+'</div><progress max="100" value="'+score(p)+'"></progress><div class="formsA">'+grade(p).map(([title,w,ok,msg],j)=>'<div class="gradeA">'+link((ok?'✓ ':'○ ')+title+' · '+(ok?w:0)+'/'+w,[2,3,7].includes(j)?'canvas':[4,5,6].includes(j)?'data':[10,11,13].includes(j)?'ops':'plan')+(ok?'':'<p>'+esc(msg)+'</p>')+'</div>').join('')+'</div><h2>Export your blueprint</h2><p>Save design.json to reopen the editable draft. The API file describes one operation. Complete the diagram and endpoint first. Diagram files use Mermaid syntax. Use Print to save a PDF report.</p><div class="controlsA">'+Object.keys(docs).map((k,i)=>btn(k,'doc'+i)).join('')+btn('Print report / PDF','print')+'</div><label>Import a design into this slot<input type="file" accept=".json" id="importA"></label><p id="errorA" role="status"></p><div class="reportA">'+Object.entries(docs).filter(([k])=>k!=='design.json').map(([k,t])=>'<h2>'+k+'</h2><pre>'+esc(t)+'</pre>').join('')+'</div>'
  active=op=>{
   if(op.startsWith('slot'))return switchPlan(+op.at(-1),'review')
   if(op==='print')return window.print()

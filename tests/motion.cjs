@@ -102,6 +102,26 @@ function probe(){
     if(lessonNow!==l||step!==j)throw Error('wrong lesson')
    })
   }
+  category='Simulations'
+  go('#/roadmap')
+  for(const id of [...simulations.special,...Object.keys(simulations.examples)])check(id,()=>{
+   simulations.open(id)
+   const trial=document.querySelector('.trial'),sel=trial.querySelector('select')
+   if(sel){
+    for(const o of sel.options){
+     sel.selectedIndex=o.index;sel.onchange()
+     const [back,play,next,reset]=trial.querySelectorAll('button')
+     play.click();play.click()
+     for(let i=0;i<30&&!next.disabled;i++)next.click()
+     if(!next.disabled||play.textContent!=='Replay')throw Error('incomplete playback')
+     back.click();reset.click()
+     if(!back.disabled)throw Error('failed reset')
+    }
+   }else if(trial.querySelector('input')){const input=trial.querySelector('input');input.value='240';input.oninput()}
+   else if(trial.querySelector('dialog')){trial.querySelector('button').click();trial.querySelector('dialog button').click()}
+   else{trial.querySelector('button').click();if(!trial.querySelector('output').textContent.endsWith('128'))throw Error('bit switch')}
+   document.querySelector('#info').close()
+  })
   category='Recap variants'
   for(const mode of ['Warm','Missing'])check(mode,()=>{go('#/request-journey/10');caseName=mode;lessonScene()})
   category='Projects'
@@ -111,7 +131,23 @@ function probe(){
    if(currentProject!==j||projectStep!==k)throw Error('wrong project')
   })
   category='Challenges'
-  for(let i=1;i<=projects.length;i++)check('challenge '+i,()=>{builder(projects[i-1]);picked=[0,3,1,2];updateBuilder(true)})
+  for(let i=1;i<=projects.length;i++)check('challenge '+i,()=>{const idx=i-1
+   currentProject=null
+   builder(projects[idx])
+   const root=document.querySelector('.challenge')
+   const total=root.querySelectorAll('[data-op]').length
+   root.querySelector('[data-op="1"]').click()
+   if(root.querySelectorAll('[data-op]').length!==total)throw Error('wrong order accepted')
+   for(let k=0;k<total;k++)root.querySelector('[data-op="'+k+'"]').click()
+   const sel=root.querySelector('select'),input=root.querySelector('input')
+   sel.selectedIndex=1;sel.onchange();input.value=-1;root.querySelector('form').requestSubmit()
+   if(!input.isConnected)throw Error('wrong answer accepted')
+   input.value=projectLab.fixtures[idx][3](+sel.value);root.querySelector('form').requestSubmit()
+   const opts=[...root.querySelectorAll('button')]
+   opts.find(b=>b.textContent!==fixes[idx]).click()
+   if(builds[idx]==='verified')throw Error('wrong recovery accepted')
+   opts.find(b=>b.textContent===fixes[idx]).click()
+   if(builds[idx]!=='verified')throw Error('recovery did not complete')})
   category='Architect'
   for(let i=0;i<30;i++){
    const url='#/architect/level/'+i

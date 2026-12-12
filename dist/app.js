@@ -305,6 +305,7 @@ document.addEventListener('click',e=>{
  else if(d.answer!=null){selection=+d.answer;practice()}
  else if(d.node){
  if(page=='Practice'&&exercise==1){selection='cfad'.indexOf(d.node);practice();return}
+ if(sceneId==='challenge'){const a=entity(d.node,sceneId);return info(a[0],'<p>'+esc(a[3])+'</p>')}
  if(sceneId=='journey'){
  let [label,,,explain]=currentProject.actors[d.node],related=currentProject.steps.filter(t=>t.route.includes(d.node))
  let resume=!paused;paused=true;replay(false)

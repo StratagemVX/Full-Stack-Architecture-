@@ -72,17 +72,17 @@ function studio(){
  else builder()
 }
 function projectIndex(){
- if(!path[1])return catalog('Project blueprints','Choose a project to follow its full request, handle a failure and test your design.',projects.map(([name,a,b,c,task],i)=>card('projects/'+(i+1),'layers',builds[i]?'Challenge solved':journeys[i].steps.length+' steps',name,task)))
+ if(!path[1])return catalog('Project blueprints','Choose a project to follow its full request, handle a failure and test your design.',projects.map(([name,a,b,c,task],i)=>card('projects/'+(i+1),'layers',builds[i]==='verified'?'Challenge solved':builds[i]?'New challenge available':journeys[i].steps.length+' steps',name,task)))
  const p=journeys[Number(path[1])-1]||journeys[0]
  if(path[2]=='challenge')return builder(projects[p.index])
  viewStory(p,Math.min(p.steps.length-1,Math.max(0,(parseInt(path[2])||1)-1)))
 }
 function routeOf(keys){return [...keys].slice(1).map((k,i)=>keys[i]+'>'+k).concat([...keys].slice(1).map((k,i)=>k+'<'+keys[i]).reverse()).join(' ')}
 function builder(project){
- target=project;picked=[]
- const [name,a,b,c,task,risk]=project||['Architecture playground']
- const palette=project?[a,b,c,'Gateway','Queue','Cache']:components
- lab(name,task||'Choose components in order, then run the request.',`<h2>${project?'Build the application':'Build a path'}</h2><p>${project?`Connect ${a} through a Gateway to ${b}, then ${c}. Plan for ${risk}.`:'Choose up to six different components. Drag them to the board or select them below.'}</p><div class="palette">${palette.map((k,i)=>`<button draggable="true" data-add="${i}" class="raised">${k}</button>`).join('')}</div><p class="sequence"></p><div class="actions"><button data-lab="pop">Undo</button><button data-lab="run" class="chosen">Run request</button></div><div id="result" role="status"></div>${project?`<a href="#/studio/scale/1" class="backlink">Model traffic growth</a><a class="backlink" href="#/projects/${projects.indexOf(project)+1}">Review walkthrough</a>`:''}`)
+ if(project)return projectLab.challenge(project)
+ picked=[]
+ const palette=components
+ lab('Architecture playground','Choose components in order, then run the request.',`<h2>Build a path</h2><p>Choose up to six different components. Drag them to the board or select them below.</p><div class="palette">${palette.map((k,i)=>`<button draggable="true" data-add="${i}" class="raised">${k}</button>`).join('')}</div><p class="sequence"></p><div class="actions"><button data-lab="pop">Undo</button><button data-lab="run" class="chosen">Run request</button></div><div id="result" role="status"></div>`)
  document.querySelectorAll('[draggable]').forEach(el=>el.ondragstart=e=>e.dataTransfer.setData('text/plain',el.dataset.add))
  $('.board').ondragover=e=>e.preventDefault()
  $('.board').ondrop=e=>{e.preventDefault();let i=Number(e.dataTransfer.getData('text/plain'));if(palette[i])addPart(i)}
@@ -90,25 +90,23 @@ function builder(project){
 }
 function addPart(i){if(!picked.includes(i)&&picked.length<6)picked.push(i);updateBuilder()}
 function updateBuilder(run=false){
- let labels=target?[...target.slice(1,4),'Gateway','Queue','Cache']:components
- let list=picked.map(i=>labels[i]),nodes=picked.map(i=>(target?'catgqk':ids)[i]).join('')
+ let list=picked.map(i=>components[i]),nodes=picked.map(i=>ids[i]).join('')
  $('.sequence').innerText=list.join(' → ')||'Add the first component.'
  let msg='',bad=-1
  if(run){
  if(nodes.length<2)msg='Connect at least two components.'
- else if(target&&nodes!=='cgat')msg='Check the order. Start at '+target[1]+' and route through the gateway.'
- else if(!target){
+ else{
  for(let j=0;j<nodes.length-1;j++){
  if(!({c:'fegs',f:'egas',e:'gaoc',g:'ayfs',a:'dkqoswl',q:'w',w:'adkoq',k:'d',d:'l',l:'',o:'',s:'ad'}[nodes[j]]||'').includes(nodes[j+1])){bad=j;break}
  }
  if(bad>=0)msg=`In this model, ${list[bad]} cannot call ${list[bad+1]} directly. Use a service boundary or undo the last hop.`
  }
- if(!msg){msg='Round trip complete. '+(target?'Now test the failure case below.':'This path follows the connection rules of this simulator.')}
+ if(!msg){msg='Round trip complete. '+('This path follows the connection rules of this simulator.')}
  }
  const valid=run&&msg.startsWith('Round')
- $('#result').innerHTML=`<p>${esc(msg)}</p>`+(valid&&target?`<p>How would you handle ${target[5]}?</p>${[fixes[projects.indexOf(target)],'Ignore the failure and return success','Retry forever without checking state'].sort((a,b)=>a.length-b.length).map(x=>`<button class="raised" data-fix="${x==fixes[projects.indexOf(target)]}">${x}</button>`).join('')}`:'')
+ $('#result').innerHTML=`<p>${esc(msg)}</p>`
  if(!nodes){activeStep={route:'',title:'Empty canvas',tag:'Add a component'};sceneId='builder';$('#nodes').innerHTML='';$('#paths').innerHTML='';$('#notes').innerHTML='';$('#traffic').innerHTML='';$('.focusView').innerHTML='';$('.hud').innerHTML='';$('.trace').innerHTML='';$('.snippet')?.remove();cancelAnimationFrame(raf);events=[];syncPlay();return}
- draw({title:'Custom path',nodes,tag:valid?'Request and reply':list.join(' → '),route:valid?routeOf(nodes):'',idle:[...nodes].slice(1).map((k,i)=>nodes[i]+k),coords:pathLayout(nodes)},target?'custom':'builder',[['Components',nodes.length],['State',valid?'Running':run?'Check path':'Editing']])
+ draw({title:'Custom path',nodes,tag:valid?'Request and reply':list.join(' → '),route:valid?routeOf(nodes):'',idle:[...nodes].slice(1).map((k,i)=>nodes[i]+k),coords:pathLayout(nodes)},'builder',[['Components',nodes.length],['State',valid?'Running':run?'Check path':'Editing']])
 }
 const fixes=['Reserve stock in one transaction','Show last known time and refresh','Claim the driver atomically','Deduplicate by message ID','Use a unique cursor tie-breaker','Try a lower bitrate or alternate origin','Persist the last confirmed step','Reuse a transfer key','Require sign-in again','Block the merge until checks pass','Resume verified chunks','Check source relevance before answering','Commit only if capacity remains','Generate a new unused key','Use an expiring atomic hold','Purge the cached page','Show the last timestamp and mark stale','Merge against a common version','Skip with an availability notice','Deduplicate the scan ID','Enforce non-overlapping reservations','Validate before saving','Queue a bounded retry','Remember each delivery ID','Refresh the affected index entry','Reuse the transfer receipt','Offer new dates after checking availability','Refresh the listing and keep the draft','Retry delivery with a stable message ID','Preserve saved work and use server receipt time','Enforce tenant membership before each write','Reload the latest round before replaying','Keep history but advance only on newer samples','Flag the gap for reconciliation','Hold settlement until the refund clears','Refresh the current owner and remove the pending claim','Deduplicate by event ID before aggregation']
 function pathLayout(nodes){
@@ -213,17 +211,13 @@ function inspectPacket(){
  info('Trace inspector',`<p>${esc(s.title)}</p><pre>${esc(s.tag)}\\n${esc(leg?leg.split('+').map(x=>entity(x[0],sceneId)[0]+' → '+entity(x[2],sceneId)[0]).join('\\n'):'No transfer in progress')}</pre>${sample?`<h3>Example data</h3><pre>${esc(sample)}</pre>`:''}<p>Playback paused. Close and press Play to resume.</p>`.replaceAll('\\n','\n'))
 }
 document.addEventListener('click',e=>{
- let el=e.target.closest('[data-lab],[data-pick],[data-add],[data-repair],[data-fix],#traffic g')
+ let el=e.target.closest('[data-lab],[data-pick],[data-add],[data-repair],#traffic g')
  if(!el)return
  if(el.closest('#traffic'))return inspectPacket()
  let d=el.dataset,i=exerciseIndex(path[2],path[1]==='debug'?50:100)
  if(d.pick!=null)testAnswer(+d.pick)
  if(d.add!=null)addPart(+d.add)
  if(d.repair!=null)debugLab(i,+d.repair)
- if(d.fix!=null){
- if(d.fix=='true'){builds[projects.indexOf(target)]=true;save('builds',builds);$('#result').innerText='Correct. Project complete. '+fixes[projects.indexOf(target)]}
- else el.innerText='Try another recovery action'
- }
  if(d.lab=='run')updateBuilder(true)
  if(d.lab=='pop'){picked.pop();updateBuilder()}
  if(d.lab=='reset')debugLab(i)
