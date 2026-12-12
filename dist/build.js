@@ -269,6 +269,19 @@ const draft=i=>drafts[i]??units[i][4]
 function list(){
  return units.map(([name,file],i)=>'<a href="'+url(i)+'" '+(n===i?'aria-current="step"':'')+'><b>'+ (wins[i]?'✓':String(i).padStart(2,'0'))+'</b><span>'+name+'<small>'+file+'</small></span></a>').join('')
 }
+function guidance(n,output,hint){
+ if(n!==11&&n!==19)return hint
+ const book=n===11?42:73
+ switch(output.slice(0,3)){
+ case '400':return 'The server could not read the body. Use double quotes around id and qty and close the braces.'
+ case '404':return 'Check the /orders path and the numeric book ID. This task uses book '+book+'.'
+ case '405':return 'GET reads data. To create an order change the first word to POST.'
+ case '422':return 'Use a positive whole number for qty. Remove quotation marks around the number.'
+ case '409':return 'The request is valid but the shop has only '+(book===42?'three':'two')+' copies of book '+book+'. Try qty 2.'
+ case '201':return n===11?'The order succeeded. Check that you ordered two copies of book 42 for ₹500.':'Check book 73, quantity 2, the receipt field and the status for a separate three-copy order.'
+ default:return hint
+ }
+}
 function render(id){
  clearInterval(timer)
  n=/^(?:[1-9]|1\d|20)$/.test(id)?Number(id)-1:-1
@@ -303,9 +316,21 @@ function render(id){
  const active=$('.shelf [aria-current]')
  $('.shelf .catalog').scrollTop=active.offsetTop-130
  const input=$('#editor')
+ let captions=steps.split('|')
  function update(run=false){
   const value=input.value,[ok,output]=check(n,value,qty)
   $('#log').textContent=output
+  if(n===11){
+   const status=output.slice(0,3)
+   const label={'400':'Bad JSON','404':'Missing','405':'Method','422':'Invalid','409':'Conflict','201':'Created'}[status]
+   $('[data-frame="2"] span').textContent=status+' '+label
+   captions=steps.split('|')
+   if(status!=='201'){
+    captions[1]=status==='405'||status==='404'?'The server checks the route, method and requested resource.':'The server reads the order and checks the submitted data.'
+    captions[2]=status+' · No order created. '+guidance(n,output,hint)
+   }
+   show(frame)
+  }
   const sample=$('#sample')
   sample.innerHTML=''
   if(n===0)sample.textContent=value||'Blank page'
@@ -327,7 +352,7 @@ function render(id){
   if(n===18&&/^([1-9]|1[012])$/.test(value))sample.innerHTML='○ '+'● '.repeat(Number(value)-1)
   const fb=$('#feedback')
   fb.className=run?ok?'good':'retry':''
-  fb.textContent=run?(ok?'✓ Check passed. '+steps.split('|')[2]:'Try again. '+hint):''
+  fb.textContent=run?(ok?'✓ Check passed. '+steps.split('|')[2]:'Try again. '+guidance(n,output,hint)):''
   if(run&&ok){
    wins[n]=true;save('shopWins',wins)
    $('#passed').textContent=completed()+' of 20 passed'
@@ -345,7 +370,7 @@ function render(id){
  function show(i){
   frame=i
   document.querySelectorAll('[data-frame]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
-  $('#caption').textContent=(i+1)+'/3 · '+steps.split('|')[i]
+  $('#caption').textContent=(i+1)+'/3 · '+captions[i]
  }
  function stop(){clearInterval(timer);timer=null;$('#play').textContent='▷ Play steps'}
  stop()
@@ -358,5 +383,5 @@ function render(id){
  }
  show(0);update()
 }
-return {stop:()=>clearInterval(timer),render,bridge,units,check,links,search:units.map((u,i)=>['build/'+(i+1),'ShopNest · '+u[0]])}
+return {stop:()=>clearInterval(timer),guidance,render,bridge,units,check,links,search:units.map((u,i)=>['build/'+(i+1),'ShopNest · '+u[0]])}
 })()

@@ -105,3 +105,8 @@ for(const l of lessons){
 }
 for(const [i,s] of [[5,'500'],[5,'alert(1)'],[6,academy.units[6][5].replace('shop.css','.')],[10,'qty > 0 && qty <= 3'],[11,'POST /orders\n{"id":42,"qty":"2"}'],[12,'SELECT * FROM products WHERE id = 42'],[15,'0,422\n1,201\n3,201\n4,201'],[19,academy.units[19][5].replace('409','201')]])assert(!academy.check(i,s)[0])
 console.log('Passed: 20 ShopNest labs, counterexamples, comparison diagrams and learning links')
+for(const [input,expected] of [['GET /orders','POST'],['POST /orders\n{','braces'],['POST /orders\n{"id":42,"qty":4}','only three'],['POST /orders\n{"id":42,"qty":0}','positive']]){
+ const [ok,output]=academy.check(11,input)
+ assert.equal(ok,false)
+ assert(academy.guidance(11,output,'').includes(expected))
+}
