@@ -7,7 +7,7 @@ Processes|Launch two editors|Two address spaces|The OS isolates process memory s
 Threads|Two threads increment a counter|Use a synchronized update|Threads share memory. An unprotected read followed by a write can lose another update.
 Scheduling|Two ready tasks, 5 ms slice|Switch after a slice|A scheduler can share one core by saving one task’s execution state and restoring another.
 File systems|Open /docs/readme|File descriptor|A process uses the handle returned by the OS to read the file without resolving its path again.
-Binary and bytes|8 bits set to one|255 unsigned|Each bit contributes a power of two. The sum from 1 through 128 is 255.
+Binary and bytes|8 bits set to one|255 unsigned|Each bit contributes a power of two. The place values 1, 2, 4, 8, 16, 32, 64 and 128 add up to 255.
 Memory allocation|Release last object reference|Eligible for collection|A tracing garbage collector can reclaim unreachable objects during a later collection.
 #Internet basics|Device,Router,ISP,Server
 Internet routing|Visit a remote host|Packets forwarded|Each router consults its forwarding table for the next hop toward the destination.
@@ -31,7 +31,7 @@ Keyboard focus|Close a modal dialog|Focus returns to trigger|Restoring the previ
 JavaScript engine|Evaluate 2 + 3 * 4|14|The engine parses multiplication with higher precedence than addition before executing the expression.
 Call stack|main calls load calls parse|parse returns first|Each call pushes a frame. Returning removes the most recent frame first.
 Event loop|Timer and resolved Promise|Promise callback first|After synchronous work finishes the browser drains microtasks before the next timer task.
-Promises|Resolve a pending Promise|Fulfilled|The stored value becomes available to then callbacks through a later microtask.
+Promises|Resolve a pending Promise with a plain value|Fulfilled|The stored value becomes available to then callbacks through a later microtask.
 Async and await|Await a network response|Function suspends|Await yields control to the caller and schedules continuation after the promise settles.
 Closures|Return a counter function|Count survives calls|The returned function retains access to its surrounding lexical environment.
 DOM updates|Set heading.textContent|New heading text|The browser replaces child content with a text node and schedules necessary rendering work.
@@ -88,7 +88,7 @@ Sorting|Sort by price then ID|Deterministic order|A unique secondary key prevent
 Request bodies|POST a JSON reservation|Parsed fields|The server checks content type and validates each submitted field before processing.
 OpenAPI|Describe GET /books/{id}|Machine-readable contract|The operation specifies path parameters, responses and schemas for clients and tests.
 Swagger UI|Open a documented operation|Interactive request form|The interface builds a request form from an OpenAPI description and shows example responses.
-API deprecation|Retire a version after migration|Old traffic reaches zero|Announce the replacement and track remaining callers before removing the old route.
+API deprecation|Retire a version after migration|Retire after confirming callers migrated|Announce the replacement and track remaining callers before removing the old route.
 Error handling|A downstream call fails|Stable error response|Translate internal exceptions into a useful public error and keep diagnostic details in protected logs.
 #Relational design|App,SQL,Engine,Rows
 Primary keys|Insert duplicate primary ID|Insert rejected|An enforced primary key uniquely identifies each row and disallows nulls.
@@ -97,7 +97,7 @@ Normalization|Repeated author addresses|One author record|Separating author fact
 Constraints|Save quantity below one|Check fails|A database check constraint protects the invariant across different application entry points.
 Stored procedures|Call a named database routine|Server-side execution|A procedure groups database work behind a callable interface with explicit parameters.
 Connection pools|11 callers, 10 busy slots|One caller waits|A bounded pool reuses connections and queues excess demand until a slot is free.
-ORM|Load 20 authors one query each after list|21 total queries|Batching related records can avoid a separate query for each row in the original result.
+ORM|Load 20 authors with one query each after the list|21 total queries|Batching related records can avoid a separate query for each row in the original result.
 Migrations|Add a required field to existing rows|Backfill before enforcing|Introduce a compatible field, populate existing data and then enforce the final constraint.
 #Storage engines|Client,Query,Engine,Disk
 PostgreSQL|Read during an uncommitted edit|Earlier committed version|Under read committed isolation a statement sees a snapshot that excludes another transaction’s unfinished edit.
@@ -228,12 +228,12 @@ SLA and error budgets|99.9 percent target over 10000 calls|10 failures allowed|A
 Health checks|A replica is temporarily unready|Traffic moves to ready replicas|Readiness controls routing while liveness can trigger recovery for a stuck process.
 High availability|Lose one of two independent zones|Remaining zone serves traffic|Redundancy helps only if the surviving capacity and dependencies can carry demand.
 Incident response|A release raises error rates|Mitigate and verify recovery|Assign ownership, restore service, communicate impact and document follow-up actions.
-Cloud cost|100 instance hours at 0.10 each|10 compute units of cost|Add storage, egress and managed service charges before comparing complete designs.
+Cloud cost|100 instance hours at 0.10 each|10 currency units for compute|Add storage, egress and managed service charges before comparing complete designs.
 #AI applications|Prompt,Retriever,Model,Output
 Tokens and context|900 input tokens, 1200 total budget|300 tokens remain|Reserve space for instructions, retrieved text and output within the available context.
 Embeddings|Encode a question and documents|Comparable vectors|Use a compatible embedding model for both query and indexed passages.
 Chunking|Split a long manual at headings|Searchable passages|Smaller sections improve specificity while shared context can preserve meaning across boundaries.
-Retrieval augmented generation|Retrieve passages before answering|Grounded draft|Supply relevant evidence with the question and verify that the resulting claims follow from it.
+Retrieval augmented generation|Retrieve passages before answering|Draft with retrieved context|Supply relevant evidence with the question and verify that the resulting claims follow from it.
 Streaming output|First token arrives before completion|Progressive display|Streaming can reduce perceived wait while total generation time remains similar.
 Conversation memory|A thread exceeds the context window|Select relevant history|Retain essential facts and recent turns while controlling context size and privacy.
 Model evaluation|8 correct answers out of 10|80 percent sample accuracy|A small evaluation set gives limited evidence. Include hard cases and compare across releases.

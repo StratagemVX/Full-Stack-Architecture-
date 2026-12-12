@@ -130,7 +130,7 @@ function index(){
  return `<section class="heroA"><div><small>ARCHITECTURE / NO CODING REQUIRED</small><h1>How does an app work?</h1><p>Start with one file. Follow an order from a screen to a server and back. Then design a system of your own and see how it handles a failure.</p><div class="controlsA"><a class="goA" href="${url('level',first<0?0:first)}">${first<0?'Revisit the path':first?'Continue learning':'Start at level 00'} →</a>${link('Design my project','plan')}<a href="#/projects">Real-world projects ↗</a></div></div><div class="heroSketch">${['monitor','server','database'].map((t,i)=>art(t,['mint','gold','purple'][i])).join('')}</div></section>
  <div class="lineA"><h2>Learning path</h2><span>${rows.filter((r,i)=>stamp[i]).length} / 30 decisions solved</span></div>
  <div class="chapterGrid">${['First principles','Inside an app','Data & trust','Connected services','Ship with confidence','Operate & design'].map((name,j)=>'<section><h2>'+name+'</h2>'+rows.slice(j*5,j*5+5).map((r,k)=>link((stamp[j*5+k]?'✓ ':pad(j*5+k)+'  ')+r[0],'level',j*5+k)).join('')+'</section>').join('')}</div>
- <p>Already have an idea? Complete three independent designs under Review. For editing practice, visit <a href="#/build">ShopNest</a>.</p>`
+ <p><a href="#/learn">New to full stack? Begin with the guided course →</a></p><p>Already have an idea? Complete three independent designs under Review. For editing practice, visit <a href="#/build">ShopNest</a>.</p>`
 }
 function lesson(i){
  const [title,m,example,stages,changes,compare,failure,fix,wrong]=rows[i]

@@ -4,9 +4,15 @@
 
 Follow a browser click through a frontend, a gateway, application services and storage. Pause an animated diagram to inspect one transfer, then see how a failed operation changes the response.
 
-**30 architecture levels · 20 guided builds · 39 modules · 252 lessons · 37 project walkthroughs · 525 project steps**
+**32 guided lessons · 30 architecture levels · 20 guided builds · 39 modules · 252 lessons · 37 project walkthroughs · 525 project steps**
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
+
+## New to full-stack development?
+
+[Begin with data and instructions](https://full-stack-architecture.vercel.app/#/learn/1) · [Read the curriculum audit](docs/CURRICULUM-AUDIT.md) · [Browse the lesson inventory](docs/CURRICULUM.csv)
+
+Follow a library reservation from the reader’s screen to a saved loan. Each of four stages has eight lessons. Make a prediction, check the explanation and complete the independent task. The course remembers solved decisions in this browser when storage is enabled. Follow **Go deeper** for related reference material. Use **Architect** for simulations and **Build** for optional implementation practice.
 
 ## Design a system without writing code
 
@@ -139,7 +145,7 @@ The diagram simplifies the path. In the animation, inspect the gateway, the rece
 
 ## Learning map
 
-Each link opens the first lesson in its module. Start with the browser and network, continue through services and data, then use the testing and operations modules to evaluate trade-offs.
+Each link opens the first lesson in its module. The catalog below uses the original module numbers. The Learn tab groups these modules by prerequisite.
 
 <details>
 <summary>All 39 modules and lesson counts</summary>

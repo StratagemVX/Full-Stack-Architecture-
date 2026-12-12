@@ -47,8 +47,9 @@ function question(l,n){
 }
 function testAnswer(i){
  const {l,n,good,choices}=activeQuiz,ok=choices[i]===good
- if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(page=='Learn'&&n===2){done.add(l.id);save('completed',[...done]);sidebar()}}
- $('.quiz p').innerText=ok?'Correct. '+l.why:'Review your choice. '+l.why
+ if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(primer.complete(l,scores)){done.add(l.id);save('completed',[...done]);if(page=='Learn')sidebar()}}
+ if($('.vizFoot span'))$('.vizFoot span').textContent=[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks'
+ $('.quiz p').innerText=ok?'Correct. '+(n===2?l.variation:l.why):'Try again. '+l.meaning
  $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
 }
 const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
@@ -111,7 +112,7 @@ function pathLayout(nodes){
 function interview(){
  const index=exerciseIndex(path[1],catalogue.length*3),l=catalogue[Math.floor(index/3)%catalogue.length]||catalogue[0],n=index%3<0?0:index%3,count=catalogue.length*3
  $('main').className='index'
- $('main').innerHTML=`<section class="exam panel"><h3>Assessment · ${index+1} / ${count}</h3><h1>${l.name}</h1><p>${esc([l.input,l.out,l.why][n])}</p>${question(l,n)}<a class="backlink" href="#/${l.id}/1">Study this lesson</a><p><span id="solved">${Object.keys(scores).filter(k=>k.startsWith('study-')).length}</span> questions solved on this device</p><div class="actions"><button data-lab="random">Shuffle</button><a class="raised chosen" href="#/interview/${(index+1)%count+1}">Next question</a></div></section>`
+ $('main').innerHTML=`<section class="exam panel"><h3>Assessment · ${index+1} / ${count}</h3><h1>${l.name}</h1><p>${esc([l.input,l.out,l.meaning][n])}</p>${question(l,n)}<a class="backlink" href="#/${l.id}/1">Study this lesson</a><p><span id="solved">${Object.keys(scores).filter(k=>k.startsWith('study-')).length}</span> questions solved on this device</p><div class="actions"><button data-lab="random">Shuffle</button><a class="raised chosen" href="#/interview/${(index+1)%count+1}">Next question</a></div></section>`
 }
 const scales=[['1','ca','Local prototype'],['100','cad','Dedicated storage'],['1,000','cgad','Gateway routing'],['10,000','cgayd','Balance two servers'],['1,00,000','cgakd','Cache popular reads'],['10,00,000','cgaqw','Queue background work'],['1,00,00,000','cgaydl','Regional replicas']]
 function scaleLab(i){

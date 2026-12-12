@@ -101,10 +101,10 @@ for(const [i,u] of academy.units.entries()){
 }
 for(const l of lessons){
  assert.match(academy.bridge(l),/#\/build\/(?:[1-9]|1\d|20)"/)
- if(l.labels)assert(lessons.some(other=>other.id===l.steps[5].model&&other.name===l.alt[0]))
+ if(l.labels)assert.equal(l.steps[5].body,l.variation)
 }
 for(const [i,s] of [[5,'500'],[5,'alert(1)'],[6,academy.units[6][5].replace('shop.css','.')],[10,'qty > 0 && qty <= 3'],[11,'POST /orders\n{"id":42,"qty":"2"}'],[12,'SELECT * FROM products WHERE id = 42'],[15,'0,422\n1,201\n3,201\n4,201'],[19,academy.units[19][5].replace('409','201')]])assert(!academy.check(i,s)[0])
-console.log('Passed: 20 ShopNest labs, counterexamples, comparison diagrams and learning links')
+console.log('Passed: 20 ShopNest labs, counterexamples, alternative examples and learning links')
 for(const [input,expected] of [['GET /orders','POST'],['POST /orders\n{','braces'],['POST /orders\n{"id":42,"qty":4}','only three'],['POST /orders\n{"id":42,"qty":0}','positive']]){
  const [ok,output]=academy.check(11,input)
  assert.equal(ok,false)
@@ -165,3 +165,35 @@ for(let i=0;i<journeys.length;i++){
 }
 assert(ax.audit({...sample,nodes:[...sample.nodes,[5,40,60],[10,180,60]],edges:[...sample.edges,[3,4]]}).errors.length)
 console.log('Passed: 16 comparisons, 30 data traces, 740 project checkpoints and disconnected graph detection')
+
+const {pathway,primer,visuals}=run('({pathway,primer,visuals})')
+assert.equal(pathway.chapters.length,32)
+assert.equal(new Set(pathway.chapters.map(c=>c[0])).size,32)
+for(const row of pathway.chapters){
+ assert.equal(row.length,9,row[0])
+ const target=row[8]
+ assert(/^architect\/(level\/([0-9]|[12][0-9])|plan|compare|data|canvas|ops|review)$/.test(target) ||
+ /^projects\/(1|18)\/1$/.test(target)||lessons.some(l=>l.id+'/1'===target),target)
+}
+for(const [mapped,all] of [[pathway.orderedModules,modules],[pathway.referenceOrder,lessons]]){
+ assert.equal(mapped.length,all.length)
+ assert(all.every(x=>mapped.includes(x)))
+}
+const examples=lessons.filter(l=>l.visual)
+assert.equal(examples.length,216)
+assert.equal(new Set(examples.map(l=>JSON.stringify(l.visual))).size,216)
+assert.equal(new Set(examples.map(l=>l.visual.mode)).size,13)
+for(const l of lessons){
+ assert(l.meaning&&l.variation,l.name)
+ for(const s of l.steps){
+  for(const key of ['tip','title','body'])assert(s[key]&&!/\bundefined\b/.test(s[key]),l.id+' '+key)
+ }
+ if(!l.visual)continue
+ for(const mask of [true,false])assert.doesNotMatch(visuals.picture(l,mask),/undefined|NaN|Infinity/,l.id)
+ assert(!primer.complete(l,{[l.id+2]:true}))
+ assert(primer.complete(l,{[l.id+2]:true,[l.id+1]:true,[l.id+0]:true}))
+ for(const q of l.questions)assert.equal(new Set(q.slice(1)).size,3,l.id)
+}
+console.log('Passed: 32 chapters, full reference coverage, 216 worked displays, 13 diagram types and quiz gates')
+
+assert.equal(new Set(pathway.tasks).size,32)

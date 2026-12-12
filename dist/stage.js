@@ -40,6 +40,15 @@ function entity(k,id){
  const overrides={sql:{b:['Loans','database','purple'],d:['Books'],a:['Query']},webhooks:{w:['Sender','send'],t:['Receiver','inbox']},rpc:{w:['Stream','radio']},rollout:{a:['Stable v1'],j:['Canary v2','server']},'catalogue':{a:['Server A']},'delivery':{t:['Receiver','inbox'],w:['Sender A','send'],r:['Sender B','send'],u:['Events']},orders:{a:['Orders A','shopping-cart'],y:['Orders B','shopping-cart']},render:{f:['DOM','list-tree']},validation:{h:['Handler']},queues:{w:['Worker A']},fanout:{a:['Books']},auth:{s:['Identity']}}
  let item=[...entities[k]],ov=overrides[id]?.[k]
  if(ov)item.splice(0,ov.length,...ov)
+ const special={
+  'render-f':['A live tree of the page elements, built from the document and updated as the page changes.','render/2'],
+  'sql-a':['A query selects columns and matches related rows.','sql/3'],
+  'sql-d':['Each book row has a unique ID that loan rows reference.','sql/1'],
+  'transactions-u':['A second order competes for the same last copy. Both must use the same conditional write.','transactions/3'],
+  'webhooks-w':['Delivers an event to a partner and retries if the acknowledgement is lost.','webhooks/2'],
+  'dns-g':['The HTTPS endpoint accepts a connection and proves its identity during the TLS handshake.','dns/3']
+ }[id+'-'+k]
+ if(special)item.splice(3,2,...special)
  if(id=='sql'&&k=='b')item.splice(3,2,'Loan records refer to books by their IDs.','sql/2')
  if(item[0]=='Receiver')item.splice(3,2,'Accepts a delivery and checks its event ID.','webhooks/2')
  if(id=='rpc'&&k=='w')item.splice(3,2,'Keeps a subscription open for successive messages.','rpc/3')
@@ -123,7 +132,7 @@ let playbackRate=1
 function changeSpeed(value){
  if([0.25,0.5,1,1.5,2].includes(Number(value)))playbackRate=Number(value)
 }
-document.addEventListener('change',e=>{if(e.target.matches('.speed'))changeSpeed(e.target.value)})
+document.addEventListener('change',e=>{if(e.target.matches('.speed')){changeSpeed(e.target.value);if($('.studyViz'))visuals.play(false)}})
 function board(){
  return `<div class="board"><div class="grid"></div><div class="hud"></div><div class="transport">
  <button data-action="replay" title="Replay this step (R)">${icon('rotate-ccw',13)}Replay</button>
@@ -169,6 +178,7 @@ function tick(t){
  }
 }
 function replay(reset=true){
+ if($('.studyViz'))return visuals.play(reset)
  cancelAnimationFrame(raf);prev=0
  if(reset){activeLeg=-1;progressLine=$('.trace');progressLine.innerHTML=events.length&&!reduce?events[0].label:'';clock=0;document.querySelectorAll('.received').forEach(el=>el.classList.remove('received'));animate(0)}
  syncPlay()

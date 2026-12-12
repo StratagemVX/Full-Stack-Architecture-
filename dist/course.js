@@ -44,7 +44,7 @@ mod("Frontend")
 lesson("render","HTML, CSS & the DOM","How do files turn into pixels in the browser?","cefp|Visible output|Describe the DOM and CSS rules|Separate layout from paint",`
 HTML|Fetch the library page|c>e e<c|GET /library|HTML|The browser downloads a document with a main heading, a book list and a stylesheet link.|HTML supplies the structure and meaning of the page.
 Parse|Build a document tree|c>f|main › list › book|DOM|The browser turns nested HTML elements into nodes in the document object model, or DOM. JavaScript can update those nodes.|One list item corresponds to one book in this example.
-Style|Resolve the card styles|e<c c>f|.book { width: 12rem }|Styled tree|The stylesheet arrives and the browser resolves matching rules. Layout calculates each card’s size and position.|Changing the available width can move the next book onto a new line.
+Style|Resolve the card styles|c>e e<c c>f|.book { width: 12rem }|Styled tree|The stylesheet arrives and the browser resolves matching rules. Layout calculates each card’s size and position.|Changing the available width can move the next book onto a new line.
 Paint|Draw the page|f>p|3 cards · 2 rows|Pixels|The browser paints the text, backgrounds and covers, then combines layers into the image you see.|Inspect the pipeline in order. Structure comes first, then style, layout and paint.`)
 lesson("components","Components & state","How can two parts of a page agree on the same count?","cfbp|Saved books|Trace a click to shared state|Render two views from one value",`
 Start|Two views of one list|f>b+f>p|saved = []|0|The toolbar shows zero saved books and the card shows an empty bookmark. Both read the same list.|Keeping two separate counts makes it easy for them to drift apart.
@@ -69,7 +69,7 @@ Error|Show a retry option|a!f f!c|503 · unavailable|Error|The server responds b
 Retry|Render the successful result|c>f f>a a<f f<c|200 · 3 matches|Ready|A retry succeeds. The frontend clears the error, stores the three matches and replaces the loading message with the list.|Every outcome should clear the loading state.`)
 lesson("cdn","Static assets & CDN","Why can the same cover image load faster on a second visit?","ceo|Origin reads|Trace an edge miss|Explain fingerprinted URLs",`
 Asset|Request a book cover|c>e|cover.a1.webp|0|The browser requests a cover from a nearby content delivery network edge. This edge has never seen the filename.|The suffix a1 represents a short content fingerprint.
-Miss|Contact the origin|e>o o<e|Edge MISS|1|The edge downloads the image from object storage and keeps a copy according to its caching rules.|The first reader pays for the trip to the origin.
+Miss|Contact the origin|e>o o<e e<c|Edge MISS|1|The edge downloads the image from object storage, returns it and keeps a copy according to its caching rules.|The first reader pays for the trip to the origin.
 Hit|Serve another reader|c>e e<c|Edge HIT|0|Another reader near this edge requests the same file. The edge returns the saved bytes immediately.|The counter shows origin reads per request.
 Change|Ship an updated image|c>e e>o o<e e<c|cover.b2.webp|1|A new cover has a different fingerprint. Updated HTML references the new URL, which the edge fetches independently.|A new URL lets immutable copies of the old file expire naturally.`)
 mod("Backend")
@@ -94,7 +94,7 @@ mod("API contracts")
 lesson("rest","REST resources","How do methods change what happens at one URL?","cad|Outcome|Choose a collection or an item|Match the method to the intent",`
 List|Browse a collection|c>a a<c|GET /books|200|The collection returns a page of summaries. Each has an ID.|Use that ID to request more details.
 Item|Address one book|c>a a>d d<a a<c|GET /books/42|200|The service reads one book and returns the complete record.|A GET should leave the book unchanged.
-Edit|Update one field|c>a a>d d<a|PATCH /books/42|200|An authorized editor sends only the changed title. The service checks the edit and saves it.|PATCH describes a partial modification.
+Edit|Update one field|c>a a>d d<a a<c|PATCH /books/42|200|An authorized editor sends only the changed title. The service checks the edit and saves it.|PATCH describes a partial modification.
 Verify|Read the updated title|c>a a>d d<a a<c|GET /books/42|200|The same address now returns the revised title. The ID has stayed stable.|URLs identify resources. Methods express the requested operation.`)
 lesson("graphql","GraphQL selections","How can two screens request different fields from one endpoint?","chat|Fields|Read a selection set|Follow nested resolvers",`
 Card|Ask for a title|c>h|book { title }|1|The card needs only the title of book 42. Its GraphQL query names that field.|We show the selection with the ID argument omitted for space.
@@ -206,7 +206,7 @@ Confirm|Check the confirmation|d<a a<c c<x|Reservation confirmed|2|The browser d
 Reload|Read from the server again|c>a a>d d<a a<c c<x|My loans · 1|3|The test reloads the loans page and finds the same ID. This checks the complete path in both directions.|Keep a few full journeys alongside faster focused tests.`)
 mod("Deployment")
 lesson("ci","Git, builds & CI/CD","How does a change get from a commit to a live page?","vxje|Release|Trace an automated build|Promote a tested artifact",`
-Commit|Record the change|v~x|commit 7ac|Pending|A developer commits a new book card. The repository triggers a continuous integration run.|The commit ID links a release to its source.
+Commit|Record the change|v~x|commit 7ac|Pending|A developer commits a new book card and pushes it to a shared branch. A configured push workflow starts the checks.|The commit ID links a release to its source.
 Check|Run automated tests|x>j|Tests passed|Checked|The runner checks the frontend and backend tests. A failure would stop this workflow before deployment.|Use the same checks for every proposed change.
 Build|Create a release|j>e|bundle.7ac.js|Staged|The build produces versioned assets. The pipeline publishes them to a staging host for a smoke test.|Keep the tested artifact unchanged during promotion.
 Ship|Promote the release|j>e|Release 7ac|Live|After checks pass, production points to the tested files. Keep the previous version available for rollback.|A successful build still needs verification after deployment.`)

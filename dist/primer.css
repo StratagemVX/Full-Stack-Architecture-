@@ -1,0 +1,66 @@
+.courseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.courseGrid section{padding:20px}
+.curriculum .lessonA p{font:400 clamp(16px,1.3vw,19px)/1.65 system-ui,sans-serif;letter-spacing:0}
+.curriculum .lessonA section{padding:clamp(15px,2vw,28px)}
+.curriculum .answerYes{background:var(--mint)}.curriculum .answerNo{background:var(--rose)}
+.curriculum .lessonA button{font-size:13px;line-height:1.55}
+.startLink{display:inline-flex;margin-right:10px;font-size:11px;font-weight:750;color:var(--focus);text-decoration:underline}
+.studyViz{display:flex;flex-direction:column}
+.vizTools,.vizFoot{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px;justify-content:flex-end;font-size:11px}
+.vizTools button,.vizTools .speed,.vizFoot button{position:static;background:var(--face);border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font:inherit;color:inherit}
+.vizFoot{justify-content:space-between}
+.vizFrame{position:relative;overflow:auto;flex:1;display:flex;min-height:0}
+.vizInner{width:min(96%,720px);margin:auto;padding:10px clamp(7px,2vw,28px);text-align:center}
+.vizInner small{color:var(--muted);text-transform:uppercase;font-size:11px}
+.vizInner h2{margin-top:6px;font-size:clamp(17px,3.2cqw,25px)}
+.vizNote{margin:10px auto;max-width:57ch;font-size:clamp(12px,2.2cqw,16px);line-height:1.6}
+.sampleViz{display:flex;align-items:center;justify-content:center;gap:10px;margin:clamp(14px,5cqw,34px) auto;flex-wrap:wrap;font-size:clamp(12px,2.05cqw,16px)}
+.piece{min-width:0;overflow-wrap:anywhere;background:var(--mint);border:1px solid var(--ink);border-radius:9px;box-shadow:0 4px var(--edge),0 5px var(--ink);padding:12px;font-weight:700;animation:unfoldViz .6s calc(.68s * var(--order)) both}
+.piece:nth-child(even){background:var(--gold)}
+.piece:nth-child(3n){background:var(--lav)}
+@keyframes unfoldViz{0%{opacity:.18;transform:translateY(9px)}100%{opacity:1;transform:translateY(0)}}
+.v-gate,.v-duel,.v-split,.v-stack,.v-box,.v-time,.v-bars{flex-direction:column}
+.trunk,.branches{display:flex;gap:12px;justify-content:center;max-width:100%}
+.trunk{align-items:center;flex-direction:column}
+.branches{padding-top:15px;position:relative;width:100%}
+.branches:before{content:"";position:absolute;width:57%;top:5px;height:9px;border:1px solid var(--edge);border-bottom:none}
+.branches .piece{flex:1;max-width:48%}
+.v-gate .branches .piece:last-child,.v-loss .piece:nth-child(2){background:var(--rose);border-style:dashed}
+.v-flow .piece,.v-order .piece,.v-pair .piece,.v-loss .piece{flex:1;position:relative;margin-right:11px}
+:is(.v-flow,.v-order,.v-pair)>.piece:not(:last-child):after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--ink)}
+.v-loss .piece:nth-child(2){color:var(--muted)}
+.v-stack .piece{width:72%;margin-bottom:-5px;border-radius:5px}
+.v-stack .piece:first-child{width:85%}
+.v-bits .piece{padding:9px 5px;min-width:9%}
+.v-bits p{flex-basis:100%;margin-top:10px}
+.meterWrap{width:100%;display:flex;flex-direction:column;gap:9px}
+.meterWrap .piece{display:grid;grid-template-columns:40% 1fr;align-items:center;box-shadow:none;border:none;background:var(--sheet);font-size:clamp(11px,2cqw,15px);padding:8px;text-align:left}
+.meterWrap i{display:block;background:var(--success);height:22px;min-width:0;width:var(--amount);border-radius:4px;box-shadow:var(--offset)}
+.meterWrap .piece:nth-child(even) i{background:#e1af57}
+.meterWrap .piece:nth-child(3n) i{background:#ad8ed0}
+.v-time .meterWrap,.v-box .meterWrap{display:grid;grid-template-columns:100%;gap:0;background:var(--sheet);padding:12px;border-radius:12px}
+.v-time .meterWrap .piece,.v-box .meterWrap .piece{display:block;padding:2px}
+.v-time .meterWrap i,.v-box .meterWrap i{margin-left:var(--offsetX);height:22px;box-shadow:none}
+@media(max-width:690px){.courseGrid{grid-template-columns:100%}.piece{padding:8px}.sampleViz{font-size:12px}.vizTools,.vizFoot{padding:6px}.vizTools button,.vizTools .speed{padding:5px}.studyViz:not(.expanded){height:435px;max-height:none}.vizInner{padding:6px}.v-flow,.v-order,.v-pair{flex-direction:column;gap:18px}.v-flow .piece,.v-order .piece,.v-pair .piece{margin:0;width:95%}:is(.v-flow,.v-order,.v-pair)>.piece:not(:last-child):after{content:"↓";top:calc(100% + 10px);right:48%}}
+@media(prefers-reduced-motion:reduce){.piece{animation:none}}
+.vizTools[hidden]{display:none}
+.studySymbol{background:var(--green);display:inline-grid;padding:22px;margin:22px;border-radius:20px;box-shadow:var(--pressed)}
+.pairCompare{display:grid;gap:12px;margin:12px 0;font-size:clamp(12px,2.2cqw,16px);text-align:left}
+.pairCompare p{border:1px solid var(--edge);background:var(--mint);border-radius:10px;padding:12px}
+.pairCompare p+p{background:var(--lav)}
+
+@media(prefers-reduced-motion:no-preference){
+ .meterWrap i{transform-origin:left;animation:unfoldVizMeasure .65s calc(.68s * var(--order)) both}
+ .v-stack .piece{animation-name:unfoldVizStack}
+ .v-flow .piece,.v-order .piece{animation-name:unfoldVizMove}
+ .branches .piece{animation-name:unfoldVizBranch;transform-origin:top}
+ .v-bits .piece{animation-name:unfoldVizFlip}
+ .v-loss .piece:nth-child(2){animation-name:unfoldVizDrop}
+}
+@keyframes unfoldVizMeasure{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes unfoldVizStack{from{opacity:0;transform:translateY(-25px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizMove{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizBranch{from{opacity:0;transform:scale(.8) translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizFlip{from{transform:perspective(170px) rotateX(90deg)}to{transform:none}}
+@keyframes unfoldVizDrop{50%{transform:translateY(12px);opacity:.3}}
+
