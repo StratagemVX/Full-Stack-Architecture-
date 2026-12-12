@@ -1,0 +1,384 @@
+Area,Title,Route,Steps,Display,Audit check or improvement
+Roadmap,What is an app made of?,#/learn/1,1,Text + choice,Embed a state change. Current practice link #/architect/level/0
+Roadmap,Your device and another computer,#/learn/2,1,Text + choice,Embed a state change. Current practice link #/architect/level/1
+Roadmap,Read an address from left to right,#/learn/3,1,Text + choice,Embed a state change. Current practice link #/architect/level/1
+Roadmap,A click and a reply,#/learn/4,1,Text + choice,Embed a state change. Current practice link #/request-journey/1
+Roadmap,Sketch a useful first screen,#/learn/5,1,Text + choice,Embed a state change. Current practice link #/architect/level/5
+Roadmap,Make the page usable by everyone,#/learn/6,1,Text + choice,Embed a state change. Current practice link #/study-keyboard-focus/1
+Roadmap,What survives a refresh?,#/learn/7,1,Text + choice,Embed a state change. Current practice link #/study-local-storage/1
+Roadmap,Define a project before choosing tools,#/learn/8,1,Text + choice,Embed a state change. Current practice link #/architect/plan
+Roadmap,Why a screen can feel frozen,#/learn/9,1,Text + choice,Embed a state change. Current practice link #/study-event-loop/1
+Roadmap,"One fact, several screens",#/learn/10,1,Text + choice,Embed a state change. Current practice link #/architect/level/5
+Roadmap,From document to interactive screen,#/learn/11,1,Text + choice,Embed a state change. Current practice link #/architect/level/2
+Roadmap,Design a server boundary,#/learn/12,1,Text + choice,Embed a state change. Current practice link #/architect/level/7
+Roadmap,Design an API that can evolve,#/learn/13,1,Text + choice,Embed a state change. Current practice link #/architect/data
+Roadmap,Draw a database from a sentence,#/learn/14,1,Text + choice,Embed a state change. Current practice link #/architect/data
+Roadmap,"Prove identity, then check access",#/learn/15,1,Text + choice,Embed a state change. Current practice link #/architect/level/13
+Roadmap,Handle personal data across its lifetime,#/learn/16,1,Text + choice,Embed a state change. Current practice link #/architect/plan
+Roadmap,Choose a communication pattern,#/learn/17,1,Text + choice,Embed a state change. Current practice link #/architect/compare
+Roadmap,Data placement and freshness,#/learn/18,1,Text + choice,Embed a state change. Current practice link #/architect/level/18
+Roadmap,Concurrent writes and isolation,#/learn/19,1,Text + choice,Embed a state change. Current practice link #/transactions/1
+Roadmap,Budget time across dependencies,#/learn/20,1,Text + choice,Embed a state change. Current practice link #/retries/1
+Roadmap,Design a reliable background job,#/learn/21,1,Text + choice,Embed a state change. Current practice link #/architect/level/19
+Roadmap,Pick a boundary before splitting a service,#/learn/22,1,Text + choice,Embed a state change. Current practice link #/architect/canvas
+Roadmap,Repair a partially completed workflow,#/learn/23,1,Text + choice,Embed a state change. Current practice link #/projects/1/1
+Roadmap,Design for unreliable connections,#/learn/24,1,Text + choice,Embed a state change. Current practice link #/projects/18/1
+Roadmap,Move from a task to a reviewed release,#/learn/25,1,Text + choice,Embed a state change. Current practice link #/architect/level/22
+Roadmap,Choose evidence for a release,#/learn/26,1,Text + choice,Embed a state change. Current practice link #/architect/level/20
+Roadmap,Host and isolate a workload,#/learn/27,1,Text + choice,Embed a state change. Current practice link #/architect/level/25
+Roadmap,Change a database without downtime,#/learn/28,1,Text + choice,Embed a state change. Current practice link #/architect/level/24
+Roadmap,Measure customer impact,#/learn/29,1,Text + choice,Embed a state change. Current practice link #/study-sli-and-slo/1
+Roadmap,"Recover, communicate and learn",#/learn/30,1,Text + choice,Embed a state change. Current practice link #/architect/ops
+Roadmap,Set performance and cost limits,#/learn/31,1,Text + choice,Embed a state change. Current practice link #/architect/ops
+Roadmap,Defend an independent production design,#/learn/32,1,Text + choice,Embed a state change. Current practice link #/architect/review
+Architect,"Files, memory & processes",#/architect/level/0,3,3 stops,Demonstrate the failure and recovery for An edit vanished after a restart.
+Architect,How a browser finds a site,#/architect/level/1,3,3 stops,"Demonstrate the failure and recovery for The name resolves, but the page returns 404."
+Architect,Static or dynamic pages,#/architect/level/2,3,3 stops,Demonstrate the failure and recovery for Two visitors see the same private cart.
+Architect,Plan a useful first release,#/architect/level/3,3,3 stops,Demonstrate the failure and recovery for The prototype has menus but students cannot collect food.
+Architect,Choose your stack,#/architect/level/4,3,3 stops,Demonstrate the failure and recovery for A small team spends most of its week coordinating releases.
+Architect,Frontend architecture,#/architect/level/5,3,3 stops,Demonstrate the failure and recovery for The badge says 2 but the cart is empty.
+Architect,Browser internals,#/architect/level/6,3,3 stops,Demonstrate the failure and recovery for A button jumps as the cover image loads.
+Architect,Inside the backend,#/architect/level/7,3,3 stops,Demonstrate the failure and recovery for The mobile and desktop apps calculate different final prices.
+Architect,Communication patterns,#/architect/level/8,3,3 stops,Demonstrate the failure and recovery for A partner polls thousands of unchanged orders every minute.
+Architect,Reliable API contracts,#/architect/level/9,3,3 stops,Demonstrate the failure and recovery for The reply is lost after order 81 was saved.
+Architect,Store related data,#/architect/level/10,3,3 stops,Demonstrate the failure and recovery for An order points to a customer who never existed.
+Architect,Transactions & indexes,#/architect/level/11,3,3 stops,Demonstrate the failure and recovery for Two buyers both read stock 1 before either pays.
+Architect,Verify identity,#/architect/level/12,3,3 stops,Demonstrate the failure and recovery for A user who signed out can still reopen a private screen with the old sessio
+Architect,Check permissions,#/architect/level/13,3,3 stops,Demonstrate the failure and recovery for A signed-in shopper can read someone else’s receipt.
+Architect,Protect user data,#/architect/level/14,3,3 stops,Demonstrate the failure and recovery for An invalid review is stored despite the form warning.
+Architect,Connect the full stack,#/architect/level/15,3,3 stops,Demonstrate the failure and recovery for The server saved an order but the receipt shows an empty amount.
+Architect,Files & media,#/architect/level/16,3,3 stops,Demonstrate the failure and recovery for A replacement server cannot find yesterday’s images.
+Architect,Real-time updates,#/architect/level/17,3,3 stops,Demonstrate the failure and recovery for The map moves backwards when an older message arrives.
+Architect,Caching,#/architect/level/18,3,3 stops,Demonstrate the failure and recovery for Checkout shows a price from yesterday’s cached page.
+Architect,Background work,#/architect/level/19,3,3 stops,Demonstrate the failure and recovery for A receipt was sent twice after a worker restarted.
+Architect,Testing strategy,#/architect/level/20,3,3 stops,Demonstrate the failure and recovery for Each unit passes yet the confirmation never appears.
+Architect,Debug with evidence,#/architect/level/21,3,3 stops,Demonstrate the failure and recovery for The average looks healthy while a few orders time out.
+Architect,Collaborate on changes,#/architect/level/22,3,3 stops,Demonstrate the failure and recovery for A change overwrites a teammate’s newer policy.
+Architect,Publish a site,#/architect/level/23,3,3 stops,Demonstrate the failure and recovery for The preview works but production has no database connection.
+Architect,Automate releases,#/architect/level/24,3,3 stops,Demonstrate the failure and recovery for Errors spike only on the new version.
+Architect,Cloud building blocks,#/architect/level/25,3,3 stops,Demonstrate the failure and recovery for Adding a second instance signs visitors out at random.
+Architect,System boundaries,#/architect/level/26,3,3 stops,Demonstrate the failure and recovery for Slow search prevents an otherwise healthy purchase.
+Architect,Recover from outages,#/architect/level/27,3,3 stops,Demonstrate the failure and recovery for A mistaken deletion has reached the replica.
+Architect,Capacity & cost,#/architect/level/28,3,3 stops,Demonstrate the failure and recovery for A three-instance shop slows down during maintenance.
+Architect,Defend your own design,#/architect/level/29,3,3 stops,Demonstrate the failure and recovery for The diagram looks complete but nobody can explain what happens if storage f
+ShopNest,Your first file,#/build/1,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Find a website,#/build/2,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Work in a terminal,#/build/3,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Give the page structure,#/build/4,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Style a button,#/build/5,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Calculate a cart total,#/build/6,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Publish a change,#/build/7,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Catch a type mistake,#/build/8,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Update React state,#/build/9,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Route a product page,#/build/10,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Protect the order,#/build/11,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Send an API request,#/build/12,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Read stored data,#/build/13,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Check who may read,#/build/14,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Connect both sides,#/build/15,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Prove the fix,#/build/16,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Release safely,#/build/17,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Place cloud services,#/build/18,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Handle a traffic spike,#/build/19,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+ShopNest,Ship a second product,#/build/20,3,3 highlights,Replay with a changed input and confirm the last state matches the actual output.
+Study,CPU instructions,#/study-cpu-instructions/1,7,sum,Animate values entering registers and the result being written back.
+Study,RAM and storage,#/study-ram-and-storage/1,7,pair,Ask which fact changed after the transition.
+Study,Processes,#/study-processes/1,7,split,Expose state before and after each branch.
+Study,Threads,#/study-threads/1,7,duel,Interleave two reads and writes before adding a lock.
+Study,Scheduling,#/study-scheduling/1,7,time,Let the learner change durations and recompute the deadline.
+Study,File systems,#/study-file-systems/1,7,flow,Show the changing data at each handoff.
+Study,Binary and bytes,#/study-binary-and-bytes/1,7,bits,Toggle each bit and recompute the total.
+Study,Memory allocation,#/study-memory-allocation/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Internet routing,#/study-internet-routing/1,7,flow,Show the changing data at each handoff.
+Study,Private and public IP,#/study-private-and-public-ip/1,7,pair,Ask which fact changed after the transition.
+Study,Ports and sockets,#/study-ports-and-sockets/1,7,split,Expose state before and after each branch.
+Study,TCP delivery,#/study-tcp-delivery/1,7,order,Reorder two events and explain the change in outcome.
+Study,UDP datagrams,#/study-udp-datagrams/1,7,loss,Model delivery with and without loss.
+Study,Localhost,#/study-localhost/1,7,split,Expose state before and after each branch.
+Study,Client and server,#/study-client-and-server/1,7,split,Expose state before and after each branch.
+Study,Browser processes,#/study-browser-processes/1,7,split,Expose state before and after each branch.
+Study,Semantic HTML,#/study-semantic-html/1,7,flow,Show the changing data at each handoff.
+Study,CSS cascade,#/study-css-cascade/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Box model,#/study-box-model/1,7,box,Show true spatial layout and recalculate on resize.
+Study,Flexbox,#/study-flexbox/1,7,box,Show true spatial layout and recalculate on resize.
+Study,CSS Grid,#/study-css-grid/1,7,box,"Show three adjacent columns and two gaps, then change the width."
+Study,Media queries,#/study-media-queries/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Accessible forms,#/study-accessible-forms/1,7,pair,Ask which fact changed after the transition.
+Study,Keyboard focus,#/study-keyboard-focus/1,7,order,Move real keyboard focus and restore it on close.
+Study,JavaScript engine,#/study-javascript-engine/1,7,order,Reorder two events and explain the change in outcome.
+Study,Call stack,#/study-call-stack/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Event loop,#/study-event-loop/1,7,order,"Step a call stack, microtask queue and task queue separately."
+Study,Promises,#/study-promises/1,7,flow,Show the changing data at each handoff.
+Study,Async and await,#/study-async-and-await/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Closures,#/study-closures/1,7,order,Reorder two events and explain the change in outcome.
+Study,DOM updates,#/study-dom-updates/1,7,pair,Ask which fact changed after the transition.
+Study,TypeScript,#/study-typescript/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Cookies,#/study-cookies/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Local storage,#/study-local-storage/1,7,pair,Ask which fact changed after the transition.
+Study,Session storage,#/study-session-storage/1,7,split,Expose state before and after each branch.
+Study,IndexedDB,#/study-indexeddb/1,7,flow,Show the changing data at each handoff.
+Study,Service workers,#/study-service-workers/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,History API,#/study-history-api/1,7,pair,Ask which fact changed after the transition.
+Study,Lazy loading,#/study-lazy-loading/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Web workers,#/study-web-workers/1,7,split,Expose state before and after each branch.
+Study,Props,#/study-props/1,7,split,Expose state before and after each branch.
+Study,State hooks,#/study-state-hooks/1,7,order,Reorder two events and explain the change in outcome.
+Study,Effect lifecycle,#/study-effect-lifecycle/1,7,flow,Show the changing data at each handoff.
+Study,Reconciliation,#/study-reconciliation/1,7,pair,Ask which fact changed after the transition.
+Study,Context API,#/study-context-api/1,7,split,Expose state before and after each branch.
+Study,Redux,#/study-redux/1,7,flow,Show the changing data at each handoff.
+Study,Zustand,#/study-zustand/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Client-side routing,#/study-client-side-routing/1,7,flow,Show the changing data at each handoff.
+Study,CSR,#/study-csr/1,7,flow,Show the changing data at each handoff.
+Study,SSR,#/study-ssr/1,7,flow,Show the changing data at each handoff.
+Study,SSG,#/study-ssg/1,7,flow,Show the changing data at each handoff.
+Study,ISR,#/study-isr/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Hydration,#/study-hydration/1,7,pair,Ask which fact changed after the transition.
+Study,React Server Components,#/study-react-server-components/1,7,flow,Show the changing data at each handoff.
+Study,Next.js layouts,#/study-next-js-layouts/1,7,split,Expose state before and after each branch.
+Study,Code splitting,#/study-code-splitting/1,7,order,Reorder two events and explain the change in outcome.
+Study,Node.js runtime,#/study-node-js-runtime/1,7,split,Expose state before and after each branch.
+Study,Web server,#/study-web-server/1,7,flow,Show the changing data at each handoff.
+Study,Middleware,#/study-middleware/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Controllers,#/study-controllers/1,7,flow,Show the changing data at each handoff.
+Study,Models,#/study-models/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Environment variables,#/study-environment-variables/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,File uploads,#/study-file-uploads/1,7,order,Reorder two events and explain the change in outcome.
+Study,Concurrency,#/study-concurrency/1,7,bars,Expose units and compare a second workload.
+Study,SOAP,#/study-soap/1,7,stack,Push and pop individual entries and show which state survives.
+Study,WebSockets,#/study-websockets/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Server-sent events,#/study-server-sent-events/1,7,order,Reorder two events and explain the change in outcome.
+Study,Public and partner APIs,#/study-public-and-partner-apis/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Private APIs,#/study-private-apis/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,JSON and XML,#/study-json-and-xml/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Protocol Buffers,#/study-protocol-buffers/1,7,flow,Show the changing data at each handoff.
+Study,gRPC,#/study-grpc/1,7,flow,Show the changing data at each handoff.
+Study,CRUD,#/study-crud/1,7,pair,Ask which fact changed after the transition.
+Study,Query parameters,#/study-query-parameters/1,7,split,Expose state before and after each branch.
+Study,Sorting,#/study-sorting/1,7,order,Reorder two events and explain the change in outcome.
+Study,Request bodies,#/study-request-bodies/1,7,flow,Show the changing data at each handoff.
+Study,OpenAPI,#/study-openapi/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Swagger UI,#/study-swagger-ui/1,7,flow,Show the changing data at each handoff.
+Study,API deprecation,#/study-api-deprecation/1,7,bars,Expose units and compare a second workload.
+Study,Error handling,#/study-error-handling/1,7,split,Expose state before and after each branch.
+Study,Primary keys,#/study-primary-keys/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Foreign keys,#/study-foreign-keys/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Normalization,#/study-normalization/1,7,split,Expose state before and after each branch.
+Study,Constraints,#/study-constraints/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Stored procedures,#/study-stored-procedures/1,7,flow,Show the changing data at each handoff.
+Study,Connection pools,#/study-connection-pools/1,7,bars,Expose units and compare a second workload.
+Study,ORM,#/study-orm/1,7,bars,Expose units and compare a second workload.
+Study,Migrations,#/study-migrations/1,7,order,Reorder two events and explain the change in outcome.
+Study,PostgreSQL,#/study-postgresql/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,MySQL InnoDB,#/study-mysql-innodb/1,7,flow,Show the changing data at each handoff.
+Study,MongoDB,#/study-mongodb/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Redis,#/study-redis/1,7,time,Count down to expiry and issue a second lookup.
+Study,Elasticsearch,#/study-elasticsearch/1,7,split,Expose state before and after each branch.
+Study,Vector databases,#/study-vector-databases/1,7,bars,Expose units and compare a second workload.
+Study,Object storage,#/study-object-storage/1,7,flow,Show the changing data at each handoff.
+Study,SQL vs NoSQL,#/study-sql-vs-nosql/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,ACID properties,#/study-acid-properties/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Replication,#/study-replication/1,7,duel,Let the read race the replica update.
+Study,Sharding,#/study-sharding/1,7,order,Reorder two events and explain the change in outcome.
+Study,Partitioning,#/study-partitioning/1,7,split,Expose state before and after each branch.
+Study,CAP theorem,#/study-cap-theorem/1,7,duel,Simulate a network split and choose which clients receive replies.
+Study,Query optimization,#/study-query-optimization/1,7,bars,Expose units and compare a second workload.
+Study,Failover,#/study-failover/1,7,flow,Show the changing data at each handoff.
+Study,Backup and recovery,#/study-backup-and-recovery/1,7,order,Reorder two events and explain the change in outcome.
+Study,Registration,#/study-registration/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Password hashing,#/study-password-hashing/1,7,split,Expose state before and after each branch.
+Study,JWT verification,#/study-jwt-verification/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Refresh tokens,#/study-refresh-tokens/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,OAuth 2.0,#/study-oauth-2-0/1,7,split,Expose state before and after each branch.
+Study,OpenID Connect,#/study-openid-connect/1,7,flow,Show the changing data at each handoff.
+Study,MFA,#/study-mfa/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,RBAC and ABAC,#/study-rbac-and-abac/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,CORS,#/study-cors/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,CSRF protection,#/study-csrf-protection/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Bound SQL parameters,#/study-bound-sql-parameters/1,7,split,Expose state before and after each branch.
+Study,Safe HTML rendering,#/study-safe-html-rendering/1,7,pair,Ask which fact changed after the transition.
+Study,Encryption at rest,#/study-encryption-at-rest/1,7,flow,Show the changing data at each handoff.
+Study,Secrets management,#/study-secrets-management/1,7,order,Reorder two events and explain the change in outcome.
+Study,Zero trust,#/study-zero-trust/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Audit records,#/study-audit-records/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Jest unit tests,#/study-jest-unit-tests/1,7,pair,Ask which fact changed after the transition.
+Study,Vitest mocking,#/study-vitest-mocking/1,7,pair,Ask which fact changed after the transition.
+Study,Playwright browser tests,#/study-playwright-browser-tests/1,7,flow,Show the changing data at each handoff.
+Study,Cypress component tests,#/study-cypress-component-tests/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Postman API tests,#/study-postman-api-tests/1,7,flow,Show the changing data at each handoff.
+Study,Contract testing,#/study-contract-testing/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Regression testing,#/study-regression-testing/1,7,pair,Ask which fact changed after the transition.
+Study,Code coverage,#/study-code-coverage/1,7,box,Show true spatial layout and recalculate on resize.
+Study,Load testing with k6,#/study-load-testing-with-k6/1,7,bars,Show an observed latency distribution and error count at each load.
+Study,Stress testing,#/study-stress-testing/1,7,bars,Expose units and compare a second workload.
+Study,Spike testing,#/study-spike-testing/1,7,bars,Expose units and compare a second workload.
+Study,Endurance testing,#/study-endurance-testing/1,7,bars,Expose units and compare a second workload.
+Study,Database testing,#/study-database-testing/1,7,pair,Ask which fact changed after the transition.
+Study,Accessibility testing,#/study-accessibility-testing/1,7,order,Reorder two events and explain the change in outcome.
+Study,Security regression tests,#/study-security-regression-tests/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Test doubles,#/study-test-doubles/1,7,split,Replace the dependency and inspect a failed assertion.
+Study,Linux paths,#/study-linux-paths/1,7,flow,Show the changing data at each handoff.
+Study,Shell pipelines,#/study-shell-pipelines/1,7,flow,Show the changing data at each handoff.
+Study,Package managers,#/study-package-managers/1,7,flow,Show the changing data at each handoff.
+Study,Build tools,#/study-build-tools/1,7,flow,Show the changing data at each handoff.
+Study,Git staging,#/study-git-staging/1,7,split,Expose state before and after each branch.
+Study,Git branches,#/study-git-branches/1,7,split,Expose state before and after each branch.
+Study,GitHub pull requests,#/study-github-pull-requests/1,7,flow,Show the changing data at each handoff.
+Study,GitHub Actions,#/study-github-actions/1,7,flow,Show the changing data at each handoff.
+Study,Docker images,#/study-docker-images/1,7,flow,Show the changing data at each handoff.
+Study,Containers,#/study-containers/1,7,split,Expose state before and after each branch.
+Study,Volumes,#/study-volumes/1,7,pair,Ask which fact changed after the transition.
+Study,Docker Compose,#/study-docker-compose/1,7,split,Expose state before and after each branch.
+Study,Container registries,#/study-container-registries/1,7,flow,Show the changing data at each handoff.
+Study,Kubernetes pods,#/study-kubernetes-pods/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Kubernetes services,#/study-kubernetes-services/1,7,pair,Ask which fact changed after the transition.
+Study,Autoscaling,#/study-autoscaling/1,7,bars,Expose units and compare a second workload.
+Study,AWS fundamentals,#/study-aws-fundamentals/1,7,split,Expose state before and after each branch.
+Study,Azure fundamentals,#/study-azure-fundamentals/1,7,flow,Show the changing data at each handoff.
+Study,Google Cloud basics,#/study-google-cloud-basics/1,7,flow,Show the changing data at each handoff.
+Study,Serverless functions,#/study-serverless-functions/1,7,flow,Show the changing data at each handoff.
+Study,Virtual private clouds,#/study-virtual-private-clouds/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Nginx reverse proxy,#/study-nginx-reverse-proxy/1,7,flow,Show the changing data at each handoff.
+Study,Load balancing,#/study-load-balancing/1,7,split,Send six independent requests. Fail one server and reschedule the rest.
+Study,Domain configuration,#/study-domain-configuration/1,7,flow,Show the changing data at each handoff.
+Study,Infrastructure as Code,#/study-infrastructure-as-code/1,7,pair,Ask which fact changed after the transition.
+Study,Terraform state,#/study-terraform-state/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Environment separation,#/study-environment-separation/1,7,split,Expose state before and after each branch.
+Study,TLS certificates,#/study-tls-certificates/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Blue-green releases,#/study-blue-green-releases/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Rolling updates,#/study-rolling-updates/1,7,order,Reorder two events and explain the change in outcome.
+Study,Schema rollback,#/study-schema-rollback/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Feature flags,#/study-feature-flags/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Monolith,#/study-monolith/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Modular monolith,#/study-modular-monolith/1,7,pair,Ask which fact changed after the transition.
+Study,Microservices,#/study-microservices/1,7,split,Expose state before and after each branch.
+Study,MVC,#/study-mvc/1,7,flow,Show the changing data at each handoff.
+Study,Clean architecture,#/study-clean-architecture/1,7,split,Expose state before and after each branch.
+Study,Hexagonal architecture,#/study-hexagonal-architecture/1,7,split,Expose state before and after each branch.
+Study,Domain-driven design,#/study-domain-driven-design/1,7,split,Expose state before and after each branch.
+Study,Service mesh,#/study-service-mesh/1,7,flow,Show the changing data at each handoff.
+Study,Event-driven design,#/study-event-driven-design/1,7,split,Expose state before and after each branch.
+Study,CQRS,#/study-cqrs/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Event sourcing,#/study-event-sourcing/1,7,sum,Expose the operands and intermediate operation.
+Study,Saga compensation,#/study-saga-compensation/1,7,order,Replay compensation after a failed second action.
+Study,Distributed transactions,#/study-distributed-transactions/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Circuit breakers,#/study-circuit-breakers/1,7,flow,Show the changing data at each handoff.
+Study,Pub and sub,#/study-pub-and-sub/1,7,split,Expose state before and after each branch.
+Study,Transactional outbox,#/study-transactional-outbox/1,7,stack,Stop dispatch after commit. Recover and demonstrate duplicate handling.
+Study,Application logs,#/study-application-logs/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Request IDs,#/study-request-ids/1,7,order,Reorder two events and explain the change in outcome.
+Study,OpenTelemetry,#/study-opentelemetry/1,7,flow,Show the changing data at each handoff.
+Study,Prometheus,#/study-prometheus/1,7,pair,Ask which fact changed after the transition.
+Study,Grafana,#/study-grafana/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Percentiles,#/study-percentiles/1,7,bars,Expose units and compare a second workload.
+Study,CPU and memory,#/study-cpu-and-memory/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Error tracking,#/study-error-tracking/1,7,flow,Show the changing data at each handoff.
+Study,Throughput,#/study-throughput/1,7,order,Reorder two events and explain the change in outcome.
+Study,Network latency,#/study-network-latency/1,7,time,Let the learner change durations and recompute the deadline.
+Study,SLI and SLO,#/study-sli-and-slo/1,7,box,Let the learner calculate success from a changing request log.
+Study,SLA and error budgets,#/study-sla-and-error-budgets/1,7,bars,Expose units and compare a second workload.
+Study,Health checks,#/study-health-checks/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,High availability,#/study-high-availability/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Incident response,#/study-incident-response/1,7,flow,Show the changing data at each handoff.
+Study,Cloud cost,#/study-cloud-cost/1,7,order,Reorder two events and explain the change in outcome.
+Study,Tokens and context,#/study-tokens-and-context/1,7,box,Show true spatial layout and recalculate on resize.
+Study,Embeddings,#/study-embeddings/1,7,split,Expose state before and after each branch.
+Study,Chunking,#/study-chunking/1,7,stack,Push and pop individual entries and show which state survives.
+Study,Retrieval augmented generation,#/study-retrieval-augmented-generation/1,7,flow,Show the changing data at each handoff.
+Study,Streaming output,#/study-streaming-output/1,7,order,Reorder two events and explain the change in outcome.
+Study,Conversation memory,#/study-conversation-memory/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Model evaluation,#/study-model-evaluation/1,7,box,Show true spatial layout and recalculate on resize.
+Study,AI cost control,#/study-ai-cost-control/1,7,gate,Let the learner change the input and observe just the selected branch.
+Study,Critical rendering path,#/study-critical-rendering-path/1,7,flow,Show the changing data at each handoff.
+Study,Bundle budgets,#/study-bundle-budgets/1,7,box,Show true spatial layout and recalculate on resize.
+Study,Debouncing,#/study-debouncing/1,7,order,Reorder two events and explain the change in outcome.
+Study,Request cancellation,#/study-request-cancellation/1,7,duel,Let the learner vary the schedule and compare outcomes.
+Study,Cache stampede,#/study-cache-stampede/1,7,flow,Show the changing data at each handoff.
+Study,Backpressure,#/study-backpressure/1,7,bars,Expose units and compare a second workload.
+Study,Capacity planning,#/study-capacity-planning/1,7,bars,Expose units and compare a second workload.
+Study,Disaster recovery,#/study-disaster-recovery/1,7,duel,Restore a known dataset and verify loss and elapsed time.
+Transfer,How a full-stack request travels,#/request-journey/1,10,SVG,"Let Play full journey cover the optional hit, miss and recap or label its scope."
+Transfer,Anatomy of HTTP,#/http/1,4,SVG,Inspect headers and body separately on an actual example.
+Transfer,Resources & status codes,#/status/1,4,SVG,Display a changing resource list before and after each status.
+Transfer,"HTML, CSS & the DOM",#/render/1,4,SVG,Show how a DOM change affects layout and paint.
+Transfer,Components & state,#/components/1,4,SVG,Show both components receiving the same version of state.
+Transfer,Forms & validation,#/forms/1,4,SVG,Use a form with field-specific feedback and keyboard focus.
+Transfer,"DNS, TCP & TLS",#/dns/1,4,SVG,"Distinguish DNS, connection setup, channel establishment and the HTTP request."
+Transfer,Fetch & UI states,#/fetch/1,4,SVG,Let the user trigger and retry a failed request.
+Transfer,Static assets & CDN,#/cdn/1,4,SVG,Separate a cache hit from a stale copy and a missing object.
+Transfer,Gateway routing,#/routing/1,4,SVG,Reject an unknown route before dispatch.
+Transfer,Handlers & business logic,#/layers/1,4,SVG,Carry a request ID and its validation result through the layers.
+Transfer,Parallel service calls,#/fanout/1,4,SVG,Change one dependency duration and observe the critical path.
+Transfer,REST resources,#/rest/1,4,SVG,Track how one resource changes after each operation.
+Transfer,GraphQL selections,#/graphql/1,4,SVG,Show the selected field set and the response together.
+Transfer,RPC & streaming,#/rpc/1,4,SVG,Demonstrate a stream with more than one message and cancellation.
+Transfer,"Tables, keys & joins",#/sql/1,4,SVG,"Show two tables and the resulting rows, not only a transfer."
+Transfer,Indexes & queries,#/indexes/1,4,SVG,Compare the number of pages inspected.
+Transfer,Transactions & consistency,#/transactions/1,4,SVG,Show both readers and affected row counts at commit.
+Transfer,Pagination & cursors,#/pagination/1,4,SVG,Insert a row between pages and check the cursor.
+Transfer,Freshness & ETags,#/etag/1,4,SVG,Compare a 304 response with a full body.
+Transfer,Cache invalidation,#/invalidation/1,4,SVG,"Show old, invalidated and reloaded values."
+Transfer,Sessions & permissions,#/auth/1,4,SVG,Separate session validity from permission for a record.
+Transfer,Tenant boundaries,#/tenants/1,4,SVG,Display an isolated second tenant and verify no other rows are returned.
+Transfer,Safe input & output,#/validation/1,4,SVG,Separate parameter binding from rendering text.
+Transfer,Rate limits,#/limits/1,4,SVG,Animate the remaining allowance and reset time.
+Transfer,Timeouts & retries,#/retries/1,4,SVG,Show the 500 ms budget shrinking through the 100 ms wait.
+Transfer,Idempotent writes,#/idempotency/1,4,SVG,Replay one key and inspect the stored result.
+Transfer,Background jobs,#/jobs/1,4,SVG,Animate a worker crash before acknowledgement.
+Transfer,Webhook redelivery,#/webhooks/1,4,SVG,Demonstrate duplicate delivery and one durable effect.
+Transfer,Queues & consumers,#/queues/1,4,SVG,Show six separate messages with pending and completed counts.
+Transfer,Unit & component tests,#/unit/1,4,SVG,"Display an expected value, observed value and a failing assertion."
+Transfer,Backend integration tests,#/integration/1,4,SVG,Expose database state after a rejected write.
+Transfer,End-to-end testing,#/e2e/1,4,SVG,Show the rendered page as a user would see it.
+Transfer,"Git, builds & CI/CD",#/ci/1,4,SVG,Stop a failing build before it reaches the host.
+Transfer,Versions & safe rollout,#/rollout/1,4,SVG,Split distinct requests across versions rather than duplicating a single one.
+Transfer,Distributed tracing,#/tracing/1,4,SVG,Show nested spans with timestamps for the same request.
+Project,E-commerce,#/projects/1/1,18,SVG,"Turn test narration into a runnable check. Submit two concurrent purchases for one remaining unit. Assert one paid order, one conflict and a final stock of zero."
+Project,Food delivery,#/projects/2/1,19,SVG,Turn test narration into a runnable check. Replay GPS updates out of order. Verify the marker never jumps back to an older position.
+Project,Ride booking,#/projects/3/1,15,SVG,Turn test narration into a runnable check. Start two rides with one driver available. Verify the driver has just one active trip.
+Project,Chat,#/projects/4/1,14,SVG,Turn test narration into a runnable check. Drop the acknowledgement and resend m8. Assert one stored row and one visible bubble.
+Project,Social feed,#/projects/5/1,14,SVG,Turn test narration into a runnable check. Insert a post between page requests. Check that the two pages have no IDs in common.
+Project,Video streaming,#/projects/6/1,15,SVG,Turn test narration into a runnable check. Drop segment 12 at high quality and verify the fallback continues at second 44.
+Project,Learning platform,#/projects/7/1,14,SVG,Turn test narration into a runnable check. Save from two devices in reverse order. Ensure the stale update cannot erase revision 7.
+Project,Bank simulator,#/projects/8/1,14,SVG,Turn test narration into a runnable check. Replay T8 and verify that A plus B still equals 700 and only two ledger entries exist.
+Project,Hospital portal,#/projects/9/1,14,SVG,Turn test narration into a runnable check. Expire the session and confirm the next call returns no chart fields and makes no chart read.
+Project,Git hosting,#/projects/10/1,15,SVG,Turn test narration into a runnable check. Report a passing check for an older commit and confirm the latest revision stays blocked.
+Project,Cloud drive,#/projects/11/1,15,SVG,"Turn test narration into a runnable check. Interrupt after 16 MB, reconnect and verify exactly one assembled file with the original checksum."
+Project,AI assistant,#/projects/12/1,15,SVG,Turn test narration into a runnable check. Remove the hours page and verify the assistant declines to invent a closing time.
+Project,Smart campus,#/projects/13/1,14,SVG,Turn test narration into a runnable check. Send concurrent requests for seat 30 and verify one enrolment and one waitlist offer.
+Project,URL shortener,#/projects/14/1,14,SVG,Turn test narration into a runnable check. Create two destinations with the same alias. Verify that the first mapping still resolves correctly.
+Project,Ticket booking,#/projects/15/1,15,SVG,Turn test narration into a runnable check. Advance the test clock to the deadline. Verify a paid seat stays sold and an expired unpaid seat reopens.
+Project,News publishing,#/projects/16/1,14,SVG,Turn test narration into a runnable check. Warm the listing and detail caches before publishing. Check that both surfaces show the corrected headline.
+Project,Weather dashboard,#/projects/17/1,14,SVG,Turn test narration into a runnable check. Freeze the sensor clock for eleven minutes and confirm the stale badge appears with the original temperature.
+Project,Document editor,#/projects/18/1,15,SVG,Turn test narration into a runnable check. Send the same pair of operations in opposite arrival orders and verify both editors converge.
+Project,Music streaming,#/projects/19/1,15,SVG,Turn test narration into a runnable check. Remove track 12 from the playable set and confirm no audio URL is issued.
+Project,Warehouse,#/projects/20/1,14,SVG,Turn test narration into a runnable check. Submit S9 twice and verify the count changes from 17 to 18 only once.
+Project,Appointment planner,#/projects/21/1,14,SVG,Turn test narration into a runnable check. Try a 09:45 start and a 10:00 start. Only the second should fit beside the original slot.
+Project,Expense tracker,#/projects/22/1,14,SVG,Turn test narration into a runnable check. Return an ambiguous total from a fake parser. Confirm that no expense enters the monthly sum without approval.
+Project,Image gallery,#/projects/23/1,15,SVG,Turn test narration into a runnable check. Stop a worker after upload. Verify a second attempt produces one visible thumbnail.
+Project,Notifications,#/projects/24/1,15,SVG,Turn test narration into a runnable check. Replay the delivery event twice for one recipient and verify a single inbox entry.
+Project,Search engine,#/projects/25/1,14,SVG,"Turn test narration into a runnable check. Delete B7, delay indexing and verify a stale search result cannot open an unavailable item as purchasable."
+Project,Digital wallet,#/projects/26/1,13,SVG,Turn test narration into a runnable check. Retry t1 twice and expect one debit of 20.
+Project,Hotel booking,#/projects/27/1,13,SVG,Turn test narration into a runnable check. Try overlapping stays and allow exactly one booking.
+Project,Job portal,#/projects/28/1,13,SVG,Turn test narration into a runnable check. Close the job during submission and check that the CV stays private.
+Project,Email delivery,#/projects/29/1,13,SVG,Turn test narration into a runnable check. Delay delivery and verify a single recipient copy after recovery.
+Project,Online examination,#/projects/30/1,13,SVG,Turn test narration into a runnable check. Test both sides of the deadline with a controlled clock.
+Project,SaaS workspace,#/projects/31/1,13,SVG,Turn test narration into a runnable check. Use a second team fixture and verify it cannot read the invite.
+Project,Multiplayer room,#/projects/32/1,13,SVG,Turn test narration into a runnable check. Submit two moves against version 2 and accept only one.
+Project,IoT dashboard,#/projects/33/1,13,SVG,Turn test narration into a runnable check. Send sequence 7 after 8 and confirm the latest remains 8.
+Project,Logistics,#/projects/34/1,13,SVG,Turn test narration into a runnable check. Omit the departure event and expect an exception record.
+Project,Marketplace,#/projects/35/1,13,SVG,Turn test narration into a runnable check. Submit settlement twice and verify one ledger entry.
+Project,Support desk,#/projects/36/1,13,SVG,Turn test narration into a runnable check. Race two assignments and check that one owner remains.
+Project,Analytics,#/projects/37/1,13,SVG,Turn test narration into a runnable check. Replay a batch twice and expect the same hourly total.
+Blueprint,Library catalogue,#/blueprints/catalogue/1,6,SVG,Tie workload estimates to observable changes in latency or throughput.
+Blueprint,Order checkout,#/blueprints/orders/1,6,SVG,Tie workload estimates to observable changes in latency or throughput.
+Blueprint,Webhook delivery,#/blueprints/delivery/1,6,SVG,Tie workload estimates to observable changes in latency or throughput.
+Practice,A popular book overloads the database,#/practice/1,4,SVG,Explain why each wrong choice produces its observed outcome.
+Practice,A form accepts invalid quantities,#/practice/2,5,SVG,Explain why each wrong choice produces its observed outcome.
+Practice,"Two services, one page",#/practice/3,4,SVG,Explain why each wrong choice produces its observed outcome.
+Studio,Code,#/studio/code/1,400,SVG,100 scenarios use 10 computations. Include distinct control flow.
+Studio,Terminal,#/studio/terminal/1,100,SVG,100 prompts use 20 commands. Preserve state between commands.
+Studio,Incidents,#/studio/debug/1,100,SVG,50 tasks use 10 failures. Require diagnosis from evidence.
+Studio,Traffic,#/studio/scale/1,7,SVG,Distinguish separate clients from a duplicated request.
+Studio,Database,#/studio/database/1,3,SVG,"Compare scan, index and cache with the same lookup."
+Studio,Product fetch,#/studio/fetch/1,16,SVG,Show where a response is parsed and when the screen changes.

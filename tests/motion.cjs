@@ -162,6 +162,98 @@ function probe(){
   }
   category='Other'
   for(const p of ['architect/','architect/plan','architect/canvas','architect/data','architect/ops','architect/compare','architect/review','build','practice','blueprints','cheatsheets','studio','interview','projects'])visit('#/'+p)
+  // Exercise controls in the local test profile. Timers are stepped deterministically.
+  category='Controls'
+  const button=selector=>{
+   const el=document.querySelector(selector)
+   if(!el)throw Error('missing control '+selector)
+   el.click()
+  }
+  const timerTest=(job)=>{
+   const oldInterval=window.setInterval,oldTimeout=window.setTimeout
+   let callback
+   try{
+    window.setTimeout=window.setInterval=fn=>{callback=fn;return 999998}
+    job(()=>{if(!callback)throw Error('missing timer');callback()})
+   }finally{window.setTimeout=oldTimeout;window.setInterval=oldInterval}
+  }
+  go('#/architect/canvas')
+  timerTest(next=>{
+   for(const act of ['add0','add8','add9','pick0','Connect','pick1','Connect','pick2','Simulate'])button('[data-act="'+act+'"]')
+   for(let i=0;i<4;i++){
+    const packet=document.querySelector('.packetA')
+    if(!packet||!packet.getAnimations().length)throw Error('no animated packet in canvas '+i)
+    packet.getAnimations()[0].finish()
+    count('custom canvas transfers')
+    next()
+   }
+   if(!document.querySelector('#inspectA').textContent.includes('Round trip complete'))throw Error('incomplete canvas trip')
+  })
+  for(let i=0;i<30;i++){
+   key='architect '+i
+   architecture.render('level',String(i))
+   timerTest(next=>{
+    const play='[data-act="play"]'
+    button(play)
+    if(!document.querySelector('.trackA').getAnimations({subtree:true}).some(a=>a.animationName==='carry'))warn('no carry animation')
+    next()
+    if(document.querySelector('#scrub').value!=='1')throw Error('scrub')
+    button(play)
+    button(play)
+    next()
+    if(document.querySelector('#scrub').value!=='2')throw Error('architect play')
+    count('architect playback')
+   })
+  }
+  for(let i=1;i<=20;i++){
+   key='build '+i
+   academy.render(String(i))
+   timerTest(next=>{
+    button('#play');next();button('#play')
+    if(document.querySelector('#flow').getAnimations({subtree:true}).some(a=>a.animationName==='carry'&&a.playState==='running'))warn('moving dot during pause')
+    button('#play');next()
+    if(document.querySelector('#flow [aria-pressed=true]').dataset.frame!=='2')throw Error('build play')
+    count('build playback')
+   })
+  }
+  go('#/projects')
+  for(const j of journeys){
+   key=j.name
+   viewStory(j,0)
+   button('[data-walk="auto"]')
+   if(!autoProject)throw Error('project walk did not start')
+   button('[data-walk="auto"]')
+   if(autoProject)throw Error('project walk did not stop')
+   count('project walkthrough toggles')
+  }
+  go('#/request-journey/10')
+  for(const m of ['Cold','Warm','Missing']){
+   key=m
+   button('[data-case="'+m+'"]')
+   if(caseName!==m||!events.length)throw Error('comparison')
+   button('[data-action=pause]')
+   if(!paused)throw Error('SVG pause')
+   button('[data-action=pause]')
+   button('[data-action=replay]')
+   if(clock!==0||paused)throw Error('SVG replay')
+   count('SVG controls')
+  }
+  go('#/study-cpu-instructions/4')
+  for(const l of lessons.filter(x=>x.visual)){
+   key=l.id
+   document.querySelector('#courseDrawer').append(document.querySelector('#coursePanel'))
+   lessonPage(l,3)
+   const animations=()=>document.querySelector('.studyViz').getAnimations({subtree:true}).filter(a=>a.animationName?.startsWith('unfoldViz'))
+   button('[data-action=pause]')
+   if(!paused||animations().some(a=>a.playState!=='paused'))warn('pause state')
+   button('[data-action=pause]')
+   button('[data-action=replay]')
+   if(!animations().length||animations().some(a=>a.playState!=='running'))warn('replay state')
+   for(const a of animations())a.finish()
+   if(document.querySelector('[data-action=pause]').textContent.includes('Pause'))warn('Pause displayed after finish')
+   if(document.querySelector('[data-step="3"]').title===l.questions[0][1])warn('answer visible in result tooltip')
+   count('study controls')
+  }
  }catch(e){result.fatal=String(e.stack).slice(0,320)}
  parent.document.querySelector("#summary").innerHTML='<pre>'+btoa(unescape(encodeURIComponent(JSON.stringify(result))))+'</pre>'
 }
