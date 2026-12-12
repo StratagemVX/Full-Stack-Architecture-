@@ -4,9 +4,24 @@
 
 Follow a browser click through a frontend, a gateway, application services and storage. Pause an animated diagram to inspect one transfer, then see how a failed operation changes the response.
 
-**39 modules · 252 lessons · 25 project walkthroughs · 369 project steps**
+**20 guided builds · 39 modules · 252 lessons · 25 project walkthroughs · 369 project steps**
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
+
+## Start with a blank file
+
+[Start ShopNest](https://full-stack-architecture.vercel.app/#/build/1) · [Choose a level](https://full-stack-architecture.vercel.app/#/build) · [Download the local shop](https://full-stack-architecture.vercel.app/shopnest.zip)
+
+| Levels | What you do | How to check it |
+|---|---|---|
+| 00–02 | Write a file, resolve a practice address and navigate a terminal | List the new file in the right folder |
+| 03–09 | Add markup and styling, compute totals, stage a change and model typed UI updates | Calculate more than one price and leave one file uncommitted |
+| 10–14 | Validate orders, send JSON, query products, check ownership and connect a receipt | Compare the stored price with the amount shown to the customer |
+| 15–19 | Write boundary tests, rehearse a release, plan access and calculate capacity | Check a second product and reproduce a failed checkout |
+
+Use **Check my work** to record a pass. Reset restores the starting text for one exercise. A pass records that you solved the exercise at least once. The browser uses restricted teaching models, including a small expression parser, a read-only SQL subset and simulated Git commands. It never executes arbitrary submitted code or changes a remote repository. Each exercise has independent fixtures so you can retry freely.
+
+For real HTTP requests and SQLite writes, use [shopnest](shopnest/README.md) with Node.js 24.2 or newer. From the repository root run `node --test shopnest/test.mjs`, then `node shopnest/server.mjs`. Open [the practice checkout](http://127.0.0.1:3000). It uses fictional inventory and has no payments. The downloadable ZIP contains the same four reference files. After editing those files rebuild it with `zip -j dist/shopnest.zip shopnest/README.md shopnest/index.html shopnest/server.mjs shopnest/test.mjs` from the repository root after removing the previous archive.
 
 ## Table of contents
 
@@ -318,6 +333,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 | [stage.js](dist/stage.js) | Scene geometry, SVG components, packet movement and timing |
 | [journeys.js](dist/journeys.js) | Project stories, per-step actors, inspector data and playback |
 | [studio.js](dist/studio.js) | Labs, assessments, project catalogue and builder |
+| [build.js](dist/build.js) · [build.css](dist/build.css) | ShopNest path, practice checks and editor layout |
 | [storage.js](dist/storage.js) · [app.js](dist/app.js) | Preferences, progress, navigation, search and input handling |
 | [icons.js](dist/icons.js) · [stack.svg](dist/stack.svg) · [mono.woff2](dist/mono.woff2) | Icons, site mark and locally served typography |
 | [tests/check.cjs](tests/check.cjs) | Dependency-free integrity check |
@@ -327,7 +343,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 
 Requests, payment events, identity checks, database changes, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-Preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 

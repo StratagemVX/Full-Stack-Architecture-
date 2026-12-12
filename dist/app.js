@@ -3,8 +3,8 @@ let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('pra
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
 function header(){
  document.documentElement.classList.toggle('dark',dark)
- $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/request-journey/1"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
- <nav>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():esc(lastRoute)}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
+ $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/build"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
+ <nav><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():esc(lastRoute)}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
  <div class="tools"><button class="search" data-action="search" aria-label="Search the course">${icon('search',14)}<span>Search lessons & concepts…</span><kbd>Ctrl K</kbd></button><button data-action="about" title="Course information" aria-label="Course information">${icon('globe',14)} EN</button><button class="theme" aria-label="Switch to ${dark?'light':'dark'} theme" data-action="theme">${icon(dark?'sun':'moon',15)}</button><strong class="signature">@the.suryaputraa</strong></div>`
 }
 function sidebar(){
@@ -30,7 +30,7 @@ function lessonPage(l,i){
  $('main').innerHTML=`<div class="shade" data-action="menu"></div><aside aria-label="Course"></aside>
  <article class="sheet panel"><div class="head"><div class="crumb">${pad(l.m+1)}. ${m.name} <span>/</span> Lesson ${l.pos+1} of ${m.items.length}</div>
  <div class="headline"><h1>${l.name}</h1><div class="pills"><span>${icon('clock',11)}${l.steps.length} min</span><span>${icon('chart-no-axes-column',12)}${l.m<8?'Beginner':l.m<23?'Intermediate':'Advanced'}</span><span>${icon('list-ordered',12)}${l.steps.length} steps</span></div></div>
- <p>${l.question}</p></div>${board()}<section class="timeline panel"></section></article>
+ <p>${l.question} ${academy.bridge(l)}</p></div>${board()}<section class="timeline panel"></section></article>
  <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div>
  <div class="goals panel"></div></section>`
  }
@@ -54,7 +54,7 @@ function lessonScene(){
  let l=lessonNow,s=l.steps[step]
  const recap=!l.index&&step==9
  if(recap)s={...l.steps[{Cold:6,Warm:7,Missing:8}[caseName]],caption:'Recap',route:{Cold:cold,Warm:warm,Missing:missing}[caseName]}
- draw(s,l.id,!l.index?[['Latency',s.values[0],'timer'],['Status',s.values[1],'activity'],['Cache',s.values[2],'memory-stick'],['DB reads',s.values[3],'database']]:[[s.metric,s.values[0],'activity'],['Components',s.nodes.length,'boxes'],['Transfers',s.route.split(/[ +]/).filter(Boolean).length,'send']],recap?caseName:'')
+ draw(s,s.model||l.id,!l.index?[['Latency',s.values[0],'timer'],['Status',s.values[1],'activity'],['Cache',s.values[2],'memory-stick'],['DB reads',s.values[3],'database']]:[[s.metric,s.values[0],'activity'],['Components',s.nodes.length,'boxes'],['Transfers',s.route.split(/[ +]/).filter(Boolean).length,'send']],recap?caseName:'')
 }
 function stepBy(dir){
  if(currentProject)return goStage(projectStep+dir)
@@ -150,6 +150,7 @@ function stopTour(){
 }
 document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
 function navigate(){
+ academy.stop()
  cancelAnimationFrame(raf)
  if(location.hash==='#content'){history.replaceState(null,'',lastRoute)}
  if(location.hash!==projectUrl)autoProject=false
@@ -159,9 +160,11 @@ function navigate(){
  tourTarget=''
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
  document.body.classList.remove('drawer')
+ if(!location.hash)history.replaceState(null,'','#/build/1')
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(['studio','projects','interview'].includes(path[0])){
+ if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
+ else if(['studio','projects','interview'].includes(path[0])){
  cancelAnimationFrame(raf);page=path[0]=='projects'?'Blueprints':'Practice';exercise=-1
  if(path[0]=='studio')studio()
  else if(path[0]=='projects')projectIndex()
@@ -190,7 +193,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){
@@ -216,7 +219,7 @@ const actions={
  next:()=>stepBy(1),back:()=>stepBy(-1),replay:()=>replay(),pause:()=>{if(reduce){reduce=false;paused=false}else paused=!paused;replay(false)},expand,
  theme:()=>{dark=!dark;save('dark',dark);header()},
  progress:()=>{progressOpen=!progressOpen;toggle($('.progress button'))},
- menu:()=>{if(page!='Learn'&&!currentProject){location.hash='#/studio';return}document.body.classList.toggle('drawer')},
+ menu:()=>{if(page==='Build'){location.hash='#/build';return}if(page!='Learn'&&!currentProject){location.hash='#/studio';return}document.body.classList.toggle('drawer')},
  search,close:()=>document.querySelector('dialog[open]')?.close(),
  undo:()=>{selection=null;practice()},
  about:()=>info('Full Stack Architecture',`<p>English · ${lessons.length} lessons across ${modules.length} modules. Progress stays in this browser.</p><p>Follow the animated paths one step at a time. Select a component to inspect it. Timings and workloads are worked examples.</p><p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-" target="_blank" rel="noopener">Source code on GitHub</a> · <a href="https://github.com/StratagemVX/Full-Stack-Architecture-#visual-tour" target="_blank" rel="noopener">Visual tour</a></p>`),

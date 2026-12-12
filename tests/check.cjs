@@ -91,3 +91,17 @@ const policies=JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers
 assert(policies.find(x=>x.key==='Content-Security-Policy').value.includes("script-src 'self'"))
 assert(!/\sonchange="/.test(fs.readFileSync('dist/studio.js','utf8')))
 console.log('Passed: storage recovery, lab bounds, speed selection, lesson routes, document assets and header configuration')
+const academy=run('academy')
+assert.equal(academy.units.length,20)
+for(const [i,u] of academy.units.entries()){
+ assert.equal(academy.check(i,u[4])[0],false,'starter '+i)
+ assert.equal(academy.check(i,u[5])[0],true,'solution '+i)
+ assert.equal(u[6].split('|').length,3)
+ assert.equal(u[7].split('|').length,3)
+}
+for(const l of lessons){
+ assert.match(academy.bridge(l),/#\/build\/(?:[1-9]|1\d|20)"/)
+ if(l.labels)assert(lessons.some(other=>other.id===l.steps[5].model&&other.name===l.alt[0]))
+}
+for(const [i,s] of [[5,'500'],[5,'alert(1)'],[6,academy.units[6][5].replace('shop.css','.')],[10,'qty > 0 && qty <= 3'],[11,'POST /orders\n{"id":42,"qty":"2"}'],[12,'SELECT * FROM products WHERE id = 42'],[15,'0,422\n1,201\n3,201\n4,201'],[19,academy.units[19][5].replace('409','201')]])assert(!academy.check(i,s)[0])
+console.log('Passed: 20 ShopNest labs, counterexamples, comparison diagrams and learning links')

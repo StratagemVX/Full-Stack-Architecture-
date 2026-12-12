@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopNest · Practice checkout</title>
+<style>
+body{max-width:640px;margin:10vh auto;background:#faf4ec;color:#28231e;font:17px/1.6 system-ui;padding:16px}
+form{display:flex;gap:15px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit;background:white;border:1px solid;border-radius:6px;padding:8px}
+button{background:green;color:white;padding:12px;cursor:pointer}
+</style>
+<h1>ShopNest</h1>
+<p>Practice checkout · No payments</p>
+<form>
+<label>Book <select required></select></label>
+<label>Quantity <input type="number" required min="1" value="1"></label>
+<button disabled>Place order</button>
+</form>
+<p role="status"></p>
+<script type="module">
+const pick=document.querySelector('select'),button=document.querySelector('button'),receipt=document.querySelector('[role=status]')
+async function load(){
+ const selected=pick.value
+ const products=await (await fetch('/products')).json()
+ pick.replaceChildren()
+ for(const book of products)pick.add(new Option(book.name+' · ₹'+book.price+' · '+book.stock+' left',book.id))
+ if(selected)pick.value=selected
+ button.disabled=false
+}
+document.querySelector('form').onsubmit=async event=>{
+ event.preventDefault()
+ button.disabled=true
+ try{
+  const response=await fetch('/orders',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:Number(pick.value),qty:document.querySelector('input').valueAsNumber})
+  })
+  const order=await response.json()
+  receipt.textContent=response.ok?'Order #'+order.orderId+' · Total ₹'+order.total:order.error
+  await load()
+ }catch{receipt.textContent+=' Check order status before trying again.'}
+}
+load().catch(()=>receipt.textContent='Start the local server and refresh.')
+</script></html>

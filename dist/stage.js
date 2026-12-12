@@ -33,7 +33,7 @@ function entity(k,id){
  if(id=='journey')return currentProject.actors[k]
  if(id?.startsWith('study-')){
  const l=catalogue.find(l=>l.id==id),j=roles.indexOf(k)
- return [l.labels[j],['monitor','workflow','settings','layers'][j],['mint','gold','blue','purple'][j],l.why,id+'/4']
+ return [l.labels[j],['monitor',l.symbol,'settings','layers'][j],['mint','gold','blue','purple'][j],l.why,id+'/4']
  }
  if(id=='custom')return [([...target.slice(1,4),'Gateway','Queue','Cache'])['catgqk'.indexOf(k)],...entities[k].slice(1)]
  
@@ -107,7 +107,7 @@ function places(s,id){
  let n=s.nodes.length
  if(s.coords)return s.coords
  if(n==1)return layouts.c
- if(id.startsWith('study-')&&n===4)return catalogue.find(l=>l.id===id).parallel?layouts.fork:catalogue.findIndex(l=>l.id===id)%2?layouts.four:layouts.diamond
+ if(id.startsWith('study-')&&n===4)return catalogue.find(l=>l.id===id).parallel?layouts.fork:[1,2,4,5,6,8,11,13,14,16,17,28,30,32,35,38].includes(catalogue.find(l=>l.id===id).m)?layouts.four:layouts.diamond
  if(n==2)return s.nodes[0]=='c'?layouts.two:layouts.pair
  if(id=='request-journey'&&n>=4)return layouts.five
  if(n==5&&id=='auth')return [[87,220,.68],[275,84,.72],[309,277,.75],[481,164,.75],[664,265,.75]]
