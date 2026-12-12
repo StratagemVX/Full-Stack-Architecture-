@@ -23,7 +23,19 @@ Appointment planner|Calendar|Scheduler|Bookings|Reserve an appointment across ti
 Expense tracker|Receipt|Parser|Expenses|Confirm a parsed receipt before saving|an invalid amount
 Image gallery|Gallery|Resize|Photos|Generate thumbnails in the background|a failed resize
 Notifications|Alerts|Dispatch|Inbox|Deliver an alert to each subscriber|a retry after delivery
-Search engine|Search|Ranker|Index|Rank results for a typed query|an out-of-date index`.split('\n').map(x=>x.split('|'))
+Search engine|Search|Ranker|Index|Rank results for a typed query|an out-of-date index
+Digital wallet|Wallet|Transfer|Ledger|Move credits between accounts|a repeated debit
+Hotel booking|Calendar|Booking|Rooms|Reserve a room for two nights|overlapping reservations
+Job portal|Applicant|Hiring|Jobs|Submit an application once|a closed vacancy
+Email delivery|Composer|Mailer|Outbox|Deliver a message in the background|a delayed mail provider
+Online examination|Student|Exam|Attempts|Submit answers before a deadline|a late submission
+SaaS workspace|Team|Workspace|Tenants|Invite a member to one organization|cross-tenant visibility
+Multiplayer room|Player|Match|Rounds|Synchronize a shared puzzle|an out-of-order move
+IoT dashboard|Sensor|Collector|Readings|Collect a temperature sample|late telemetry
+Logistics|Scanner|Tracking|Parcels|Record a parcel handoff|a skipped checkpoint
+Marketplace|Seller|Payout|Sales|Release seller earnings once|a refund in progress
+Support desk|Agent|Routing|Tickets|Assign an open support ticket|two agents claiming one ticket
+Analytics|Dashboard|Reports|Events|Count unique visits per hour|a repeated event`.split('\n').map(x=>x.split('|'))
 const components=['Browser','Frontend','Gateway','Backend','Cache','Database','Queue','Worker','Storage','Web host','Session','Replica']
 const ids='cfgakdqwoesl'
 let scores=read('scores',{}),builds=read('builds',{}),picked=[],target,activeQuiz,questionIndex=0
@@ -39,7 +51,7 @@ function testAnswer(i){
  $('.quiz p').innerText=ok?'Correct. '+l.why:'Review your choice. '+l.why
  $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
 }
-const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 25 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
+const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
 function studio(){
  const mode=path[1],num=exerciseIndex(path[2],mode==='debug'?50:100)
  if(!mode)return catalog('Engineering labs','Choose a hands-on activity. These simulations run locally in your browser.',[
@@ -91,7 +103,7 @@ function updateBuilder(run=false){
  if(!nodes){activeStep={route:'',title:'Empty canvas',tag:'Add a component'};sceneId='builder';$('#nodes').innerHTML='';$('#paths').innerHTML='';$('#notes').innerHTML='';$('#traffic').innerHTML='';$('.hud').innerHTML='';$('.trace').innerHTML='';$('.snippet')?.remove();cancelAnimationFrame(raf);events=[];syncPlay();return}
  draw({title:'Custom path',nodes,tag:valid?'Request and reply':list.join(' → '),route:valid?routeOf(nodes):'',idle:[...nodes].slice(1).map((k,i)=>nodes[i]+k),coords:pathLayout(nodes)},target?'custom':'builder',[['Components',nodes.length],['State',valid?'Running':run?'Check path':'Editing']])
 }
-const fixes=['Reserve stock in one transaction','Show last known time and refresh','Claim the driver atomically','Deduplicate by message ID','Use a unique cursor tie-breaker','Try a lower bitrate or alternate origin','Persist the last confirmed step','Reuse a transfer key','Require sign-in again','Block the merge until checks pass','Resume verified chunks','Check source relevance before answering','Commit only if capacity remains','Generate a new unused key','Use an expiring atomic hold','Purge the cached page','Show the last timestamp and mark stale','Merge against a common version','Skip with an availability notice','Deduplicate the scan ID','Enforce non-overlapping reservations','Validate before saving','Queue a bounded retry','Remember each delivery ID','Refresh the affected index entry']
+const fixes=['Reserve stock in one transaction','Show last known time and refresh','Claim the driver atomically','Deduplicate by message ID','Use a unique cursor tie-breaker','Try a lower bitrate or alternate origin','Persist the last confirmed step','Reuse a transfer key','Require sign-in again','Block the merge until checks pass','Resume verified chunks','Check source relevance before answering','Commit only if capacity remains','Generate a new unused key','Use an expiring atomic hold','Purge the cached page','Show the last timestamp and mark stale','Merge against a common version','Skip with an availability notice','Deduplicate the scan ID','Enforce non-overlapping reservations','Validate before saving','Queue a bounded retry','Remember each delivery ID','Refresh the affected index entry','Reuse the transfer receipt','Offer new dates after checking availability','Refresh the listing and keep the draft','Retry delivery with a stable message ID','Preserve saved work and use server receipt time','Enforce tenant membership before each write','Reload the latest round before replaying','Keep history but advance only on newer samples','Flag the gap for reconciliation','Hold settlement until the refund clears','Refresh the current owner and remove the pending claim','Deduplicate by event ID before aggregation']
 function pathLayout(nodes){
  if(nodes.length<5)return nodes.length==1?layouts.c:nodes.length==2?layouts.two:nodes.length==3?layouts.three:layouts.four
  return [[122,112,.66],[367,91,.68],[629,99,.68],[631,295,.68],[376,294,.68],[116,301,.68]]

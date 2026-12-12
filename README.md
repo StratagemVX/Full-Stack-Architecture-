@@ -4,9 +4,22 @@
 
 Follow a browser click through a frontend, a gateway, application services and storage. Pause an animated diagram to inspect one transfer, then see how a failed operation changes the response.
 
-**20 guided builds · 39 modules · 252 lessons · 25 project walkthroughs · 369 project steps**
+**30 architecture levels · 20 guided builds · 39 modules · 252 lessons · 37 project walkthroughs · 525 project steps**
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
+
+## Design a system without writing code
+
+[Start the learning path](https://full-stack-architecture.vercel.app/#/architect/) · [Plan a project](https://full-stack-architecture.vercel.app/#/architect/plan) · [Open the canvas](https://full-stack-architecture.vercel.app/#/architect/canvas)
+
+1. Follow 30 decisions from opening a file to restoring a system after an outage. Each animation has a step slider, playback speed, component selection, a trade-off and a recovery question.
+2. Use **Plan** to define a real user, a measurable goal and a first release. Select any of 37 walkthroughs as an example. Keep three drafts in this browser.
+3. Under **Canvas**, add Browser, Service and Database. Select Browser, click Connect and select Service. Connect Service to Database in the same way. Run Simulate to trace a round trip. Drag nodes or select one and use the arrow keys. Click an edge label to remove it.
+4. In **Data & API**, model a relationship and test a sample owner request, then switch to a guest. Compare successful and denied requests. This is a controlled, single-resource simulation.
+5. In **Operations**, try 1,200 users at six requests per minute, three instances and 50 requests per second per instance. Lose one instance and observe the 20 requests/s shortfall. Capacity and cost assumptions are independent of canvas icons. These are estimates, not measured production results.
+6. In **Review**, save design.json to reopen the project later. Export the planning documents, OpenAPI draft, and Mermaid diagrams or print to PDF. Use fictional data. Local browser preferences control persistence.
+
+The 15-part checklist measures structural coverage. It checks a client-to-store path, selected status and recovery exercises, budget and capacity, and minimum text length. It cannot assess the truth of written claims or certify production readiness. Have a peer review the assumptions and test an implementation.
 
 ## Start with a blank file
 
@@ -203,6 +216,18 @@ Every walkthrough combines an example user action, a request trace, a response, 
 | [Image gallery](https://full-stack-architecture.vercel.app/#/projects/23) | Generate thumbnails in the background | 15 |
 | [Notifications](https://full-stack-architecture.vercel.app/#/projects/24) | Deliver an alert to each subscriber | 15 |
 | [Search engine](https://full-stack-architecture.vercel.app/#/projects/25) | Rank results for a typed query | 14 |
+| [Digital wallet](https://full-stack-architecture.vercel.app/#/projects/26) | Move credits between accounts | 13 |
+| [Hotel booking](https://full-stack-architecture.vercel.app/#/projects/27) | Reserve a room for two nights | 13 |
+| [Job portal](https://full-stack-architecture.vercel.app/#/projects/28) | Submit an application once | 13 |
+| [Email delivery](https://full-stack-architecture.vercel.app/#/projects/29) | Deliver a message in the background | 13 |
+| [Online examination](https://full-stack-architecture.vercel.app/#/projects/30) | Submit answers before a deadline | 13 |
+| [SaaS workspace](https://full-stack-architecture.vercel.app/#/projects/31) | Invite a member to one organization | 13 |
+| [Multiplayer room](https://full-stack-architecture.vercel.app/#/projects/32) | Synchronize a shared puzzle | 13 |
+| [IoT dashboard](https://full-stack-architecture.vercel.app/#/projects/33) | Collect a temperature sample | 13 |
+| [Logistics](https://full-stack-architecture.vercel.app/#/projects/34) | Record a parcel handoff | 13 |
+| [Marketplace](https://full-stack-architecture.vercel.app/#/projects/35) | Release seller earnings once | 13 |
+| [Support desk](https://full-stack-architecture.vercel.app/#/projects/36) | Assign an open support ticket | 13 |
+| [Analytics](https://full-stack-architecture.vercel.app/#/projects/37) | Count unique visits per hour | 13 |
 
 ## Practice and controls
 
@@ -373,7 +398,7 @@ node tests/check.cjs
 The check produced this output under Node.js 24.24.0.
 
 ```text
-Passed: 39 modules, 252 lessons, 25 projects, 369 steps
+Passed: 39 modules, 252 lessons, 37 projects, 525 steps
 ```
 
 The check reads HTML assets, loads the scripts in a minimal context, checks lesson IDs, project ordering, coordinates, route endpoints and published counts. Update expected counts when intentionally expanding the course. It skips DOM rendering.

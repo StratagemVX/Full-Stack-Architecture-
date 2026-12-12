@@ -17,7 +17,7 @@ assert.equal(modules.length,39)
 assert.equal(lessons.length,252)
 assert.equal(new Set(lessons.map(l=>l.id)).size,lessons.length)
 for(const l of lessons) assert(l.steps.length,l.name)
-assert.equal(projects.length,25)
+assert.equal(projects.length,37)
 assert.equal(journeys.length,projects.length)
 let count=0
 for(const [i,p] of journeys.entries()){
@@ -37,7 +37,7 @@ for(const [i,p] of journeys.entries()){
     }
   }
 }
-assert.equal(count,369)
+assert.equal(count,525)
 console.log('Passed:',modules.length,'modules,',lessons.length,'lessons,',projects.length,'projects,',count,'steps')
 
 // Exercise the persisted data boundary without writing browser state.
@@ -110,3 +110,47 @@ for(const [input,expected] of [['GET /orders','POST'],['POST /orders\n{','braces
  assert.equal(ok,false)
  assert(academy.guidance(11,output,'').includes(expected))
 }
+
+// Independent project workbench
+const ax=run('architecture')
+assert.equal(ax.rows.length,30)
+for(const row of ax.rows){
+ assert.equal(row.length,9)
+ assert(modules[+row[1]])
+ assert.equal(row[3].split(',').length,3)
+ assert.equal(row[4].split('~').length,3)
+ assert.notEqual(row[7],row[8])
+}
+const sample=ax.blank()
+assert(ax.audit(sample).errors.length>0)
+sample.nodes=[[0,10,0],[8,180,0],[9,340,0]]
+sample.edges=[[0,1],[1,2]]
+assert.equal(ax.audit(sample).errors.length,0)
+assert.equal(ax.audit(sample).path.join(),'0,1,2')
+assert(ax.audit({...sample,edges:[[0,2],[1,2]]}).errors.length)
+assert(ax.audit({...sample,edges:[[0,1],[1,0]]}).errors.length)
+assert.equal(ax.clean({...sample,nodes:[[400,0,0]]}).nodes.length,0)
+assert.equal(ax.clean({...sample,edges:[[0,77]]}).edges.length,0)
+assert.equal(ax.clean({...sample,traffic:-1}).traffic,1000)
+assert.equal(ax.response(sample,0,0)[0],201)
+assert.equal(ax.response(sample,1,0)[0],403)
+assert.equal(ax.response(sample,2,0)[0],401)
+assert.equal(ax.response(sample,0,1)[0],422)
+assert.equal(ax.response(sample,0,3)[0],200)
+assert.equal(ax.response(sample,0,4)[0],429)
+assert.equal(ax.metrics(sample).cost,2700)
+assert.equal(ax.metrics({...sample,traffic:1200,incident:1}).short,20)
+assert.equal(ax.metrics({...sample,db:50,hit:50}).short,0)
+assert.equal(ax.metrics({...sample,db:50,hit:50,incident:3}).short,50)
+for(let i=0;i<16;i++)assert(Number.isFinite(ax.metrics({...sample,incident:i}).served))
+assert.equal(ax.grade(sample).reduce((s,r)=>s+r[1],0),100)
+assert(ax.score(sample)<100)
+const complete=ax.clean({...sample,...Object.fromEntries('name goal users scope stack front back schema access test release scale recover watch notes'.split(' ').map(k=>[k,'Sample coverage check for '+k])),apiTest:true,denied:true,rehearsed:true})
+assert.equal(ax.score(complete),100)
+const exportsA=ax.documents(complete)
+assert.equal(Object.keys(exportsA).length,14)
+assert.equal(ax.score(ax.clean(JSON.parse(exportsA['design.json']))),100)
+assert(JSON.parse(exportsA['API-SPECIFICATION.yaml']).paths['/orders'].post.responses[201])
+assert.equal(run('fixes.length'),projects.length)
+for(const p of journeys)assert(p.steps.every(s=>s.title&&s.tag&&s.payload&&s.body&&!s.body.includes('undefined')))
+console.log('Passed: architecture levels, routes, incidents, grading and blueprint round trip')

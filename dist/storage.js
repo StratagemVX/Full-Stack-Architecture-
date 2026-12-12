@@ -1,5 +1,5 @@
 // Only resume known course routes. Treat browser storage as untrusted input.
-const courseKeys=['last','completed','practice','scores','builds','dark','shop','shopWins']
+const courseKeys=['last','completed','practice','scores','builds','dark','shop','shopWins','levels','design0','design1','design2']
 function validState(key,value,fallback){
  if(key==='last'){
   const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)
@@ -13,6 +13,7 @@ function validState(key,value,fallback){
   return [...new Set(value.filter(id=>ids.has(id)))]
  }
  if(!value||typeof value!=='object'||Array.isArray(value))return fallback
+ if(/^design[0-2]$/.test(key))return value
  if(key==='shop')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^(?:[0-9]|1[0-9])$/.test(k)&&typeof v==='string'&&v.length<=2000))
  return Object.fromEntries(Object.entries(value).filter(([id,v])=>/^[a-z0-9-]{1,120}$/i.test(id)&&v===true))
 }

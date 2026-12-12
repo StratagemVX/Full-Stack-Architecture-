@@ -3,8 +3,8 @@ let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('pra
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
 function header(){
  document.documentElement.classList.toggle('dark',dark)
- $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/build"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
- <nav><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():esc(lastRoute)}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
+ $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/architect/"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
+ <nav><a href="#/architect/" ${page==='Architect'?'class="chosen" aria-current="page"':''}>Architect</a><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.map((name,i)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${i?'#/'+name.toLowerCase():esc(lastRoute)}">${icon(['book-open','settings','panels-top-left','layout-grid'][i],14)}${name}</a>`).join('')}</nav>
  <div class="tools"><button class="search" data-action="search" aria-label="Search the course">${icon('search',14)}<span>Search lessons & concepts…</span><kbd>Ctrl K</kbd></button><button data-action="about" title="Course information" aria-label="Course information">${icon('globe',14)} EN</button><button class="theme" aria-label="Switch to ${dark?'light':'dark'} theme" data-action="theme">${icon(dark?'sun':'moon',15)}</button><strong class="signature">@the.suryaputraa</strong></div>`
 }
 function sidebar(){
@@ -78,7 +78,7 @@ const drills=[
 ]
 function catalog(title,question,cards){
  if(title=='Practice')cards.push(...toolsList.filter(t=>t[0]!='projects').map(([url,name,text,ic])=>card(url,ic,'Hands-on',name,text)))
- if(title=='Blueprints')cards.unshift(card('projects','layers','25 walkthroughs','Real-world projects','Follow a complete full-stack walkthrough, then build the request path yourself.'),card('studio/play/1','network','Interactive','Architecture playground','Connect your components and run the path.'),card('studio/scale/1','activity','Interactive','Traffic simulator','Follow growth from one user to ten million.'))
+ if(title=='Blueprints')cards.unshift(card('projects','layers','37 walkthroughs','Real-world projects','Follow a complete full-stack walkthrough, then build the request path yourself.'),card('studio/play/1','network','Interactive','Architecture playground','Connect your components and run the path.'),card('studio/scale/1','activity','Interactive','Traffic simulator','Follow growth from one user to ten million.'))
  $('main').className='index'
  $('main').innerHTML=`<section><h1>${title}</h1><p>${question}</p><div class="cards">${cards.join('')}</div></section>`
 }
@@ -150,7 +150,7 @@ function stopTour(){
 }
 document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
 function navigate(){
- academy.stop()
+ architecture.stop();academy.stop()
  cancelAnimationFrame(raf)
  if(location.hash==='#content'){history.replaceState(null,'',lastRoute)}
  if(location.hash!==projectUrl)autoProject=false
@@ -160,10 +160,11 @@ function navigate(){
  tourTarget=''
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
  document.body.classList.remove('drawer')
- if(!location.hash)history.replaceState(null,'','#/build/1')
+ if(!location.hash)history.replaceState(null,'','#/architect/')
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
+ if(path[0]==='architect'){page='Architect';exercise=-1;architecture.render(path[1],path[2])}
+ else if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
  else if(['studio','projects','interview'].includes(path[0])){
  cancelAnimationFrame(raf);page=path[0]=='projects'?'Blueprints':'Practice';exercise=-1
  if(path[0]=='studio')studio()
@@ -193,7 +194,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){
@@ -219,7 +220,7 @@ const actions={
  next:()=>stepBy(1),back:()=>stepBy(-1),replay:()=>replay(),pause:()=>{if(reduce){reduce=false;paused=false}else paused=!paused;replay(false)},expand,
  theme:()=>{dark=!dark;save('dark',dark);header()},
  progress:()=>{progressOpen=!progressOpen;toggle($('.progress button'))},
- menu:()=>{if(page==='Build'){location.hash='#/build';return}if(page!='Learn'&&!currentProject){location.hash='#/studio';return}document.body.classList.toggle('drawer')},
+ menu:()=>{if(page==='Architect'){location.hash='#/architect/';return}if(page==='Build'){location.hash='#/build';return}if(page!='Learn'&&!currentProject){location.hash='#/studio';return}document.body.classList.toggle('drawer')},
  search,close:()=>document.querySelector('dialog[open]')?.close(),
  undo:()=>{selection=null;practice()},
  about:()=>info('Full Stack Architecture',`<p>English · ${lessons.length} lessons across ${modules.length} modules. Progress stays in this browser.</p><p>Follow the animated paths one step at a time. Select a component to inspect it. Timings and workloads are worked examples.</p><p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-" target="_blank" rel="noopener">Source code on GitHub</a> · <a href="https://github.com/StratagemVX/Full-Stack-Architecture-#visual-tour" target="_blank" rel="noopener">Visual tour</a></p>`),
