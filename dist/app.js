@@ -1,25 +1,66 @@
 
-let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([0]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/request-journey/1'),exercise=-1,selection=null,scale=0
+let dark=read('dark',false),done=new Set(read('completed',[])),answers=read('practice',{}),lessonNow=lessons[0],step=0,page='',openFolders=new Set([modules.indexOf(pathway.orderedModules[0])]),expanded=false,progressOpen=false,caseName='Cold',path=[],lastRoute=read('last','#/request-journey/1'),exercise=-1,selection=null,scale=0
 const visitedSteps=read('visitedSteps',{})
 for(const l of catalogue)if(!primer.complete(l,scores))done.delete(l.id)
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
+const wideCourse=matchMedia('(min-width:1111px) and (min-height:541px)')
+let courseCollapsed=false
+function coursePinned(){return wideCourse.matches&&page==='Learn'}
+function courseState(){
+ const button=$('#courseButton')
+ if(!button)return
+ const open=coursePinned()?!courseCollapsed:$('#courseDrawer').open
+ button.setAttribute('aria-expanded',String(open))
+ button.title=open?'Hide course panel':'Show course panel'
+ button.setAttribute('aria-controls',coursePinned()?'coursePanel':'courseDrawer')
+}
+function placeCourse(){
+ const panel=$('#coursePanel'),drawer=$('#courseDrawer'),main=$('main')
+ if(drawer.open)drawer.close()
+ document.body.classList.toggle('courseHidden',courseCollapsed&&coursePinned())
+ if(!coursePinned())drawer.append(panel)
+ else if(main.classList.contains('learn'))main.prepend(panel)
+ else main.before(panel)
+ courseState()
+}
+function toggleCourse(){
+ const drawer=$('#courseDrawer')
+ if(coursePinned()){
+  courseCollapsed=!courseCollapsed
+  placeCourse()
+  if(!courseCollapsed)revealLesson()
+ }else if(drawer.open)drawer.close()
+ else{
+  document.body.classList.remove('drawer')
+  if(page!=='Learn')sidebar()
+  drawer.showModal()
+  revealLesson()
+ }
+ courseState()
+}
+function revealLesson(){
+ const box=$('#coursePanel .tree'),link=box?.querySelector('.chosen')
+ if(link&&(link.offsetTop<box.scrollTop||link.offsetTop+link.offsetHeight>box.scrollTop+box.clientHeight))box.scrollTop=Math.max(0,link.offsetTop-80)
+}
+wideCourse.addEventListener?.('change',()=>{placeCourse();revealLesson()})
 function header(){
  document.documentElement.classList.toggle('dark',dark)
- $('header').innerHTML=`<button data-action="menu" class="menu" aria-label="Course menu">${icon('panel-left',19)}</button><a class="brand" href="#/learn"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
+ $('header').innerHTML=`<button id="courseButton" data-action="course" aria-controls="coursePanel">${icon('panel-left',16)} Course</button>${currentProject?'<button data-action="menu" class="menu" aria-label="Project steps">Steps</button>':''}<a class="brand" href="#/learn"><img width="25" height="25" src="stack.svg" alt=""><b>Full Stack <em>Architecture</em></b></a>
  <nav><a href="#/learn" ${page==='Learn'?'class="chosen" aria-current="page"':''}>Learn</a><a href="#/architect/" ${page==='Architect'?'class="chosen" aria-current="page"':''}>Architect</a><a href="#/build" ${page==='Build'?'class="chosen" aria-current="page"':''}>Build</a>${tabs.slice(1).map((name,j)=>`<a class="${name==page?'chosen':''}" ${name==page?'aria-current="page"':''} href="${'#/'+name.toLowerCase()}">${icon(['book-open','settings','panels-top-left','layout-grid'][j+1],14)}${name}</a>`).join('')}</nav>
  <div class="tools"><button class="search" data-action="search" aria-label="Search the course">${icon('search',14)}<span>Search lessons & concepts…</span><kbd>Ctrl K</kbd></button><button data-action="about" title="Course information" aria-label="Course information">${icon('globe',14)} EN</button><button class="theme" aria-label="Switch to ${dark?'light':'dark'} theme" data-action="theme">${icon(dark?'sun':'moon',15)}</button><strong class="signature">@the.suryaputraa</strong></div>`
+ courseState()
 }
 function sidebar(){
- let side=$('aside'),scroll=side.querySelector('.tree')?.scrollTop||0
+ const reference=$('main').classList.contains('learn')&&page==='Learn'
+ let side=$('#coursePanel'),scroll=side.querySelector('.tree')?.scrollTop||0
  const count=m=>m.items.filter(l=>done.has(l.id)).length+'/'+m.items.length
- side.innerHTML=`<div class="course">${icon('folder',17)}Course<small>${lessons.length} lessons</small><button data-action="menu" class="menu" aria-label="Close menu">${icon('x')}</button></div>
- <a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
- <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
+ side.innerHTML=`<div class="course">${icon('folder',17)}Course<small>${lessons.length} lessons</small><button data-action="course" class="closeCourse" aria-label="Close course panel">${icon('x')}</button></div>
+ <a class="labs-link outlineLink" href="#/learn">${icon("book-open",14)} Guided lessons · 32</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
+ <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
  <div class="leaves" ${progressOpen?'':'inert'}><div>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
- $('.tree').scrollTop=scroll
- let link=$('aside .chosen'),box=$('.tree')
- if(link&&(link.offsetTop<box.scrollTop||link.offsetTop+link.offsetHeight>box.scrollTop+box.clientHeight))box.scrollTop=Math.max(0,link.offsetTop-80)
+ side.querySelector('.tree').scrollTop=scroll
+ revealLesson()
 }
 function lessonPage(l,i){
  const m=modules[l.m],s=l.steps[i],last=i==l.steps.length-1,next=pathway.reference(l,1),prev=pathway.reference(l,-1)
@@ -30,13 +71,14 @@ function lessonPage(l,i){
  if(refresh)openFolders=new Set([l.m]);else openFolders.add(l.m)
  if(refresh){
  $('main').className='learn'
- $('main').innerHTML=`<div class="shade" data-action="menu"></div><aside aria-label="Course"></aside>
+ $('main').innerHTML=`
  <article class="sheet panel"><div class="head"><div class="crumb">${pad(pathway.orderedModules.indexOf(m)+1)}. ${m.name} <span>/</span> Lesson ${l.pos+1} of ${m.items.length}</div>
  <div class="headline"><h1>${l.name}</h1><div class="pills"><span>Self-paced</span><span>${icon('chart-no-axes-column',12)}${pathway.titles(pathway.byModule(l.m))}</span><span>${icon('list-ordered',12)}${l.steps.length} steps</span></div></div>
  <p><a class="startLink" href="${pathway.url(pathway.byModule(l.m))}">↖ Lesson ${pad(pathway.byModule(l.m)+1)}</a>${l.labels?'':esc(l.question)} ${academy.bridge(l)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
  <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div>
  <div class="goals panel"></div></section>`
  }
+ placeCourse()
  sidebar()
  $('.timeline').innerHTML=`<div class="timeline-title">In this lesson<span>Step ${i+1} of ${l.steps.length}</span></div><div class="strip"><div class="markers" style="--n:${l.steps.length};--pct:${100*i/(l.steps.length-1)}%">${l.steps.map((v,j)=>`<button data-step="${j}" ${i==j?'aria-current="step"':''} class="${j<i?'past':''}" title="${esc(v.title)}"><b>${j+1}</b><span>${v.caption}</span></button>`).join('')}</div></div>`
  let marker=$('[aria-current=step]'),strip=$('.strip')
@@ -154,6 +196,11 @@ function stopTour(){
 }
 document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preventDefault();$('main').focus()})
 function navigate(){
+ const drawer=$('#courseDrawer')
+ if(drawer.open)drawer.close()
+ drawer.append($('#coursePanel'))
+ drawer.onclose=courseState
+ drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
  architecture.stop();academy.stop()
  cancelAnimationFrame(raf)
  if(location.hash==='#content'){history.replaceState(null,'',lastRoute)}
@@ -185,6 +232,9 @@ function navigate(){
  if(location.hash!==href(l,i))history.replaceState(null,'',href(l,i))
  lessonPage(l,i)
  }
+ placeCourse()
+ if(path[0]==='learn')sidebar()
+ else revealLesson()
  header();if(!currentProject&&path[0]!=='learn')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
  window.scrollTo(0,0)
 }
@@ -224,8 +274,9 @@ const actions={
  },
  next:()=>stepBy(1),back:()=>stepBy(-1),replay:()=>replay(),pause:()=>{if(reduce){reduce=false;paused=false}else paused=!paused;replay(false)},expand,
  theme:()=>{dark=!dark;save('dark',dark);header()},
- progress:()=>{progressOpen=!progressOpen;toggle($('.progress button'))},
- menu:()=>{if(path[0]==='learn'){location.hash=path[1]?'#/learn':'#/learn/1';return}if(page==='Architect'){location.hash='#/architect/';return}if(page==='Build'){location.hash='#/build';return}if(page!='Learn'&&!currentProject){location.hash='#/studio';return}document.body.classList.toggle('drawer')},
+ progress:()=>{progressOpen=!progressOpen;toggle($('#coursePanel .progress button'))},
+ course:toggleCourse,
+ menu:()=>document.body.classList.toggle('drawer'),
  search,close:()=>document.querySelector('dialog[open]')?.close(),
  undo:()=>{selection=null;practice()},
  about:()=>info('Full Stack Architecture',`<p>English · 32 guided lessons and ${lessons.length} references across ${modules.length} modules. Progress stays in this browser.</p><p>Follow the animated paths one step at a time. Select a component to inspect it. Timings and workloads are worked examples.</p><p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-" target="_blank" rel="noopener">Source code on GitHub</a> · <a href="https://github.com/StratagemVX/Full-Stack-Architecture-#visual-tour" target="_blank" rel="noopener">Visual tour</a></p>`),
@@ -267,6 +318,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  let k=e.key
+ if($('#courseDrawer').open||e.target.closest?.('#coursePanel'))return
  if($('#search').open){
  let links=[...document.querySelectorAll('.results a')]
  if(['ArrowDown','ArrowUp','Enter'].includes(k)&&links.length&&e.target.tagName=='INPUT'){

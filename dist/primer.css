@@ -64,3 +64,36 @@
 @keyframes unfoldVizFlip{from{transform:perspective(170px) rotateX(90deg)}to{transform:none}}
 @keyframes unfoldVizDrop{50%{transform:translateY(12px);opacity:.3}}
 
+
+/* Use the same lesson tree in the desktop column and the modal drawer. */
+#courseButton,.closeCourse{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--face);border-radius:7px;min-height:30px;padding:4px 9px;font-size:12px;font-weight:750;white-space:nowrap}
+#courseButton[aria-expanded=true],#courseButton:hover,.outlineLink{background:var(--green)}
+.closeCourse{min-width:28px;padding:3px}
+#coursePanel .course{gap:6px;padding-inline:4px}
+#coursePanel .tree{overscroll-behavior:contain}
+#coursePanel .branch button span{flex:1;text-align:left}
+#coursePanel .branch button{gap:4px}
+#coursePanel .labs-link{margin:1px 2px 3px;min-height:30px}
+#coursePanel .leaves a{padding-block:6px}
+#courseDrawer{margin:0 auto 0 0;padding:0;width:min(335px,94vw);height:100dvh;max-width:none;max-height:none;border-radius:0 14px 14px 0;background:var(--paper);overflow:hidden}
+#courseDrawer #coursePanel{position:static;width:100%;height:100%;visibility:visible;transform:none;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+#courseDrawer .branch button,#courseDrawer .leaves a{min-height:38px}
+body:has(#courseDrawer[open]){overflow:hidden}
+body:has(.curriculum)>header{position:sticky;top:0;z-index:5}
+@media(min-width:1111px) and (min-height:541px){
+ body{--courseWidth:clamp(268px,21vw,315px)}
+ body>#coursePanel{position:fixed;inset:44px auto 0 0;width:var(--courseWidth);border-right:1px solid var(--edge);padding:6px 12px 12px;background:var(--paper)}
+ body:not(.courseHidden)>#coursePanel+.curriculum{margin-left:var(--courseWidth);padding-inline:clamp(14px,2vw,34px)}
+ .courseHidden #coursePanel{display:none}
+ .learn:has(>#coursePanel){grid-template-columns:clamp(246px,19vw,300px) minmax(0,1fr) clamp(288px,22.48vw,370px)}
+ .courseHidden .learn:has(>#coursePanel){grid-template-columns:minmax(0,1fr) clamp(288px,22.48vw,370px);padding-left:10px}
+}
+@media(max-width:1510px){header{gap:10px;padding-inline:10px}header .tools .search span,header .tools .search kbd{display:none}header .tools .search{width:auto}}
+@media(max-width:1290px){header nav a svg{display:none}header nav a{font-size:11px;padding-inline:4px}header .brand em{display:none}header .tools{gap:5px}}
+@media(max-width:1030px){header{gap:6px}header .tools button[data-action=about],header .brand img{display:none}header nav{gap:2px}header nav a{font-size:10px;padding-inline:3px}}
+@media(max-width:900px){header .brand img{display:block}header .brand em{display:inline}header nav a{font-size:11px}}
+@media(max-width:580px){header .brand em,header:has(.menu) .brand{display:none}header{gap:5px;padding-inline:6px}#courseButton{padding-inline:6px;gap:4px;font-size:11px}header .signature{font-size:9px;padding-left:4px}}
+@media(max-width:390px){header .brand img{display:none}header .tools{gap:3px}header .tools button{padding-inline:5px}header .signature{font-size:8px}}
+@media(max-width:345px){header .brand{display:none}}
+@media(max-height:540px){#courseDrawer .progress .leaves>div{max-height:20vh}#courseDrawer .labs-link{min-height:24px;margin:0;padding-block:2px}#courseDrawer .course{padding-block:0}}
+@media print{#coursePanel,#courseButton{display:none!important}body>#coursePanel+.curriculum{margin-left:0!important}}

@@ -197,3 +197,21 @@ for(const l of lessons){
 console.log('Passed: 32 chapters, full reference coverage, 216 worked displays, 13 diagram types and quiz gates')
 
 assert.equal(new Set(pathway.tasks).size,32)
+assert(html.includes('id="courseDrawer"')&&html.includes('id="coursePanel"'))
+assert.equal(run('openFolders.has(modules.indexOf(pathway.orderedModules[0]))'),true)
+const layout=run(`(()=>{
+ const viewport=wideCourse.matches, priorPage=page, priorCollapsed=courseCollapsed
+ try{
+  page='Learn'
+  wideCourse.matches=true
+  const desktop=coursePinned()
+  wideCourse.matches=false
+  const mobile=coursePinned()
+  wideCourse.matches=true
+  page='Architect'
+  const lab=coursePinned()
+  return [desktop,mobile,lab]
+ }finally{wideCourse.matches=viewport;page=priorPage;courseCollapsed=priorCollapsed}
+})()`)
+assert.deepEqual([...layout],[true,false,false])
+console.log('Passed: desktop course column, mobile drawer mode and first folder')
