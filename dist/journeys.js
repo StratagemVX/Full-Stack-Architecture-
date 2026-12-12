@@ -137,9 +137,9 @@ Process|a>d d<a|Booking result|Reserve both nights|Commit both nights together u
 #Apply for role 8|Developer opening|Preview the selected CV and ask before sharing it.|POST /applications|{"job":8,"cv":3}|Verify ownership of CV 3 and the right to apply.|Hiring|Jobs|Partner|201 Created|{"application":24}|Application 24 received|409 Position closed|An old search result still lists a closed vacancy.|Refresh the listing and keep the draft|Close the job during submission and check that the CV stays private.
 Read|a>d d<a|Jobs lookup|Recheck the vacancy|Read the current vacancy status rather than trusting the search index.
 Process|a>s s<a a>d d<a|Hiring result|Protect the application|Write one application per job and candidate. Allow only the assigned hiring team to view it. Resolve the hiring team through Access before storing the permissions.
-#Send a note|Draft 7|Keep the draft until the server accepts the message.|POST /messages|{"draft":7}|Verify the mailbox and authorized sender.|Mailer|Outbox|Mail provider|202 Accepted|{"message":7,"state":"queued"}|Queued for delivery|Provider delay|The message remains pending until delivery is confirmed.|Retry delivery with a stable message ID|Delay delivery and verify a single recipient copy after recovery.
+#Send a note|Draft 7|Keep the draft until the server accepts the message.|POST /messages|{"draft":7}|Verify the mailbox and authorized sender.|Mailer|Outbox|Provider|202 Accepted|{"message":7,"state":"queued"}|Queued for delivery|Provider delay|The message remains pending until delivery is confirmed.|Retry delivery with a stable message ID|Delay delivery and verify a single recipient copy after recovery.
 Read|a>d d<a|Outbox lookup|Save a pending email|Save the message and pending delivery record together.
-Process|a~q q~r r>w w<r r>d d<r|Mailer result|Dispatch the email|A dispatcher hands the message to a worker. Record provider acceptance separately from recipient delivery. The worker stores the provider receipt for later delivery updates.
+Process|a~q q~r r>w w<r r>a a>d d<a a<r|Mailer result|Dispatch the email|A dispatcher hands the message to a worker. Record provider acceptance separately from recipient delivery. The worker stores the provider receipt for later delivery updates.
 #Submit attempt 4|12 answers saved|Display the last saved revision and remaining time.|POST /submissions|{"attempt":4,"version":12}|Check enrolment and match the attempt owner.|Exam|Attempts|Partner|201 Created|{"receipt":"E4"}|Submission E4 received|409 Deadline passed|The browser timer and server clock disagree.|Preserve saved work and use server receipt time|Test both sides of the deadline with a controlled clock.
 Read|a>d d<a|Attempts lookup|Check the deadline|Read the authoritative deadline and saved answers for attempt 4.
 Process|a>d d<a a~q q~r|Exam result|Freeze the attempt|Freeze the accepted answer revision and issue one receipt per attempt. After commit a worker prepares a copy of the receipt.
@@ -154,7 +154,7 @@ Read|a>s s<a a>d d<a|Readings lookup|Read the last sequence|Look up the last rec
 Process|a>d d<a a>d d<a|Collector result|Record the sample|Store the sample by device and sequence and update the current display only when newer.
 #Scan parcel 9|Arrived at hub 2|Show the last confirmed location and next expected hub.|POST /scans|{"parcel":9,"hub":2}|Verify the operator is assigned to hub 2.|Tracking|Parcels|Partner|201 Created|{"parcel":9,"state":"arrived"}|Parcel 9 at hub 2|Unexpected handoff|The parcel has no recorded departure from the previous hub.|Flag the gap for reconciliation|Omit the departure event and expect an exception record.
 Read|a>d d<a|Parcels lookup|Compare route history|Load the expected route and compare the last scan with this handoff.
-Process|a>d d<a a~q q~r r>d d<r|Tracking result|Append a handoff|Append the scan rather than overwriting history. Refresh the customer tracking view. The worker refreshes the customer view from the appended event.
+Process|a>d d<a a~q q~r r>a a>d d<a a<r|Tracking result|Append a handoff|Append the scan rather than overwriting history. Refresh the customer tracking view. The worker refreshes the customer view from the appended event.
 #Release earnings|Sale 38 · ₹500|Display pending earnings separately from settled amounts.|POST /settlements|{"sale":38}|Check seller membership and settlement permissions.|Payout|Sales|Partner|201 Created|{"net":450}|₹450 recorded|409 Refund pending|A refund and a settlement cannot both claim this balance.|Hold settlement until the refund clears|Submit settlement twice and verify one ledger entry.
 Read|a>d d<a a>d d<a|Sales lookup|Check fees and refunds|Read the sale and subtract the agreed ₹50 fee. Check the refund state.
 Process|a>d d<a a~q|Payout result|Record the payout|Post one settlement entry for the sale and record an outstanding payout. After recording the payout, relay a settlement task to the queue.
@@ -256,7 +256,7 @@ function viewStory(p,index){
  <aside><div class="course">${icon('layers',17)} Project steps<button class="menu" data-action="menu" aria-label="Close menu">${icon('x')}</button></div>
  <a href="#/projects" class="labs-link">${icon('folder-open',15)}All 37 projects</a><a class="labs-link" href="#/architect/plan/${p.index+1}">Study 20 checkpoints ↗</a>
  <div class="tree journey-list">${p.steps.map((v,i)=>(p.steps[i-1]?.group!=v.group?`<h3>${v.group}</h3>`:'')+`<a href="${storyURL(p.index,i)}" data-index="${i}"><span>${pad(i+1)}</span>${esc(v.title)}</a>`).join('')}</div>
- <a class="challenge panel" href="#/projects/${p.index+1}/challenge">${icon('settings',16)} Build it yourself</a></aside>
+ <a class="challenge panel" href="#/projects/${p.index+1}/challenge">${icon('settings',16)} Project challenge</a></aside>
  <article class="sheet panel"><div class="head"><a class="crumb" href="#/projects">Real-world projects / ${pad(p.index+1)} of 37</a><div class="headline"><h1>${p.name}</h1><div class="pills"><span>${icon('list-ordered',12)}${total} steps</span><span>Full stack</span></div></div><p>${p.goal}.</p></div>
  ${board()}<section class="timeline panel"></section></article>
  <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div><section class="screen panel"></section></section>`
@@ -270,6 +270,13 @@ function viewStory(p,index){
  strip.scrollLeft=marker.offsetLeft-(strip.clientWidth-marker.offsetWidth)/2
  $('.topline').innerHTML=`Step ${index+1} / ${total}<span class="pill ${s.cap=='Failure'?'danger':'success'}">${s.group}</span>`
  $('.guide-copy').innerHTML=`<div class="fresh"><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p>${s.detail?`<div class="callout">${icon('lightbulb',22)}<div><small>${['Reply','Render'].includes(s.cap)?'Response':s.cap=='Send'||s.cap=='Route'?'Request data':'Key idea'}</small>${esc(s.detail)}</div></div>`:''}<h3>Trace this step</h3><ol class="hoplist">${s.route.split(' ').map(r=>`<li>${p.actors[r[0]][0]} → ${p.actors[r[2]][0]}</li>`).join('')}</ol></div>`
+ if(p.index<2){
+  const button=document.createElement('button')
+  button.className='raised tryModel'
+  button.textContent=p.index?'Try live tracking ↗':'Test competing orders ↗'
+  button.onclick=()=>openProjectExperiment(p.index)
+  $('.guide-copy .fresh h2').after(button)
+ }
  $('.guide-copy').scrollTop=0
  $('.foot').innerHTML=`<button class="tour" data-walk="auto"></button><div class="actions"><button data-walk="prev" ${index?'':'disabled'}>${icon('arrow-left',13)}Back</button><button class="chosen" data-walk="next">${last?'Try the challenge':'Next: '+p.steps[index+1].cap}${icon('arrow-right',14)}</button></div><a class="all-projects" href="#/projects">All projects</a>`
  tourSwitch()

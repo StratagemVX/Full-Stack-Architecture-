@@ -93,7 +93,15 @@ function probe(){
  try{
   category='Roadmap'
   visit('#/roadmap')
-  for(let i=1;i<=32;i++)check('#/learn/'+i,()=>pathway.render(String(i)))
+  for(let i=1;i<=32;i++)check('#/learn/'+i,()=>{
+   pathway.render(String(i))
+   const [back,play,next]=document.querySelectorAll('.traceLesson button')
+   play.click();play.click();next.click();next.click()
+   if(!next.disabled||play.textContent!=='Replay')throw Error('roadmap end state')
+   back.click();back.click()
+   if(!back.disabled)throw Error('roadmap reset')
+   if(i===32&&document.querySelectorAll('.evidence textarea').length!==7)throw Error('missing review prompts')
+  })
   category='References'
   for(const l of pathway.referenceOrder){
    for(let j=0;j<l.steps.length;j++)check(href(l,j),()=>{
@@ -130,11 +138,31 @@ function probe(){
    viewStory(j,k)
    if(currentProject!==j||projectStep!==k)throw Error('wrong project')
   })
+  category='Experiments'
+  for(let i=0;i<2;i++)check('experiment '+i,()=>{
+   viewStory(journeys[i],0)
+   document.querySelector('.guide-copy .tryModel').click()
+   const root=document.querySelector('.trial')
+   const buttons=root.querySelectorAll('button')
+   if(i===0){
+    root.querySelector('select').selectedIndex=2
+    for(const k of [0,1,2,3,4])buttons[k].click()
+    if(!root.textContent.includes('Confirmed')||!root.textContent.includes('₹2499'))throw Error('reconciliation')
+    buttons[5].click();buttons[1].click();root.querySelector('select').selectedIndex=1;buttons[2].click()
+    if(!root.textContent.includes('Released'))throw Error('decline')
+   }else{
+    buttons[1].click();buttons[2].click()
+    if(!root.querySelector('output').textContent.includes('6 min')||!root.textContent.includes('Ignored'))throw Error('late update')
+    buttons[3].click()
+    if(!root.textContent.includes('Arrived'))throw Error('arrival')
+   }
+   document.querySelector('#info').close()
+  })
   category='Challenges'
   for(let i=1;i<=projects.length;i++)check('challenge '+i,()=>{const idx=i-1
    currentProject=null
    builder(projects[idx])
-   const root=document.querySelector('.challenge')
+   const root=document.querySelector('.projectExercise')
    const total=root.querySelectorAll('[data-op]').length
    root.querySelector('[data-op="1"]').click()
    if(root.querySelectorAll('[data-op]').length!==total)throw Error('wrong order accepted')
@@ -333,4 +361,4 @@ async function run(w,h){
   if(log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
  }finally{server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
-run(1366,800).then(()=>run(390,844)).catch(e=>{console.error(e);process.exitCode=1})
+run(320,700).then(()=>run(768,1024)).catch(e=>{console.error(e);process.exitCode=1})

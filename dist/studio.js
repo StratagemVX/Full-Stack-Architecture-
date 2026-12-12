@@ -38,7 +38,7 @@ Support desk|Agent|Routing|Tickets|Assign an open support ticket|two agents clai
 Analytics|Dashboard|Reports|Events|Count unique visits per hour|a repeated event`.split('\n').map(x=>x.split('|'))
 const components=['Browser','Frontend','Gateway','Backend','Cache','Database','Queue','Worker','Storage','Web host','Session','Replica']
 const ids='cfgakdqwoesl'
-let scores=read('scores',{}),builds=read('builds',{}),picked=[],target,activeQuiz,questionIndex=0
+let scores=read('scores',{}),builds=read('builds',{}),picked=[],activeQuiz,questionIndex=0
 function record(k){scores[k]=true;save('scores',scores)}
 function question(l,n){
  let [ask,good,...wrong]=l.questions[n],choices=[...wrong];choices.splice(Math.floor(Math.random()*(choices.length+1)),0,good)

@@ -55,10 +55,24 @@
 @media(prefers-reduced-motion:no-preference){.stateGrid .updated{animation:emergeState .35s ease-out}@keyframes emergeState{from{transform:translateY(4px);background:#faddad}}}
 
 
-.challenge .choices{display:grid;gap:7px}
-.challenge :is(button,select,input){display:block;font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:7px;padding:8px 10px;max-width:100%;text-align:left;white-space:normal}
-.challenge input,.challenge select,.challenge form button{margin:8px 0}
-.challenge button:hover,.challenge button:focus-visible{background:#dcebbf;color:#20201f}
-.challenge ol{padding-left:24px}
-.challenge p,.challenge li{overflow-wrap:anywhere}
+.projectExercise .choices{display:grid;gap:7px}
+.projectExercise :is(button,select,input){display:block;font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:7px;padding:8px 10px;max-width:100%;text-align:left;white-space:normal}
+.projectExercise input,.projectExercise select,.projectExercise form button{margin:8px 0}
+.projectExercise button:hover,.projectExercise button:focus-visible{background:#dcebbf;color:#20201f}
+.projectExercise ol{padding-left:24px}
+.projectExercise p,.projectExercise li{overflow-wrap:anywhere}
+
+
+.traceLesson,.evidence{margin:18px 0;padding:14px;border:1px solid;border-radius:12px}
+.traceTrack{position:relative;display:block;margin:24px 13px;border-top:2px dashed}
+.traceTrack span{position:absolute;top:-10px;margin-left:-9px;height:18px;width:18px;border-radius:50%;background:var(--gold);border:2px solid}
+.traceLesson .controlsA{display:flex;flex-wrap:wrap;gap:8px}
+.traceLesson button,.evidence button{width:auto!important;border:1px solid;border-radius:8px;padding:7px 10px!important;margin:0!important}
+.evidence label,.evidence small{display:block;margin:8px 0}
+.evidence textarea{font:inherit;color:inherit;background:transparent;width:100%;padding:8px;resize:vertical;border:1px solid;border-radius:6px}
+.deliveryLine{display:flex;justify-content:space-between;margin:32px 12px 16px;position:relative;border-top:2px dashed}
+.deliveryLine i{position:absolute;top:-12px;transform:translateX(-50%);display:block;width:24px;height:24px;border-radius:50%;border:2px solid;background:var(--mint)}
+.trial button,.trial select{color:inherit;background:transparent}
+.trial button:hover,.trial button:focus-visible,.trial button[aria-pressed=true],.trial .updated,.tryModel{color:#181810;background:#dcebbf}
+@media(prefers-reduced-motion:no-preference){.traceTrack span,.deliveryLine i{transition:left .6s ease-in-out}}
 

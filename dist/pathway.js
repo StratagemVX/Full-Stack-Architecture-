@@ -29,7 +29,7 @@ Design for unreliable connections|An offline-first design allows selected action
 Move from a task to a reviewed release|A repository holds project history. A branch isolates work. A review checks the intended change, risk, tests and recovery. Continuous integration runs checks on shared revisions.|A change to the borrowing limit needs an explanation, a test for the previous limit, tests at the new boundary and a deployment plan. Keep the tested version identifiable through every stage.|Which version should be promoted after staging succeeds?|The exact reviewed and tested build|An untracked rebuild from a changed folder|Recording the source revision and package identity helps reproduce the result and return to the last known working build.|28,29|architect/level/22
 Choose evidence for a release|A test strategy maps risks to specific observations. Unit checks isolate rules. Integration checks exercise connections. End-to-end checks follow a user. Acceptance testing asks real users whether the feature solves the intended problem.|For pickup, test an expired code, two clerks scanning one code, a successful handoff after refresh and whether a librarian can complete it using only the keyboard.|Which result would block release even if every unit test passes?|A second scan hands out the same item twice|A test suite finishes faster than before|The system-level invariant matters more than an isolated green check. Record reproduction steps and add a regression case after the fix.|25,26,27|architect/level/20
 Host and isolate a workload|Compute runs instructions, networking connects services and storage retains data. A deployment package specifies what runs. A health check decides whether a running copy is ready to serve users.|Two copies run the same image. One starts before its configuration is available. Keep it out of rotation until ready. Store sessions and uploaded files where both healthy copies can reach them.|What happens if uploads exist only on a replaced instance?|The replacement may have no access to those uploads|The replacement image automatically contains user uploads|A packaged image describes the app at build time. Persist changing data independently and test a replacement before relying on it.|30,31|architect/level/25
-Change a database without downtime|An expand-and-contract migration introduces a compatible structure, moves readers and writers in stages, then retires the old structure. A rollback window is the time during which a previous release must still work.|Add a new pickup field, support both versions, populate older records, compare results, move readers and monitor old usage. Remove the old field only after old versions are no longer needed.|The canary fails after the new column is added. What keeps rollback possible?|The previous fields and compatible writes are still available|The old column was already dropped|Reverting a package does not automatically restore removed data. Rehearse both forward migration and recovery on a safe copy.|32|architect/level/24
+Change a database without downtime|An expand-and-contract migration introduces a compatible structure, moves readers and writers in stages, then retires the old structure. A rollback window is the time during which a previous release must still work.|Add a new pickup field, support both versions, populate older records, compare results, move readers and monitor old usage. Remove the old field only after old versions are no longer needed.|The canary fails after the new column is added. What keeps rollback possible?|The previous fields and compatible writes are still available|The old column was already dropped|Reverting a package does not automatically restore removed data. Rehearse both forward migration and recovery on a safe copy.|32|study-migrations/1
 Measure customer impact|An indicator measures a customer-visible outcome. An objective sets its target over time. A budget tells you how much failure that target permits. A trace follows one request while metrics describe a population.|A fixed window has 10,000 eligible requests and a 99.9% success target. Ten failures are allowed. Seven failures leave three. If a new release adds four more failures the target is missed.|Which signal best captures the impact of failed reservations?|Successful reservations divided by eligible attempts|The number of servers still powered on|Healthy machines can return incorrect results. Define eligible traffic and count the outcome the user actually needs.|35|study-sli-and-slo/1
 Recover, communicate and learn|Incident response restores the service and informs the people affected. Recovery time is how long restoration takes. Recovery point describes how far back usable data goes. A post-incident review records contributing conditions and follow-up owners.|At 10:15 a bad change damages data. A verified copy exists from 10:00. Restoring it takes 20 minutes. Reconcile the 15 minutes of changes before reopening writes and publish an impact update.|Which measure describes the potentially missing 15 minutes?|The recovery point gap|The time spent performing the restore|Track both measures separately. Include detection, verification and communication in the full service recovery timeline.|36|architect/ops
 Set performance and cost limits|Capacity is a sustainable service rate under stated conditions. Peak demand can exceed an average. Headroom is spare capacity. Unit cost compares spending with a useful outcome such as a completed order.|A shop needs 120 requests per second. Each instance handles 50. Three instances meet demand, but losing one leaves 100. Four leave 150 after failure. At ₹600 each plus ₹900 fixed, the monthly example is ₹3,300.|Does a fourth instance fix a database limited to 80 reads per second with one read per request?|No, the database is still the limiting part|Yes, app capacity is now 200 requests per second|Calculate each dependency’s limit. Measure the actual workload, then compare the cost of reducing reads with increasing database capacity.|38|architect/ops
@@ -87,6 +87,7 @@ function index(){
  <details><summary>Browse all 252 reference lessons</summary><div class="moreA">${chapters.flatMap(topics).map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+'</a>').join('')).join('')}</div></details>`
 }
 function render(id){
+ guidedPractice.dispose()
  const main=$('main')
  main.className='architect curriculum'
  if(!/^(?:[1-9]|[12]\d|3[0-2])$/.test(id)){
@@ -101,7 +102,7 @@ function render(id){
  main.innerHTML=`<div class="lineA"><a href="#/roadmap">← Roadmap</a><span>${titles(i)} · ${pad(i+1)} of 32</span></div>
  <div class="lessonA"><section><small>${i?'BUILD ON LESSON '+pad(i):'START HERE · NO PREREQUISITES'}</small><h1>${esc(title)}</h1>
  <p>${esc(basic)}</p><div class="noteA"><small>WORKED EXAMPLE</small><p>${esc(caseText)}</p></div>
- <h2>Try it yourself</h2><p>${esc(tasks[i])}</p>
+ <div class="traceLesson"></div><h2>Try it yourself</h2><p>${esc(tasks[i])}</p>
  <div class="controlsA"><a class="goA" href="#/${lab}">Open related lab ↗</a><a href="#/architect/plan">Use it in my project</a></div>
  ${deeper.length?'<details><summary>Go deeper · '+deeper.map(m=>esc(m.name)).join(' / ')+'</summary><div class="moreA">'+deeper.map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+' ↗</a>').join('')).join('')+'</div></details>':''}
  <details><summary>What should I be able to explain?</summary><p>${esc(reason)}</p></details></section>
@@ -109,6 +110,7 @@ function render(id){
  <p id="pathFeedback" role="status">${passed[i]?'✓ Previously solved. '+esc(reason):'Choose one answer to see the reasoning.'}</p>
  <div class="lineA">${i?link(i-1,'← Previous'):''}${i<31?link(i+1,'Next lesson →'):'<a href="#/architect/review">Review my design →</a>'}</div>
  <small>${i<31?'NEXT · '+esc(chapters[i+1][0]):'INDEPENDENT PRACTICE'}</small></section></div>`
+ guidedPractice.mount(i)
  main.querySelectorAll('[data-reason]').forEach((b,k)=>b.onclick=()=>{
   const ok=choices[k]===correct
   if(ok){passed[i]=true;save('pathChecks',passed)}
@@ -118,4 +120,99 @@ function render(id){
  })
 }
 return {render,tasks,chapters,orderedModules:chapters.flatMap(topics),byModule,url,titles,reference,referenceOrder,search:[['roadmap','Roadmap · 32 guided lessons']].concat(chapters.map((r,i)=>['learn/'+(i+1),r[0]]))}
+})()
+const guidedPractice=(()=>{
+const traces=`Search for a book|You type “River”. This text is data.|A program follows instructions to find titles containing River.|The screen displays the matches, or an empty list if none match.
+Save on one device|A phone shows one bookmarked book.|The server stores its ID under your account and confirms the save.|A laptop signed in to that account reads the same ID.
+Open a link|Start with https://library.example/books?q=river#results|The browser contacts library.example and requests /books?q=river over HTTPS.|The browser uses #results locally to find a section in the returned page.
+Read the network log|Open Developer Tools and select Network. Reload this site and select the document request.|In Headers find the method, status and content type. A typical fresh document uses GET and returns 200 with text/html.|In Response look for the HTML. Compare it with a script response. A cached request may show 304 and reuse a stored body.
+Search with no results|The search box waits for a term.|Submit “ZZZ”. Show a busy state and keep the term visible.|Zero matches. Offer Clear search so the reader can try again.
+Move keyboard focus|Press Tab to reach the dialog trigger.|Enter opens the dialog and moves focus inside.|Escape closes the dialog. Focus should return to the trigger.
+Refresh a browser|A draft exists only in the open page. A reservation has a server confirmation.|Reload. The browser discards the in-memory draft.|Reopen the account. The server still holds the reservation.
+Scope a first release|A visitor needs to reserve one available copy.|Agree that success means one confirmed reservation number.|Leave reminders for later. Test two visitors requesting the last copy.
+Observe the main thread|A calculation starts at 0 ms and runs for 120 ms.|A tap arrives at 20 ms. Its handler waits at least 100 ms.|When calculation finishes, the handler can run. Split long work to reduce waiting.
+Update two screens|Two devices display version 7, with one available copy.|The first device reserves it. The server commits version 8.|The second refreshes. Replace version 7 with version 8 and disable Reserve.
+Load a page|The browser parses a document containing a book title.|The title can appear before the script that controls Reserve has loaded.|Attach the handler and enable Reserve. Test a tap on a slow connection.
+Choose trusted values|A reader submits copy 42 and a proposed due date.|The service checks the session and looks up the loan policy.|The server computes the actual date. Save only approved fields.
+Evolve a response|An older screen reads {"id":42,"available":true}.|A release adds an optional shelf field. The older screen ignores it.|Removing available would break that screen. Run the old reader against the new response.
+Link records|Reader R1 and copy C7 have permanent identifiers.|Create loan L8 referencing R1 and C7. Leave its return date empty.|A second open loan for C7 fails the unique active-loan constraint.
+Check ownership|A signed-in reader requests loan L8.|The server loads L8 and compares its owner to the authenticated reader.|A different reader gets a denial. The response omits loan details.
+Delete personal data|An account supplies email for reminders.|Closing the account stops new reminders and removes the address from active queues.|Expire retained copies under the retention plan. Test that restoring a backup does not revive reminders.
+Choose asynchronous work|A reservation must be confirmed while the reader waits.|Store an event with the confirmed reservation. A worker sends the reminder later.|If mail fails, retry the reminder without creating a new reservation.
+Observe replica lag|The primary holds version 8 while a replica still holds 7.|The reader who just wrote needs at least 8. Route that read to the primary.|After replay reaches 8 the replica can serve that version.
+Resolve a deadlock|Transaction A holds copy 1. B holds copy 2.|A waits for 2 and B waits for 1. Neither can advance.|The database aborts one transaction. Retry its entire operation with a limit and lock copies in a consistent order.
+Spend a deadline|The caller allows 500 ms. One attempt uses 150 ms.|Backoff uses another 100 ms. Only 250 ms remain.|Reserve 50 ms for the response. A second attempt has at most 200 ms.
+Redeliver a job|A worker receives job J9 and records its effect.|The worker stops before acknowledging delivery. J9 returns to the queue.|The next worker sees the recorded ID, skips the effect and acknowledges J9.
+Split a service|Reservations and reminders share a release cycle.|Measure contention. Reminder bursts slow interactive requests.|Move mail to a separately scaled worker. Keep the reservation invariant in one transaction.
+Undo a failed workflow|A hold succeeds. A payment attempt times out.|Check the provider using the same operation key. Timeout alone does not prove failure.|On confirmed failure release the hold. On confirmed payment finalize the order once.
+Go offline|Submit a reservation with key K8 and lose the connection.|The device shows Pending. The server may already have committed.|Reconnect and reconcile K8. Show the one confirmed result or a conflict.
+Review a change|Open a task with the requirement that two simultaneous bookings produce one winner.|A pull request includes the change and a reproducible race test.|Review the result on that revision. Release gradually with an explicit rollback condition.
+Investigate a flaky check|The same revision fails once and then passes without a change.|Record the random seed and timing. Reproduce the order dependence with a controlled clock.|Isolate shared fixtures and repeat the original failing order before relying on the test.
+Isolate a service|A web process and a worker run with different service identities.|Only the worker needs permission to send mail. Remove it from the web role.|Test an allowed worker send and a denied web send in staging.
+Migrate without downtime|Add a nullable new field. Keep old readers working and write both formats.|Backfill older rows in batches. Compare counts and values before switching reads.|Roll back reads if they disagree. Retire the old field only after old readers and rollback needs are gone.
+Measure failures|In a window of 1,000 valid attempts, 12 fail.|988 succeed. Success is 98.8% against a 99% objective.|The allowance is 10 failures. Investigate the two beyond budget and pause risky releases.
+Control an incident|Reports show bookings failing after release. Assign a lead and record the first impact time.|Halt rollout and restore a compatible revision. Give customers a time for the next update.|Confirm writes and reads with a synthetic booking. Record impact, owner and a dated prevention task.
+Size a service|A test instance sustains 80 requests per second at the target delay.|At 200 requests per second, three instances meet the rate with all healthy.|Use four to tolerate losing one under this simple model. Measure the database limit before committing.
+Defend a new design|Choose an equipment lending service. Require one active loan per item even if two people submit together.|Produce a diagram, a trace, a race test, measured load results and a rollback record.|Ask a reviewer to introduce an unexpected failure. Record what changed and repeat the test.`.split('\n').map(row=>row.split('|'))
+const labs='study-cpu-instructions study-ram-and-storage - tracing - study-keyboard-focus study-file-systems - study-event-loop study-replication study-javascript-engine - - study-constraints - - queues study-replication transactions retries jobs study-backpressure study-saga-compensation idempotency ci study-database-testing study-load-balancing study-migrations study-percentiles study-incident-response study-capacity-planning -'.split(' ')
+let active
+function dispose(){clearInterval(active);active=null}
+function mount(i){
+ dispose()
+ const root=$('.traceLesson')
+ const [name,...frames]=traces[i]
+ root.innerHTML='<h3>'+esc(name)+'</h3><div class="traceTrack" aria-hidden="true"><span></span></div><p role="status"></p><div class="controlsA"><button>Back</button><button>Play</button><button>Next</button>'+simulations.button(labs[i])+'</div>'
+ const [back,play,next]=root.querySelectorAll('button')
+ let k=0
+ function show(n){
+  k=n
+  back.disabled=k===0;next.disabled=k===frames.length-1
+  if(next.disabled)dispose()
+  play.textContent=active?'Pause':next.disabled?'Replay':'Play'
+  root.querySelector('span').style.left=(50*k)+'%'
+  root.querySelector('[role=status]').textContent=(k+1)+' / 3 · '+frames[k]
+ }
+ back.onclick=()=>{dispose();show(k-1)}
+ next.onclick=()=>{dispose();show(k+1)}
+ play.onclick=()=>{
+  if(active){dispose();show(k);return}
+  if(next.disabled)show(0)
+  active=setInterval(()=>show(k+1),5200)
+  play.textContent='Pause'
+ }
+ root.querySelector('[data-sim]')?.addEventListener('click',()=>{dispose();show(k)})
+ show(0)
+ if(i===31)evidence(root)
+}
+const prompts=[
+ ['User and scope','Who needs the loan, what counts as success and what is out of scope?'],
+ ['System and data','Link a diagram and schema. Explain who can read or change each loan.'],
+ ['Request trace','Record a sanitized method, path, status, request ID and data change. Compare a denied request.'],
+ ['Two simultaneous claims','Give the initial state, observed responses and final row count. Explain why a retry is safe.'],
+ ['Load and cost','Record test duration, request rate, p95 latency, error fraction, hardware and cost assumption. Identify the first bottleneck.'],
+ ['Release and recovery','Record versions, rollback trigger, older reader test, recovery time and restored data check.'],
+ ['Peer review','Record reviewer feedback, the failure they introduced, your change and the second test result.']
+]
+function evidence(root){
+ const form=document.createElement('div')
+ form.className='evidence'
+ const saved=read('portfolio',{})
+ form.innerHTML='<h2>Independent project record</h2><p>Build and test your own service in a test environment. Record actual measurements here. Keep secrets and personal data out. Drafts stay in this browser when local saving is enabled. Export a copy for peer review.</p>'+prompts.map(([name,hint],i)=>'<label>'+name+'<small>'+hint+'</small><textarea maxlength="8000" rows="3"></textarea></label>').join('')+'<p role="status"></p><button>Export project record</button>'
+ root.after(form)
+ const boxes=[...form.querySelectorAll('textarea')]
+ const update=()=>{
+  const n=boxes.filter(el=>el.value.trim()).length
+  form.querySelector('p[role]').textContent=n+' of 7 sections drafted · Evidence requires human review.'
+ }
+ boxes.forEach((box,i)=>{
+  box.value=saved[i]||''
+  box.oninput=()=>{saved[i]=box.value;save('portfolio',saved);update()}
+ })
+ update()
+ form.querySelector('button').onclick=()=>{
+  const url=URL.createObjectURL(new Blob(['# Equipment lending — design review\n\n'+boxes.map((box,i)=>'## '+prompts[i][0]+'\n\n'+(box.value.trim()||'Evidence pending')).join('\n\n')],{type:'text/markdown'}))
+  const a=document.createElement('a');a.href=url;a.download='project-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ }
+}
+return {mount,dispose,traces,labs}
 })()

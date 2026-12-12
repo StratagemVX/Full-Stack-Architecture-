@@ -204,6 +204,7 @@ function learnDestination(hash){
  return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
 function navigate(){
+ guidedPractice.dispose()
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
  drawer.append($('#coursePanel'))
@@ -313,7 +314,6 @@ document.addEventListener('click',e=>{
  $('#info').onclose=()=>{if(resume&&$('#world')){paused=false;replay(false)}$('#info').onclose=null}
  return
  }
- if(sceneId=='custom'){info(entity(d.node,sceneId)[0],'<p>'+target[4]+'.</p><p>Plan for '+target[5]+'.</p>');return}
  let [label,,,role,link]=entity(d.node,sceneId)
  let stages=({c:['Click event','Fetch request','JSON parsing','DOM update'],a:['Request handler','Validation','Business rule','Repository'],g:['Receive request','Match path','Check policy','Forward'],d:['Parse query','Plan access','Read rows','Return results'],k:['Check key','Check expiry','Hit or miss'],q:['Accept event','Buffer','Deliver','Acknowledge']})[d.node]
  let resume=!paused

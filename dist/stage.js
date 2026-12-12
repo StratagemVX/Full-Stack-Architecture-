@@ -36,7 +36,6 @@ function entity(k,id){
  const l=catalogue.find(l=>l.id==id),j=roles.indexOf(k)
  return [l.labels[j],['monitor',l.symbol,'settings','layers'][j],['mint','gold','blue','purple'][j],l.why,id+'/4']
  }
- if(id=='custom')return [([...target.slice(1,4),'Gateway','Queue','Cache'])['catgqk'.indexOf(k)],...entities[k].slice(1)]
  
  const overrides={sql:{b:['Loans','database','purple'],d:['Books'],a:['Query']},webhooks:{w:['Sender','send'],t:['Receiver','inbox']},rpc:{w:['Stream','radio']},rollout:{a:['Stable v1'],j:['Canary v2','server']},'catalogue':{a:['Server A']},'delivery':{t:['Receiver','inbox'],w:['Sender A','send'],r:['Sender B','send'],u:['Events']},orders:{a:['Orders A','shopping-cart'],y:['Orders B','shopping-cart']},render:{f:['DOM','list-tree']},validation:{h:['Handler']},queues:{w:['Worker A']},fanout:{a:['Books']},auth:{s:['Identity']}}
  let item=[...entities[k]],ov=overrides[id]?.[k]

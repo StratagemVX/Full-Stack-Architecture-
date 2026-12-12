@@ -46,8 +46,8 @@ function challenge(project){
  const shuffle=a=>{for(let k=a.length-1;k;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
  const order=shuffle(ops.map((s,k)=>k))
  if(order.every((v,k)=>v===k))order.reverse()
- lab(esc(p.name),esc(p.goal),'<div class="challenge"></div><a class="backlink" href="#/projects/'+(i+1)+'">Review the walkthrough</a><a class="backlink" href="#/studio/scale/1">Model traffic growth</a>')
- const root=$('.challenge')
+ lab(esc(p.name),esc(p.goal),'<div class="projectExercise"></div><a class="backlink" href="#/projects/'+(i+1)+'">Review the walkthrough</a><a class="backlink" href="#/studio/scale/1">Model traffic growth</a>')
+ const root=$('.projectExercise')
  let cursor=0,value=initial
  function animate(s){draw(s,'challenge',[['Operation',s.cap],['Service',p.actors.a[0]]])}
  function sequence(){
@@ -80,3 +80,56 @@ function challenge(project){
 }
 return {challenge,fixtures,get current(){return current}}
 })()
+
+function openProjectExperiment(i){
+ const resume=!paused&&!reduce
+ autoProject=false;tourSwitch();paused=true;replay(false)
+ info(i?'Track courier C5':'Checkout · H42','<div class="trial"></div>')
+ const root=$('.trial'),dialog=$('#info')
+ dialog.onclose=()=>{if(resume&&$('.journey')){paused=false;replay(false)}dialog.onclose=null}
+ if(i){
+  root.innerHTML='<p>One route from kitchen to home, 3 km long. C5 travels at 12 km/h. Send position samples in any order and watch the estimated time left.</p><div class="deliveryLine"><small>Kitchen</small><i></i><small>Home</small></div><output role="status"></output><div class="buttons"></div><p>Each update has a sequence number. A delayed message must never move the courier back along the route.</p>'
+  let current=0
+  function receive(seq,dist,when){
+   const accepted=seq>current
+   if(accepted){
+    current=seq
+    root.querySelector('i').style.left=((3-dist)/3*100)+'%'
+    root.querySelector('output').textContent=when+' · #'+seq+' · '+dist+' km left · '+(dist?'about '+Math.round(dist*60/12)+' min':'Arrived')
+   }
+   root.querySelector('p:last-child').textContent=accepted?'Accepted sample '+seq+'. Time left in minutes = distance ÷ 12 × 60.':'Ignored sample '+seq+'. The display already has sequence '+current+'.'
+  }
+  const gps=[[1,3,'12:00'],[3,1.2,'12:09'],[2,2,'12:05'],[4,0,'12:15']]
+  gps.forEach(([seq,d,t],n)=>{
+   const b=document.createElement('button')
+   b.textContent=n?'Send #'+seq+' · '+t:'Reset'
+   b.onclick=()=>{if(!n)current=0;receive(seq,d,t)}
+   root.querySelector('.buttons').append(b)
+  })
+  receive(...gps[0]);return
+ }
+ root.innerHTML='<p>One pair of headphones remains. Each buyer wants one pair at ₹2,499. Test a competing order, a decline or a missing reply. No real money moves.</p><label>Payment outcome <select><option>Approved</option><option>Declined</option><option>Paid but reply lost</option></select></label><div class="stateGrid"></div><p role="status"></p><div class="buttons"><button>Reserve A</button><button>Reserve B</button><button>Pay</button><button>Retry same key</button><button>Check status</button><button>Reset</button></div>'
+ const [a,b,pay,retry,check,reset]=root.querySelectorAll('button'),outcome=root.querySelector('select')
+ let buyer='',state='Ready',charges=0
+ function show(msg){
+  root.querySelector('.stateGrid').innerHTML=[['Stock',buyer?0:1],['Order key',buyer?'H42-'+buyer:'—'],['Order status',state],['Provider total','₹'+charges*2499]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+  root.querySelector('[role=status]').textContent=msg
+  pay.disabled=state!=='Held';retry.disabled=check.disabled=!charges
+  outcome.disabled=!!charges
+ }
+ function hold(id){
+  if(buyer)return show(id===buyer?'Reused existing order H42-'+id+'. No new hold.':'409 · The other buyer already reserved H42. Stock stays at zero.')
+  buyer=id;state='Held';show('The service reserves one unit and writes the pending order together.')
+ }
+ a.onclick=()=>hold('A');b.onclick=()=>hold('B')
+ pay.onclick=()=>{
+  if(outcome.selectedIndex===1){buyer='';state='Released';show('Payment declined. Release the held unit so another buyer can order.');return}
+  charges=1;state=outcome.selectedIndex===2?'Unknown':'Confirmed'
+  show(state==='Unknown'?'The provider charged once. Keep the hold and look up the original payment.':'One confirmed order. Replaying the key must leave the total unchanged.')
+ }
+ retry.onclick=()=>{state='Confirmed';show('The provider returns the stored receipt for the same key. No second charge.')}
+ check.onclick=()=>{state='Confirmed';show('The provider confirms payment for H42-'+buyer+'. Mark that order paid once.')}
+ reset.onclick=()=>{charges=0;buyer='';state='Ready';outcome.selectedIndex=0;show('Ready for another pair of buyers.')}
+ show('Reserve for one buyer, then try the other.')
+}
+
