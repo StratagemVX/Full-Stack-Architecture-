@@ -413,3 +413,9 @@ Designed & Developed by **@the.suryaputraa**
 © 2026 Full Stack Architecture. All rights reserved.
 
 This release includes [JetBrains Mono under the SIL Open Font License](dist/JetBrains-LICENSE.txt) and [Lucide icons under their included license terms](dist/Lucide-LICENSE.txt). Preserve these notices when distributing the corresponding assets. No additional open-source license is granted for the project-specific material.
+
+## Playback and privacy
+
+The animation speed selector offers 0.25×, 0.5×, 1×, 1.5× and 2× playback. This setting lasts for the current page session. Use [Privacy and use](https://full-stack-architecture.vercel.app/guide.html) to pause saved progress or clear this course’s data. Reload other open tabs when changing these settings. Local progress is specific to the browser and site origin.
+
+The integrity suite also checks malformed storage, exercise bounds, speed selection, static links and response policy configuration. See [release and recovery procedures](docs/OPERATIONS.md) and the [component inventory](docs/COMPONENTS.csv).
