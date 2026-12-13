@@ -62,3 +62,12 @@
 .modelWalk input{max-width:100%;accent-color:var(--focus)}
 .modelWalk .barW i{background:var(--green)}
 
+
+/* Keep the timeline and its total together when the lesson header wraps. */
+.studyViz .sampleViz.v-time{margin-block:10px;gap:6px}
+.studyViz .v-time .meterWrap{padding:5px 10px}
+.studyViz .v-time .meterWrap i{height:17px}
+.studyViz .vizInner:has(.v-time){padding-block:5px}
+.studyViz .vizInner:has(.v-time) .vizNote{margin-block:5px}
+@media(min-width:1111px){.studyViz:not(.expanded):has(.v-time){min-height:420px}}
+
