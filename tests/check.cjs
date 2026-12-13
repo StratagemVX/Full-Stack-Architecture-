@@ -345,3 +345,37 @@ if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN){
  require('./motion.cjs')
 }
 
+
+async function smokeProduction(){
+ const {spawn}=require('node:child_process')
+ const driver=spawn('chromedriver',['--port=9515'],{stdio:'inherit'})
+ driver.on('error',e=>console.log('PROD_DRIVER',e.message))
+ const wait=ms=>new Promise(r=>setTimeout(r,ms))
+ const send=async(path,data)=>{
+  const r=await fetch('http://127.0.0.1:9515/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(42000)})
+  const d=(await r.json()).value
+  if(!r.ok)throw Error(d.message)
+  return d
+ }
+ try{
+  await wait(1000)
+  const {sessionId}=await send('session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{args:['--headless','--disable-gpu']}}}})
+  const act=(p,d)=>send('session/'+sessionId+'/'+p,d)
+  await act('url',{url:'https://full-stack-architecture.vercel.app/#/studio/desk/sync'})
+  const exe=script=>act('execute/sync',{script,args:[]})
+  await wait(700)
+  console.log('PROD_START',await exe('const b=document.querySelector(".offlineF button");b.click();return b.textContent'))
+  for(let i=0;i<50;i++){
+   await wait(500)
+   const status=await exe('return document.querySelector(".offlineF [role=status]").textContent')
+   if(!status.includes('Downloading')){console.log('PROD_RESULT',status);break}
+  }
+  console.log('PROD_CACHE',await exe('return caches.keys().then(async ks=>Promise.all(ks.map(async k=>[k,(await (await caches.open(k)).keys()).length])))'))
+  await act('goog/cdp/execute',{cmd:'Network.emulateNetworkConditions',params:{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}})
+  await act('refresh',{})
+  await wait(600)
+  console.log('PROD_OFFLINE',await exe('return document.querySelector(".offlineF [role=status]")?.textContent'))
+  await fetch('http://127.0.0.1:9515/session/'+sessionId,{method:'DELETE'})
+ }finally{driver.kill()}
+}
+if(process.env.GITHUB_ACTIONS==='true')smokeProduction().catch(e=>console.warn('PROD_ERR',e.message))
