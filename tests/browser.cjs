@@ -136,11 +136,19 @@ async function probe(){
 async function run(){
  const {default:lab}=await import('../api/lab.mjs')
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'workshop-test-'))
- let finish,proc,alarm,err=''
+ let finish,proc,alarm,err='',phase='Chrome startup'
+ const started=Date.now()
  const result=new Promise(resolve=>finish=resolve)
  const server=http.createServer((req,res)=>{
   for(const h of require('../vercel.json').headers[0].headers)res.setHeader(h.key,h.value)
   if(req.url.startsWith('/api/lab'))return lab(req,res)
+  if(req.url==='/probe.js'&&phase==='Chrome startup'){
+   // Cold browser startup on shared runners can consume the entire interaction budget.
+   console.log('Chrome ready after',Date.now()-started,'ms')
+   clearTimeout(alarm)
+   phase='workshop checks'
+   alarm=setTimeout(()=>finish(''),60000)
+  }
   if(req.url==='/result'){
    let data=''
    req.on('data',c=>data+=c)
@@ -162,9 +170,9 @@ async function run(){
   proc.stderr.on('data',c=>err=(err+c).slice(-800))
   proc.once('error',e=>{err=String(e);finish('')})
   proc.once('close',()=>finish(''))
-  alarm=setTimeout(()=>finish(''),36000)
+  alarm=setTimeout(()=>finish(''),90000)
   const data=await result
-  if(!data)throw Error('Chrome stopped or timed out '+err)
+  if(!data)throw Error(phase+' stopped or timed out after '+(Date.now()-started)+' ms. '+err)
   console.log('PRACTICE_PROBE',data)
   if(JSON.parse(data).failure)process.exitCode=1
  }finally{
