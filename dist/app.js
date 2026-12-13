@@ -130,7 +130,7 @@ const drills=[
 ]
 function catalog(title,question,cards){
  if(title=='Practice')cards.push(...toolsList.filter(t=>t[0]!='projects').map(([url,name,text,ic])=>card(url,ic,'Hands-on',name,text)))
- if(title=='Blueprints')cards.unshift(card('projects','layers','37 walkthroughs','Real-world projects','Follow a complete full-stack walkthrough, then build the request path yourself.'),card('studio/play/1','network','Interactive','Architecture playground','Connect your components and run the path.'),card('studio/scale/1','activity','Interactive','Traffic simulator','Follow growth from one user to ten million.'))
+ if(title=='Blueprints')cards.unshift(card('projects','layers','37 walkthroughs','Real-world projects','Follow a complete full-stack walkthrough, then reconstruct the workflow and test a recovery.'),card('studio/play/1','network','Interactive','Architecture playground','Connect your components and run the path.'),card('studio/scale/1','activity','Interactive','Traffic simulator','Follow growth from one user to ten million.'))
  $('main').className='index'
  $('main').innerHTML=`<section><h1>${title}</h1><p>${question}</p><div class="cards">${cards.join('')}</div></section>`
 }
@@ -205,7 +205,7 @@ function learnDestination(hash){
  return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
 function navigate(){
- guidedPractice.dispose()
+ workshop.leave();guidedPractice.dispose()
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
  drawer.append($('#coursePanel'))
@@ -246,6 +246,7 @@ function navigate(){
  placeCourse()
  revealLesson()
  header();if(!currentProject&&page!=='Roadmap')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
+ if(path[0]==='studio'&&path[1]==='workshop')document.title=$('main h1').textContent+' · Full Stack Architecture'
  window.scrollTo(0,0)
 }
 function info(title,content){
@@ -259,7 +260,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){

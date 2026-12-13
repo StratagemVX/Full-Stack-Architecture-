@@ -48,6 +48,7 @@ function question(l,n){
 function testAnswer(i){
  const {l,n,good,choices}=activeQuiz,ok=choices[i]===good
  assessments.mark(l,n,ok)
+ workshop.attempt(l,n,ok)
  if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(primer.complete(l,scores)){done.add(l.id);save('completed',[...done]);if(page=='Learn')sidebar()}}
  if($('.vizFoot span'))$('.vizFoot span').textContent=[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks'
   const feedback=n===2?good+' · '+l.rule+'.':l.why
@@ -58,10 +59,12 @@ function testAnswer(i){
  }
  $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
 }
-const toolsList=[['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
+const toolsList=[['studio/workshop/next','My next steps','Retry missed questions and check lab progress.','list-ordered'],['studio/workshop/requests','Live workshop','Run HTTP, SQLite and operations labs.','terminal'],['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
 function studio(){
  const mode=path[1],num=exerciseIndex(path[2],mode==='debug'?50:100)
- if(!mode)return catalog('Engineering labs','Choose a hands-on activity. These simulations run locally in your browser.',[
+ if(mode==='workshop')return workshop.render(path[2])
+ if(!mode)return catalog('Engineering labs','Choose a live workshop or a browser simulation. Use fictional data.',[
+ ...workshop.links.map(([url,name,text,ic],i)=>card(url,ic,i<3?'Live classroom API':'Workshop',name.slice(11),text)),
  ['fetch','Click to render','Trace a product lookup from a click to a screen update.','mouse-pointer-2'],['database','Search 10,00,000 records','Compare a scan, an index and a cache hit.','database'],['code','Code & trace','Edit an input and follow the executed JavaScript.','code-xml'],['terminal','Terminal','Practise Git, npm, Docker and Linux commands.','terminal'],['debug','Debug a system','Find a failure and restore service.','bug'],['play','Architecture playground','Arrange a path, then send a request.','network'],['scale','Traffic simulator','Grow a system from one user to ten million.','activity']].map(([a,b,c,d])=>card('studio/'+a+'/1',d,'Lab',b,c)))
  if(mode=='database')databaseLab()
  else if(mode=='fetch')fetchLab()

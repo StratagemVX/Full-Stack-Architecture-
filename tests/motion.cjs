@@ -238,6 +238,40 @@ function probe(){
    document.querySelector('#product').value=product
    for(let j=0;j<8;j++)check('product '+product+' step '+j,()=>document.querySelector('#advance').click())
   }
+  category='Workshop'
+  for(const link of workshop.links)check(link[0],()=>{
+   go('#/'+link[0])
+   const root=document.querySelector('#controlsW'),buttons=root.querySelectorAll('button')
+   if(!root||!document.querySelector('.workshop'))throw Error('missing workshop')
+   if(link[0].endsWith('requests')){
+    const method=root.querySelector('#methodW')
+    method.value='POST';root.onchange()
+    if(root.querySelector('#qtyLabel').hidden)throw Error('missing quantity')
+   }
+   if(link[0].endsWith('incidents')){
+    const [workers,writes]=root.querySelectorAll('select')
+    buttons[0].click()
+    workers.value='4';writes.value='120'
+    for(let k=0;k<4;k++)buttons[0].click()
+    if(!root.textContent.includes('Recovered'))throw Error('backlog')
+   }
+   if(link[0].endsWith('review')){
+    for(const row of workshop.reviews){
+     const [dec,verify]=document.querySelectorAll('#outputW select')
+     dec.value=row[3];verify.value=row[5]
+     const confirm=document.querySelector('#outputW button')
+     confirm.click()
+     if(!dec.disabled)throw Error('review did not register')
+     if(!confirm.disabled)confirm.click()
+    }
+   }
+   if(link[0].endsWith('release')){
+    for(const n of [0,1,2,3])buttons[n].click()
+    root.querySelector('select').selectedIndex=1
+    for(const n of [0,1,3])buttons[n].click()
+    if(!root.textContent.includes('Completed.'))throw Error('release blocked')
+   }
+  })
   category='Other'
   for(const p of ['architect/','architect/plan','architect/canvas','architect/data','architect/ops','architect/compare','architect/review','build','practice','blueprints','cheatsheets','studio','interview','projects'])visit('#/'+p)
   // Exercise controls in the local test profile. Timers are stepped deterministically.

@@ -1,5 +1,5 @@
 // Only resume known course routes. Treat browser storage as untrusted input.
-const courseKeys=['portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
+const courseKeys=['workshop','revisit','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
 function validState(key,value,fallback){
  if(key==='last'){
   const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)

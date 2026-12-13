@@ -304,6 +304,7 @@ tracing|Two services log different local request numbers. How can you follow the
    b.textContent=text
    b.onclick=()=>{
     const ok=text===right
+    workshop.attempt(l,0,ok)
     b.className=ok?'chosen':'danger'
     feedback.textContent=(ok?'Correct. ':'Try again. ')+reason
     if(ok){

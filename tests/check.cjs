@@ -242,7 +242,7 @@ for(let i=1;i<=32;i++)assert.equal(run("learnDestination('#/learn/"+i+"')"),'#/l
 assert.equal(run("(()=>{const prev=page;page='Roadmap';const pinned=coursePinned();page=prev;return pinned})()"),false)
 console.log('Passed: Learn opens a reference, Roadmap stays separate and guided links survive')
 
-if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN)require('./motion.cjs')
+
 
 const models=run('simulations')
 for(const id of [...models.special,...Object.keys(models.examples)]){
@@ -269,3 +269,14 @@ assert.equal(run('new Set(projectLab.fixtures.map(([,v,q])=>q(v))).size'),37)
 assert.equal(run("validState('builds',{0:'verified'},{} )[0]"),'verified')
 assert.equal(run("validState('portfolio',{0:'Draft'},{} )[0]"),'Draft')
 console.log('Passed: final diagram cases, project-specific challenges, saved drafts and guided traces')
+
+assert.equal(run('workshop.links.length'),7)
+run('workshop.attempt(firstLesson,0,false);workshop.attempt(firstLesson,1,false);workshop.attempt(firstLesson,1,true)')
+assert.equal(run('workshop.recommend().pending[0]===firstLesson'),true)
+run('workshop.attempt(firstLesson,0,true)')
+assert.equal(run('workshop.recommend().pending.length'),0)
+if(Number(process.versions.node.split('.')[0])>=24){
+ require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs'],{stdio:'inherit'})
+}
+if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN)require('./motion.cjs')
+
