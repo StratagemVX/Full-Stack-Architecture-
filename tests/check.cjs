@@ -54,6 +54,10 @@ checkSaved('completed',{},null)
 checkSaved('completed',['request-journey','unknown','request-journey'],['request-journey'])
 checkSaved('dark','true',null)
 checkSaved('scores',{good:true,bad:'true'},{good:true})
+checkSaved('inventory',[[42,3]],[[42,3]])
+checkSaved('inventory',[[42,3],[42,1]],null)
+checkSaved('inventory',[[42,-1]],null)
+checkSaved('editor',{'0':['text','{}','html','css'],'1':['invalid']},{'0':['text','{}','html','css']})
 memory.set('stack-dark','malformed')
 assert.equal(run("read('dark',false)"),false)
 memory.set('unrelated','keep')
@@ -270,7 +274,8 @@ assert.equal(run("validState('builds',{0:'verified'},{} )[0]"),'verified')
 assert.equal(run("validState('portfolio',{0:'Draft'},{} )[0]"),'Draft')
 console.log('Passed: final diagram cases, project-specific challenges, saved drafts and guided traces')
 
-assert.equal(run('workshop.links.length'),7)
+assert.equal(run('workshop.links.length'),11)
+assert.equal(run('independent.metrics(Array.from({length:20},(_,i)=>({time:i+1,status:200}))).p95'),19)
 run('workshop.attempt(firstLesson,0,false);workshop.attempt(firstLesson,1,false);workshop.attempt(firstLesson,1,true)')
 assert.equal(run('workshop.recommend().pending[0]===firstLesson'),true)
 run('workshop.attempt(firstLesson,0,true)')
@@ -278,5 +283,8 @@ assert.equal(run('workshop.recommend().pending.length'),0)
 if(Number(process.versions.node.split('.')[0])>=24){
  require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs'],{stdio:'inherit'})
 }
-if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN)require('./motion.cjs')
+if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN){
+ require('node:child_process').execFileSync(process.execPath,['tests/browser.cjs'],{stdio:'inherit'})
+ require('./motion.cjs')
+}
 

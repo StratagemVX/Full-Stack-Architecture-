@@ -69,7 +69,64 @@ export function plan(input){
  return {text,args}
 }
 const validId=n=>Number.isSafeInteger(n)&&n>0&&n<=9999
+
+// Only classroom stock counts cross requests. Each batch runs in its own SQLite transaction.
+function inventory(db,{rows,sql}){
+ const bounded=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max
+ if(!Array.isArray(rows)||rows.length>20||!rows.every(r=>Array.isArray(r)&&r.length===2&&bounded(r[0],1,9999)&&bounded(r[1],0,9999))||new Set(rows.map(r=>r[0])).size!==rows.length)
+  return [422,{error:'Invalid inventory snapshot. Reset the exercise to load the original three rows.'}]
+ if(typeof sql!=='string'||sql.length>900)return [422,{error:'Use at most 900 characters.'}]
+ const lines=sql.split(';').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean)
+ if(!bounded(lines.length,1,10))return [422,{error:'Run one to ten statements per batch.'}]
+ db.exec('CREATE TABLE inventory(sku INTEGER PRIMARY KEY CHECK(sku BETWEEN 1 AND 9999), stock INTEGER NOT NULL CHECK(stock BETWEEN 0 AND 9999))')
+ const insert=db.prepare('INSERT INTO inventory(sku,stock) VALUES (?,?)')
+ const list=db.prepare('SELECT sku, stock FROM inventory ORDER BY sku')
+ const snapshot=()=>list.all().map(x=>[x.sku,x.stock])
+ for(const [sku,qty] of rows)insert.run(sku,qty)
+ const log=[]
+ db.exec('BEGIN')
+ try{
+  for(const line of lines){
+   let match
+   if((match=/^select \* from inventory(?: where sku\s*=\s*(\d{1,4}))?$/i.exec(line))){
+    const result=match[1]?db.prepare('SELECT sku,stock FROM inventory WHERE sku=?').all(+match[1]):list.all()
+    log.push({operation:'Read',rows:result})
+    continue
+   }
+   if((match=/^insert into inventory\s*\(\s*sku\s*,\s*stock\s*\) values\s*\(\s*(\d{1,4})\s*,\s*(\d{1,4})\s*\)$/i.exec(line))){
+    insert.run(+match[1],+match[2])
+    if(list.all().length>20)throw Error('Keep at most 20 items.')
+    log.push({operation:'Added',sku:+match[1],stock:+match[2]})
+    continue
+   }
+   if((match=/^update inventory set stock\s*=\s*(?:stock\s*([+-])\s*)?(\d{1,4}) where sku\s*=\s*(\d{1,4})$/i.exec(line))){
+    const [,op,n,sku]=match
+    const statement=op==='+'?'UPDATE inventory SET stock=stock+? WHERE sku=?':op==='-'?'UPDATE inventory SET stock=stock-? WHERE sku=?':'UPDATE inventory SET stock=? WHERE sku=?'
+    const {changes}=db.prepare(statement).run(+n,+sku)
+    if(!changes)throw Error('That SKU does not exist. Check the ID before adjusting stock.')
+    log.push({operation:'Changed',sku:+sku,stock:db.prepare('SELECT stock FROM inventory WHERE sku=?').get(+sku).stock})
+    continue
+   }
+   if((match=/^delete from inventory where sku\s*=\s*(\d{1,4})$/i.exec(line))){
+    const {changes}=db.prepare('DELETE FROM inventory WHERE sku=?').run(+match[1])
+    if(!changes)throw Error('No matching item to remove.')
+    log.push({operation:'Removed',sku:+match[1]})
+    continue
+   }
+   throw Error('Use one of the supported inventory statements. Separate statements with a semicolon.')
+  }
+  db.exec('COMMIT')
+  return [200,{transaction:'Committed',rows:snapshot(),log}]
+ }catch(e){
+  db.exec('ROLLBACK')
+  const error=/UNIQUE/.test(e.message)?'That SKU already exists. Use UPDATE to change it.':/CHECK/.test(e.message)?'Stock must stay between 0 and 9999. Use a SKU from 1 to 9999.':e.code?'SQLite rejected that change.':e.message
+  return [409,{transaction:'Rolled back',rows:snapshot(),failed:log.length+1,error,log}]
+ }
+}
+
+
 function execute(db,body){
+ if(body?.kind==='inventory')return inventory(db,body)
  if(body?.kind==='query'){
   let parsed
   try{parsed=plan(body.sql)}catch(error){return [422,{error:error.message}]}

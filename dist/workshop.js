@@ -1,8 +1,8 @@
 // The workbench shares the lesson navigation, theme and opt-in local progress.
 const workshop=(()=>{
-const tabs=['Requests','SQL','Access','Incidents','Code review','Release','My next steps']
-const ids=['requests','sql','access','incidents','review','release','next']
-const help=['Send a real HTTP request and render its result.','Write a SELECT query and inspect its execution plan.','Predict which fictional reader may see each receipt.','Diagnose a growing queue and measure your repair.','Find the assumption that makes each change unsafe.','Test a staged rollout against a service objective.','Review missed questions and choose an independent assignment.']
+const tabs=['Requests','SQL','Access','Incidents','Code review','Release','Code lab','Inventory','Monitor','Privacy','My next steps']
+const ids=['requests','sql','access','incidents','review','release','editor','inventory','monitor','privacy','next']
+const help=['Send a real HTTP request and render its result.','Write a SELECT query and inspect its execution plan.','Predict which fictional reader may see each receipt.','Diagnose a growing queue and measure your repair.','Find the assumption that makes each change unsafe.','Test a staged rollout against a service objective.','Write JavaScript, edit a preview and check your solution against real inputs.','Run SQLite transactions with a browser-saved stock table.','Measure real API requests and interpret timing data.','Make five defensive engineering decisions.','Review missed questions and choose an independent assignment.']
 const links=ids.map((id,i)=>['studio/workshop/'+id,'Workshop · '+tabs[i],help[i],'terminal'])
 const wins=read('workshop',{}),misses=read('revisit',{})
 function flag(id){misses[id]=true;save('revisit',misses)}
@@ -10,19 +10,19 @@ function clear(id){delete misses[id];save('revisit',misses)}
 function win(id){wins[id]=true;save('workshop',wins)}
 const path=i=>'#/studio/workshop/'+ids[i]
 const route=i=>'<a class="goA" href="'+path(i)+'">'+tabs[i]+' →</a>'
-const progress=()=>ids.slice(0,6).filter(id=>wins[id]).length
+const progress=()=>ids.slice(0,-1).filter(id=>wins[id]).length
 let abort
-function leave(){abort?.abort();abort=null}
+function leave(){abort?.abort();abort=null;independent.leave()}
 function render(value){
  leave()
  const i=Math.max(0,ids.indexOf(value))
  const main=$('main')
  main.className='architect workshop'
- main.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>HANDS-ON WORKSHOP · <span id="doneW">'+progress()+'</span> / 6</small></div><h1>'+tabs[i]+'</h1><nav class="navA" aria-label="Workshop">'+ids.map((id,j)=>'<a href="'+path(j)+'" '+(i===j?'aria-current="page"':'')+'>'+tabs[j]+'</a>').join('')+'</nav><p>'+help[i]+'</p><div class="workGrid"><section id="controlsW" class="panel"></section><section id="outputW" class="panel"></section></div><div class="lineA bottomW"><a href="#/roadmap">Course roadmap</a>'+route((i+1)%7)+'</div>'
+ main.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>HANDS-ON WORKSHOP · <span id="doneW">'+progress()+'</span> / 10</small></div><h1>'+tabs[i]+'</h1><nav class="navA" aria-label="Workshop">'+ids.map((id,j)=>'<a href="'+path(j)+'" '+(i===j?'aria-current="page"':'')+'>'+tabs[j]+'</a>').join('')+'</nav><p>'+help[i]+'</p><div class="workGrid"><section id="controlsW" class="panel"></section><section id="outputW" class="panel"></section></div><div class="lineA bottomW"><a href="#/roadmap">Course roadmap</a>'+route((i+1)%ids.length)+'</div>'
  const controls=$('#controlsW'),output=$('#outputW')
  const complete=()=>{win(ids[i]);$('#doneW').textContent=progress()}
  if(i<3)return network(i,controls,output,complete)
- ;[incident,review,release,next][i-3](controls,output,complete)
+ ;[incident,review,release,independent.editor,independent.inventory,independent.monitor,independent.privacy,next][i-3](controls,output,complete)
 }
 const samples=[
  ['Filter stock','SELECT id, name, stock FROM products WHERE stock > 0 ORDER BY stock DESC'],
@@ -224,7 +224,7 @@ function next(left,right){
  }
  if(!pending.length)rec.textContent='No outstanding checks recorded.'
  if(incomplete)rec.insertAdjacentHTML('beforeend','<a href="'+href(incomplete,0)+'">Next incomplete lesson · '+esc(incomplete.name)+' →</a>')
- rec.insertAdjacentHTML('beforeend','<h3>Workshop progress</h3>'+ids.slice(0,6).map((id,i)=>'<a href="'+path(i)+'">'+(wins[id]?'✓ ':'○ ')+tabs[i]+'</a>').join(''))
+ rec.insertAdjacentHTML('beforeend','<h3>Workshop progress</h3>'+ids.slice(0,-1).map((id,i)=>'<a href="'+path(i)+'">'+(wins[id]?'✓ ':'○ ')+tabs[i]+'</a>').join(''))
  right.innerHTML='<small>INDEPENDENT PROJECTS</small><h2>Prove it with a test</h2><p>Choose a brief. Write down your predicted results before reading the sample code. Run the tests against your own implementation, then explain a failing case to a reviewer.</p><h3>01 · ShopNest</h3><p>Protect the last item, verify totals and test a competing purchase.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/shopnest">Open checkout tests ↗</a><h3>02 · Equipment lending</h3><p>Keep one active loan per camera. Verify a retry and a denied read.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/capstone">Open lending tests ↗</a><h3>03 · Delivery</h3><p>Reject stale updates, calculate ETA and verify the final handoff.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/delivery">Open dispatch tests ↗</a><p><a href="#/learn/32">Write a project review →</a></p>'
 }
 function attempt(l,n,ok){
@@ -233,7 +233,7 @@ function attempt(l,n,ok){
  if([0,1,2].some(j=>misses[l.id+'-q'+j]))flag(l.id);else clear(l.id)
 }
 function related(i){
- const match={4:0,5:0,12:0,13:0,14:1,15:2,16:2,18:1,19:0,20:3,21:3,22:4,23:4,24:0,25:4,26:4,27:5,28:5,29:3,30:5,31:3,32:6}[i+1]
+ const match={4:0,5:6,6:6,9:6,12:0,13:0,14:1,15:2,16:9,18:1,19:7,20:3,21:3,22:4,23:4,24:0,25:4,26:4,27:5,28:5,29:8,30:5,31:3,32:10}[i+1]
  return match===undefined?'':'<a href="'+path(match)+'">Workshop · '+tabs[match]+' ↗</a>'
 }
 return {render,leave,attempt,links,recommend,reviews,related}

@@ -47,4 +47,18 @@ test('live classroom endpoint',async t=>{
   assert.equal((await (await sql('SELECT * FROM sales WHERE qty > 42')).json()).rows.length,0)
   for(const q of ['','SELECT * FROM receipts','SELECT qty FROM products','SELECT name, sum(qty) FROM sales','SELECT * FROM products LIMIT 30','SELECT id FROM products; SELECT id FROM products'])assert.equal((await sql(q)).status,422)
  })
+ await t.test('inventory writes commit as a group or leave the original snapshot intact',async()=>{
+  const rows=[[42,3],[73,2],[91,0]]
+  const run=async(sql,r=rows)=>{const reply=await post({kind:'inventory',sql,rows:r});return [reply.status,await reply.json()]}
+  const [status,saved]=await run('UPDATE inventory SET stock=stock-2 WHERE sku=42;INSERT INTO inventory (sku,stock) VALUES (58, 2);DELETE FROM inventory WHERE sku=91;SELECT * FROM inventory WHERE sku=42')
+  assert.equal(status,200)
+  assert.deepEqual(saved.rows,[[42,1],[58,2],[73,2]])
+  assert.deepEqual(saved.log.at(-1).rows,[{sku:42,stock:1}])
+  const [failure,unchanged]=await run('UPDATE inventory SET stock=stock+7 WHERE sku=73;UPDATE inventory SET stock=stock-2 WHERE sku=42',saved.rows)
+  assert.equal(failure,409)
+  assert.equal(unchanged.failed,2)
+  assert.deepEqual(unchanged.rows,saved.rows)
+  for(const sql of ['DELETE FROM inventory','UPDATE inventory SET stock=1 WHERE sku=12','INSERT INTO inventory(sku,stock) VALUES (42,3)','SELECT * FROM products'])assert.equal((await run(sql))[0],409)
+  assert.equal((await run('SELECT * FROM inventory',[[1,-1]]))[0],422)
+ })
 })

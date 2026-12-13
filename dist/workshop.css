@@ -71,3 +71,21 @@
 .studyViz .vizInner:has(.v-time) .vizNote{margin-block:5px}
 @media(min-width:1111px){.studyViz:not(.expanded):has(.v-time){min-height:420px}}
 
+
+.previewI{display:block;width:100%;height:175px;margin:12px 0;border:1px solid var(--edge);border-radius:9px;background:#fff}
+.checkI{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--ink);padding:10px;margin-bottom:10px;border-radius:7px}
+.yesI{background:var(--mint)}.noI{background:var(--gold)}
+#stockI table{width:100%;border-collapse:collapse}
+#stockI th,#stockI td{text-align:left;padding:9px;border-bottom:1px solid var(--edge)}
+#stockI td+td{width:70%}
+#stockI i,#seriesI i{display:block;max-width:100%;height:12px;min-width:1px;border:1px solid var(--ink);border-radius:4px;background:var(--green);transition:width .4s ease}
+#seriesI details:nth-child(odd) i{background:var(--lav)}
+#codeI,#jsonI,#styleI,#htmlI{font:500 13px/1.65 "JetBrains Mono",monospace;tab-size:2;resize:vertical}
+#codeI{min-height:180px}
+#reportI{margin-bottom:12px}
+.workshop .navA{gap:6px}
+.workshop .navA a{font-size:13px;padding:7px 10px}
+.workshop .navA [aria-current]{font-weight:800}
+.workGrid button:focus-visible,.workGrid textarea:focus-visible,.workGrid select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#stockI i,#seriesI i{transition:none}}
+
