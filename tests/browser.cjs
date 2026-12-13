@@ -37,7 +37,7 @@ async function probe(){
    await click()
    assert(document.querySelectorAll('#reportI .yesI').length===independent.labs[i].cases.length,'challenge '+i)
   }
-  assert(q('.previewI').getAttribute('sandbox')===''&&q('.previewI').srcdoc.includes('<h2>'),'inert preview')
+  assert(q('.previewI').getAttribute('sandbox')===''&&new DOMParser().parseFromString(q('.previewI').srcdoc,'text/html').querySelector('h2')?.textContent==='240','inert preview')
   const result=await independent.execute('function solve(){return [typeof document,typeof localStorage, self.origin]}',[0])
   assert(result.results?.[0].value.join() === 'undefined,undefined,null','opaque worker')
   const limit=await independent.execute('function solve(){return new Promise(()=>{})}',[0])
@@ -47,6 +47,7 @@ async function probe(){
    const menu=q('#controlsW select')
    menu.selectedIndex=index;menu.onchange()
    await click()
+   if(index===2)assert(q('.traceI').textContent.includes('Pending · 6After rollback · 2'),'pending and restored counts')
   }
   assert(q('#controlsW [role]').textContent.includes('Verified.')&&q('#stockI tbody td:nth-child(2)').textContent==='1','rollback verified')
   await visit('monitor')

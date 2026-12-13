@@ -2,9 +2,13 @@
 
 ## Data flow and trust boundaries
 
-Vercel serves static files and the optional classroom function at /api/lab. Lessons, animation, progress, drafts and ordinary simulations run in the browser. The Requests, SQL and Access workshops submit fictional data to the function. Each run creates a new in-memory SQLite database. The demo reader selector has no connection to real identities. Query support is limited to the grammar defined in api/lab.mjs. Never connect it to a real database or send real records.
+Vercel serves static files and the optional classroom function at /api/lab. Lessons, animation, progress, drafts and ordinary simulations run in the browser. The Requests, SQL, Access, Inventory and Monitor workshops submit fictional data to the function. Each run creates a new in-memory SQLite database. The demo reader selector has no connection to real identities. Query support is limited to the grammar defined in api/lab.mjs. Never connect it to a real database or send real records.
 
 Treat URL fragments and stored JSON as untrusted. Validate stored types and lesson paths before rendering. Keep user input out of markup and shell interpreters. The content policy restricts scripts and browser data connections to this origin. Styles still allow inline placement for diagrams. Review template interpolation with every change. The host may process request metadata independently.
+
+Inventory initializes its table from at most twenty numeric rows. A successful transaction returns the committed rows for local saving. Failed statements roll back the entire batch. The monitor keeps only the last twenty timing samples during the visit. These are measurements of classroom requests, separate from production monitoring.
+
+Run the editor integration test with node tests/browser.cjs under Chrome. Check the separate sandboxed preview and the JavaScript runner after any change to headers. Only the fixed runner script is loaded in the opaque frame. Learner JavaScript runs in a disposable blob worker with a two-second deadline and no DOM access. A parent timer releases the UI if the frame stops responding. Resource limits are best effort. Never submit private information or run untrusted programs.
 
 ## Release procedure
 
@@ -25,3 +29,15 @@ For potential exposure, restrict access to affected material, preserve minimal e
 - Target restoration within one hour. Retain every released Git revision and a separately controlled backup. Aim for zero released source revisions lost. Browser-local progress has no server backup or guaranteed recovery. Rehearse rollback quarterly.
 - Review monthly and after infrastructure changes. Test Safari and Firefox, small screens, keyboard and assistive technology, slow devices, field vitals and external links. Review hosting costs, access policies, security headers, new dependencies, privacy notice and incident routing.
 - Open work includes independent educational review of repeated diagram structures and command fixtures, rights review, monitoring configuration, automated browser coverage and a dated restore exercise. Verify these before making claims about scale or compliance.
+
+## Learner and accessibility field check
+
+Run this exercise with a first-time learner and separately with an experienced developer. Ask permission before taking notes and use fictional examples. Keep the browser profile, screen size, input method and revision with the observations. Skip names and recordings. Record each task as independent, completed with a hint, or blocked. Write down the first confusing label and the action the participant expected.
+
+1. Start on the root page in a fresh profile. Find lesson one without help. Explain the difference between a screen, a server and a saved record in the learner’s own words.
+2. Follow one successful request. Pause, predict the next event and replay it. Switch to reduced motion, repeat and confirm that the same facts remain available in text. Try with keyboard only at 200% zoom and a narrow phone display. Check the drawer, visible focus, close action and return focus.
+3. Predict what remains after reserving two of three books. Run the failed transfer. Ask which item briefly changed and why its value returned to two. Ask the learner to verify the final values independently.
+4. With a screen reader, listen for the result on a failed test and confirm that every editor, output, navigation action and status is identifiable. Navigate away and back. Verify drafts with saving enabled and in a separate session with saving disabled.
+5. Ask the experienced participant to add a new acceptance case in a project of their choice. Require a failure before the change, a passing result afterwards, a trade-off and a recovery plan. Test the same rule in an unfamiliar project without copying the sample.
+
+Investigate any task blocked by input mode, a misleading animation, data loss or a missing next action. Record a reproducible example, fix it and repeat the failed task with the same input method. Automated checks alone cannot establish beginner comprehension or assistive technology usability.

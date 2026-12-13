@@ -31,8 +31,23 @@ Open [the local workshop](http://127.0.0.1:3133/#/studio/workshop/requests). Ope
 2. Edit the response template. Compare `{{name}} · {{stock}}` on a lookup with `{{name}} · {{remaining}}` on an order. Templates interpolate fields as text. To change actual frontend behavior edit [workshop.js](dist/workshop.js), reload and rerun the checks.
 3. In [the API handler](api/lab.mjs), add a new field for out-of-stock items. Write a failing assertion in [the HTTP tests](tests/live.mjs) for product 91 before implementing it. Restart the server, rerun the tests and expose the field in the frontend.
 4. Run the SQL examples. Compare the primary key lookup and an inventory filter. The parser accepts a small SELECT grammar over fictional products and sales, reconstructs allowed operations and binds numbers. Each valid statement runs against real SQLite. The results include the database query plan.
-5. Use the access lab to verify six permission decisions. Reader choice simulates identity. This classroom endpoint has no accounts. Never use personal or private data. Customer payments, deployments, incidents and operational metrics in the website are exercises.
+5. Use the access lab to verify six permission decisions. Reader choice simulates identity. This classroom endpoint has no accounts. Never use personal or private data. Payments, deployments and incidents are simulated. The Monitor lab measures real classroom requests.
 6. Open **My next steps** to revisit missed checks. A successful retry removes that check. Export your independent design record from chapter 32. Workshop completion and saved results remain on this device.
+
+### Four independent practice labs
+
+Start with the guided course if you have never written a function. These optional labs are for applying what you learned. Use fictional inputs only.
+
+| Lab | What to do | How to tell it worked |
+| --- | --- | --- |
+| [Code lab](https://full-stack-architecture.vercel.app/#/studio/workshop/editor) | Run the starter. Compare expected and received values. Repair checkout pricing, loan permissions, out-of-order delivery positions and the 95th percentile. | Pass every case in each challenge, then change the JSON example and inspect the HTML and CSS preview. Download your JavaScript before switching devices. |
+| [Inventory](https://full-stack-architecture.vercel.app/#/studio/workshop/inventory) | Reserve two units of product 42. Run the failed transfer, then read the entire table. | Stock stays at 1 for item 42 and 2 for item 73. The earlier update in the failed batch was rolled back too. |
+| [Monitor](https://full-stack-architecture.vercel.app/#/studio/workshop/monitor) | Collect three successful lookups and one missing item. Expand each measurement. | Identify the request ID and handler duration. Explain why a 404 alone cannot diagnose a slow server. |
+| [Privacy](https://full-stack-architecture.vercel.app/#/studio/workshop/privacy) | Make five decisions about access, logging, rendering, permissions and credentials. | Explain the reason for each control, then repeat it with a different project. |
+
+The JavaScript runner uses a disposable browser worker inside a sandboxed frame. The example and public checks run together with a two-second time limit. Your function should give the same output for the same input. The preview accepts a limited set of elements and classes. Treat the runner as a learning aid and execute only small examples you understand. Passing public tests is a practice milestone. Ask a reviewer to test an unfamiliar input and read the implementation.
+
+The inventory API reconstructs a temporary SQLite table from the submitted numeric rows for each batch. It accepts a limited set of reads and writes with bound values. The browser remembers committed rows when saving is enabled. Separate tabs can overwrite each other's saved copies. For a shared server process with a database on disk, run [the local checkout](shopnest/README.md).
 
 ### Practice a real release on your own copy
 
@@ -424,6 +439,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 | [storage.js](dist/storage.js) · [app.js](dist/app.js) | Preferences, progress, navigation, search and input handling |
 | [icons.js](dist/icons.js) · [stack.svg](dist/stack.svg) · [mono.woff2](dist/mono.woff2) | Icons, site mark and locally served typography |
 | [tests/check.cjs](tests/check.cjs) | Dependency-free integrity check |
+| [independent.js](dist/independent.js) · [runner.js](dist/runner.js) | JavaScript practice, preview, transaction replay, timing samples and defensive decisions |
 | [workshop.js](dist/workshop.js) · [workshop.css](dist/workshop.css) | Live request editor, SQL results, incident drills and personalized revision |
 | [lab.mjs](api/lab.mjs) · [serve.mjs](serve.mjs) | Classroom API and local server |
 | [vercel.json](vercel.json) | Deployment settings |
@@ -432,7 +448,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 
 The live API handles requests against fictional data. Payment events, identity selection, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-Workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+Code drafts, coding challenge passes, committed practice inventory, workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 
@@ -522,5 +538,7 @@ This release includes [JetBrains Mono under the SIL Open Font License](dist/JetB
 ## Playback and privacy
 
 The animation speed selector offers 0.25×, 0.5×, 1×, 1.5× and 2× playback. This setting lasts for the current page session. Use [Privacy and use](https://full-stack-architecture.vercel.app/guide.html) to pause saved progress or clear this course’s data. Reload other open tabs when changing these settings. Local progress is specific to the browser and site origin.
+
+With Chrome installed, run `node tests/browser.cjs` for the workshop integration test under the deployment content policies. Set `CHROME_BIN` to your browser executable if needed. Run `node tests/motion.cjs` for the four viewport checks. Both run in GitHub Actions.
 
 The integrity suite also checks malformed storage, exercise bounds, speed selection, static links and response policy configuration. See [release and recovery procedures](docs/OPERATIONS.md) and the [component inventory](docs/COMPONENTS.csv).

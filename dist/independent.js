@@ -137,11 +137,55 @@ const samples=[
  ['Add a SKU','INSERT INTO inventory (sku, stock) VALUES (58, 4);'],
  ['Delete a SKU','DELETE FROM inventory WHERE sku = 58;']
 ]
+function transactionTrace(log,before,reply){
+ const writes=reply.log.filter(row=>row.sku!=null)
+ if(!writes.length)return
+ const start=new Map(before),end=new Map(reply.rows)
+ const panel=document.createElement('div')
+ panel.className='traceI'
+ const title=document.createElement('h3')
+ title.textContent=reply.failed?'Why the earlier writes disappeared':'How the stock changed'
+ panel.append(title)
+ const tracks=[]
+ for(const id of new Set(writes.map(w=>w.sku))){
+  const staged=writes.filter(w=>w.sku===id).map(w=>w.stock)
+  const points=[start.get(id),...staged,end.get(id)]
+  const max=Math.max(1,...points.map(n=>n||0))
+  const track=document.createElement('div')
+  const label=document.createElement('strong')
+  label.textContent='SKU '+id
+  track.append(label)
+  points.forEach((amount,i)=>{
+   const step=document.createElement('div')
+   const text=i===0?'Before':i===points.length-1?(reply.failed?'After rollback':'Committed'):'Pending'
+   step.textContent=text+' · '+(amount??'Absent')
+   const bar=document.createElement('i')
+   bar.style.width=(amount||0)*100/max+'%'
+   step.append(bar)
+   track.append(step)
+   tracks.push(bar)
+  })
+  panel.append(track)
+ }
+ log.append(panel)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const play=()=>{
+   for(const [i,bar] of tracks.entries()){
+    bar.getAnimations().forEach(a=>a.cancel())
+    bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:350,delay:Math.min(2200,i*220),fill:'backwards'})
+   }
+  }
+  const replay=document.createElement('button')
+  replay.textContent='Replay stock changes'
+  replay.onclick=play
+  panel.append(replay);play()
+ }
+}
 function inventory(left,right,complete){
  left.innerHTML='<small>TRANSACTIONS / SQLITE</small><h2>Protect the last copy</h2><p>A SKU is an item number. Start with three copies of 42. Reserve two, then try the failed transfer. Check that both items keep their earlier counts. Finish by reading all items.</p><label>Example<select>'+samples.map(([name],k)=>'<option value="'+k+'">'+name+'</option>').join('')+'</select></label><label>SQL batch<textarea rows="7" maxlength="900" spellcheck="false"></textarea></label><div class="controlsA"><button class="goA">Run batch</button><button>Reset inventory</button></div><p role="status"></p><details><summary>What can I run?</summary><p>Use SELECT * FROM inventory, optionally with WHERE sku = 42. Follow the examples for INSERT, UPDATE and DELETE. A batch has up to ten statements. The database commits them together or rolls them all back. Each SKU is unique and stock must be between 0 and 9999. The table holds 20 items.</p></details><p class="noteW">Run sends your practice SQL and numeric inventory to the classroom API. The browser keeps the last committed rows when saving is enabled. Use fictional data only.</p>'
  right.innerHTML='<small>COMMITTED ROWS</small><div id="stockI"></div><h2>Transaction log</h2><div id="logI"></div>'
  const menu=left.querySelector('select'),sql=left.querySelector('textarea'),[run,reset]=left.querySelectorAll('button'),msg=left.querySelector('[role]'),log=$('#logI')
- const table=()=>{$('#stockI').innerHTML='<table><thead><tr><th>SKU</th><th>Stock</th></tr></thead><tbody>'+inventoryRows.map(([id,stock])=>'<tr><td>'+id+'</td><td>'+stock+'<i style="width:'+Math.min(stock*8,100)+'%"></i></td></tr>').join('')+'</tbody></table><p>'+inventoryRows.length+' / 20 items</p>'}
+ const table=()=>{const max=Math.max(1,...inventoryRows.map(r=>r[1]));$('#stockI').innerHTML='<table><thead><tr><th>SKU</th><th>Stock</th></tr></thead><tbody>'+inventoryRows.map(([id,stock])=>'<tr><td>'+id+'</td><td>'+stock+'<i style="width:'+stock*100/max+'%"></i></td></tr>').join('')+'</tbody></table><p>'+inventoryRows.length+' / 20 items</p>'}
  const reserved=()=>inventoryRows.some(([id,qty])=>id===42&&qty===1)
  let state=reserved()?1:0
  menu.onchange=()=>{sql.value=samples[+menu.value][1]}
@@ -173,6 +217,7 @@ function inventory(left,right,complete){
    const heading=document.createElement('p')
    heading.textContent=res.ok?'Committed batch':'The attempted changes below were discarded.'
    log.append(heading)
+   transactionTrace(log,before,reply)
    reply.log.forEach((e,i)=>{
     const p=document.createElement('pre')
     p.textContent=(i+1)+' · '+e.operation+'\n'+(e.rows?e.rows.map(r=>'SKU '+r.sku+' · '+r.stock+' units').join('\n')||'No matches':'SKU '+e.sku+(e.stock!=null?' · '+e.stock+' units':''))
@@ -188,13 +233,13 @@ function metrics(samples){
  return {median:percentile(.5),p95:percentile(.95),errors:samples.filter(s=>s.status!==200).length}
 }
 function monitor(left,right,complete){
- left.innerHTML='<small>OBSERVABILITY / LIVE HTTP</small><h2>Trace a slow response</h2><p>Measure three successful requests and one missing item. Compare time in your browser with time inside the handler. A missing product is a client-side outcome. It does not prove an outage.</p><label>Probe<select><option value="42">Product 42 · existing</option><option value="99">Product 99 · missing</option></select></label><div class="controlsA"><button class="goA">Send one probe</button><button>Clear samples</button></div><p role="status"></p><details><summary>What does p95 mean?</summary><p>Sort the durations. Choose rank ceiling(0.95 × sample count). With four samples, p95 is the slowest. The timer includes connection, transit, processing and reading the body. A short sample cannot establish an uptime guarantee.</p></details>'
+ left.innerHTML='<small>OBSERVABILITY / LIVE HTTP</small><h2>Trace a slow response</h2><p>Measure three successful requests and one missing item. Compare time in your browser with time inside the handler. A 404 means this lookup found no matching item. It does not prove an outage.</p><label>Probe<select><option value="42">Product 42 · existing</option><option value="99">Product 99 · missing</option></select></label><div class="controlsA"><button class="goA">Send one probe</button><button>Clear samples</button></div><p role="status"></p><details><summary>What does p95 mean?</summary><p>Sort the durations. Choose rank ceiling(0.95 × sample count). With four samples, p95 is the slowest. The timer includes connection, transit, processing and reading the body. A short sample cannot establish an uptime guarantee.</p></details>'
  right.innerHTML='<small>LAST 20 PROBES / THIS VISIT</small><h2>Browser duration</h2><div id="statsI"></div><div id="seriesI"></div><h3>Investigate</h3><p>Which evidence would help isolate server work?</p><div class="controlsA"><button>HTTP status alone</button><button>Trace ID and Server-Timing</button></div><p role="status"></p>'
  let samples=[]
  const [probe,clear]=left.querySelectorAll('button'),msg=left.querySelector('[role]'),answer=right.querySelector('[role]')
  function show(){
   const stats=metrics(samples)
-  $('#statsI').textContent=samples.length?'Median '+stats.median+' ms · p95 '+stats.p95+' ms · '+stats.errors+' non-200 responses':'Send the first request.'
+  $('#statsI').textContent=samples.length?'p50 '+stats.median+' ms · p95 '+stats.p95+' ms · '+stats.errors+' non-200 responses':'Send the first request.'
   const max=Math.max(1,...samples.map(s=>s.time))
   $('#seriesI').innerHTML=[...samples].reverse().map(r=>'<details><summary>'+r.status+' · '+r.time+' ms<i style="width:'+100*r.time/max+'%"></i></summary><p>Request ID · '+esc(r.id)+'</p><p>Server-Timing · '+esc(r.timing)+'</p></details>').join('')
  }
