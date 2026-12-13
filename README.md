@@ -8,6 +8,43 @@ Follow a browser click through a frontend, a gateway, application services and s
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
 
+## Interactive experiments and app development
+
+[Browse app labs](https://full-stack-architecture.vercel.app/#/workspace) · [Try the CPU](https://full-stack-architecture.vercel.app/#/trace/study-cpu-instructions/1) · [Compare database transactions](https://full-stack-architecture.vercel.app/#/trace/transactions/1) · [Review all 252 experiments](docs/EXPERIMENTS.csv)
+
+Open **Change input & inspect** from any reference. Predict what a change will do, run one case, then select the other case. Pause playback, move the timeline or select a step to see the current variable and JavaScript rule. Each model isolates one decision. Time estimates and example resources are illustrative. The lesson link returns to the step you left.
+
+| Start here | Try this | Check the result |
+|---|---|---|
+| [E-commerce](https://full-stack-architecture.vercel.app/#/workspace/demo0) | From a fresh database, order three units, then ten. | The first order reduces stock from eight to five. The conflict leaves five. |
+| [Delivery](https://full-stack-architecture.vercel.app/#/workspace/demo1) | Send sequence 21 followed by 17. | The map keeps 21 as its last update. |
+| [Ticket booking](https://full-stack-architecture.vercel.app/#/workspace/demo14) | Request six seats when nine are free. | The per-request limit of four still applies. |
+| [Independent warehouse assignment](https://full-stack-architecture.vercel.app/#/workspace/task19) | Implement the stock rule with an empty handler. | Removing three four-unit cases from 28 leaves 16. Check an oversized order too. |
+
+Every project has a working demo and a separate assignment with a stub handler. Use **New empty project** to design a different service. Create files yourself or initialize the eight required paths. Select **How to build and run an app** for the function signatures. Use Ctrl+Space for suggestions.
+
+- Edit `client.js`, `card.html` and `style.css` for the browser side. The card uses a restricted HTML preview and a single `{{result}}` placeholder.
+- Implement `handle(req, db, env)` in `api.js`. Requests carry method, path, body and a simulated role. Successful 2xx responses commit a JSON document. All other responses preserve the previous data. The practice API tester sends a JSON envelope to this handler.
+- Keep fictional settings in `config.json`. Start the database from `seed.json`. Reset data to apply a changed seed. Files, database and local history are saved per workspace in this browser when saving is available.
+- List local helper paths in `dependencies.json`. The bundled helpers run before both scripts. The practice terminal supports a limited command set and ten local Git-style snapshots. Type `help` for commands. No external shell or package registry is connected.
+- Use `tests.json` for up to twelve additional checks. Each test starts with a fresh copy of its seed. Add one boundary test of your own and explain the outcome to a reviewer. Service checks alone cannot establish independent authorship.
+- Export **project.json** to move a workspace. A runnable ZIP contains source, compiled entry points, tests, the project snapshot and optional Git fast-import history. Review every file before executing it, especially after importing another person's work.
+
+### Run an exported app locally
+
+Extract the ZIP and use Node.js 24 in its directory.
+
+```sh
+node --test test.mjs
+node server.mjs
+```
+
+Open [the local app](http://127.0.0.1:3142/). The HTTP server accepts JSON at `POST /rpc` and uses SQLite on disk. The initial document comes from the seed. The saved browser state stays in project.json for reimport. Test one write, restart the server, then confirm the next request sees the saved record. These teaching projects use simulated access control, one JSON document and local-only hosting. Keep real credentials and personal data out of projects and exports.
+
+To import an exported history into an empty Git repository, run `git fast-import < history.fi` followed by `git switch course` in a compatible shell. History contains only explicit snapshots, with a local learner identity.
+
+
+
 ## New to full-stack development?
 
 [Start from Zero](https://full-stack-architecture.vercel.app/#/plan) · [Starting check](https://full-stack-architecture.vercel.app/#/plan/level) · [Notebook](https://full-stack-architecture.vercel.app/#/plan/saved) · [Module exams](https://full-stack-architecture.vercel.app/#/plan/exams)
@@ -485,7 +522,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 
 The live API handles requests against fictional data. Payment events, identity selection, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-Project source drafts, studio milestones, code drafts, coding challenge passes, committed practice inventory, workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+App workspace files, project databases, local history, project source drafts, studio milestones, code drafts, coding challenge passes, committed practice inventory, workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 

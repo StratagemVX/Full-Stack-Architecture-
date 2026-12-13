@@ -9,7 +9,7 @@ const cases={
 "study-file-systems":["d",["Open /docs","Look up name","Return handle"],"File name","readme","absent","Open file","No such entry"],
 "study-binary-and-bytes":["m",["Set low bits","Sum powers of 2","Decode byte"],"Low bits set (1–8)",8,4,x=>2**x-1,"decimal"],
 "study-memory-allocation":["m",["Drop reference","Check roots","GC eligibility"],"Still reachable","yes","no","Keep object","Can reclaim"],
-"study-internet-routing":["n",["Send packet","Check route","Forward"],"Routing entry","matches","none or default absent","Next hop","Unreachable"],
+"study-internet-routing":["n",["Send packet","Check route","Forward"],"Routing entry","matches","no matching path","Next hop","Unreachable"],
 "study-private-and-public-ip":["n",["Home device","Router NAT","Server sees"],"Observation point","before NAT","after NAT","Private source IP","Public source IP"],
 "study-ports-and-sockets":["n",["Open sockets","Compare tuples","Count flows"],"Distinct client ports",2,5,x=>x,"TCP flows to 443"],
 "study-tcp-delivery":["q",["Wait for 1","Buffer 2","Deliver bytes"],"First segment","arrives","still missing","Release 1 then 2","Hold 2"],
@@ -279,9 +279,48 @@ function illustration(id,x,k){
  const row=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
  const tile=(v,active=false)=>'<b class="'+(active?'litX':'')+'">'+esc(String(v))+'</b>'
  const stack=(s)=>'<div class="cellsX">'+s+'</div>'
+ const first=x===a
+ const lane=(title,items)=>'<div class="laneX"><small>'+esc(title)+'</small>'+stack(items)+'</div>'
+ const meter=(title,portion)=>'<div class="measureX"><div><span style="width:'+Math.min(100,100*portion)+'%"></span><b>'+esc(title)+'</b></div></div>'
+ if(id==='study-ram-and-storage')return lane('Disk',tile('v1',end))+lane('RAM',tile(end?'Empty after power loss':on&&first?'v2 · unsaved':'v1',on&&!end))
+ if(id==='study-processes')return stack(row(on?x:1,i=>tile('PID '+(101+i)+' · private RAM',end)))
+ if(id==='study-memory-allocation')return lane('Reachability',tile('Root')+tile(!on||first?'→ object':'× no path',on))+lane('Heap',tile(end&&!first?'Reclaimable':'Allocated',end))
+ if(id==='study-tcp-delivery')return lane('Receive buffer',tile(on&&first?'1':'Missing 1',on&&first)+tile('2',!on))+lane('App reads',tile(end&&first?'1 → 2':'Waiting',end&&first))
+ if(id==='study-udp-datagrams')return stack(row(10,j=>tile(on&&j>=10-x?'×':j+1,end&&j<10-x)))
+ if(id==='study-call-stack')return '<div class="stackX">'+(on&&(!end||first)?tile('parse',true):'')+(on?tile('load',end&&!first):'')+tile('main',!on)+'</div>'
+ if(id==='study-javascript-engine')return stack(tile(x)+tile('+')+tile(on?'12':'3 × 4',on)+tile(end?'= '+(x+12):'?',end))
+ if(id==='study-state-hooks')return stack(row(3,i=>tile(i<=k?x+i:'Queued +1',i===k)))
+ if(id==='study-dom-updates')return lane('DOM node',tile('h1')+tile(on?x:'Home',on))+'<div class="windowX"><strong>'+esc(end?x:'Home')+'</strong></div>'
+ if(id==='study-media-queries')return '<div class="windowX" style="width:'+(x<=600?'50':'100')+'%"><small>'+x+' px</small><div class="cellsX" style="flex-direction:'+(on&&x<=600?'column':'row')+'">'+tile('Menu')+tile('Books',end)+'</div></div>'
+ if(id==='study-reconciliation')return lane('Before',tile('Row A · red')+tile('Row B · blue'))+lane('After',!on?tile('Waiting'):tile(first?'Row B · blue':'Row B · red',end)+tile(first?'Row A · red':'Row A · blue',end))
+ if(id==='study-concurrency'||id==='fanout'){
+  const parallel=id==='fanout'||first,d1=id==='fanout'?40:30,d2=id==='fanout'?x:30,total=parallel?Math.max(d1,d2):60
+  return '<div class="laneX"><small>Start at 0 ms</small>'+meter('Read A · '+d1+' ms',d1/total)+(on?'<div style="width:'+(parallel?100:50)+'%;margin-left:'+(parallel?0:50)+'%">'+meter('B · '+d2+' ms',parallel?d2/total:1)+'</div>':'')+'</div>'+tile(end?total+' ms':'Waiting for both',end)
+ }
+ if(id==='transactions'||id==='study-acid-properties'){
+  const persisted=on&&(!end||first)
+  return lane('Before',tile('A · 50')+tile('B · 10'))+lane(end?(first?'Committed':'Rolled back'):'Inside transaction',tile('A · '+(persisted?40:50),on)+tile('B · '+(end&&first?20:10),end))
+ }
+ if(id==='study-replication'||id==='study-cqrs')return lane('Writer',tile('v2',!on))+lane('Reader',tile(on&&first?'v2':'v1',end))
+ if(id==='study-redis')return meter('Time · '+(on?x:0)+' s',on?x/60:0)+stack(tile('TTL · '+(on?Math.max(0,60-x):60)+' s')+tile(end&&x>=60?'Evicted':'Cached',end))
+ if(id==='study-orm')return lane('List authors',tile('1 query',!on))+lane('Related reads',on?row(x,i=>tile(i+1,end)):tile('Pending'))
+ if(id==='study-partitioning')return stack(row(12,i=>tile('M'+(i+1),on&&i<x)))
+ if(id==='study-event-sourcing')return lane('Append-only ledger',tile('+10')+(on?tile('+'+x,true):''))+lane('Replayed sum',tile(end?x+10:10,end))
+ if(id==='study-saga-compensation')return lane('Stock',tile(end&&!first?'Released':'Reserved',end))+lane('Payment',tile(!on?'Pending':first?'Approved':'Declined',on))
+ if(id==='study-circuit-breakers')return meter('Failures · '+x+' / 3',on?x/3:0)+stack(tile(end&&x>=3?'Gate open · skip call':'Gate closed',end))
+ if(id==='study-git-branches')return lane('main',tile('A')+tile(end&&!first?'→ B':'HEAD at A',end&&!first))+lane('feature',on?tile(end&&first?'A → B':'A',end&&first):tile('Uncreated'))
+ if(id==='study-rolling-updates')return stack(row(10,i=>tile(on&&i<x?'v2':'v1',on&&i<x)))
+ if(id==='study-autoscaling'||id==='study-capacity-planning'){
+  const cap=id==='study-autoscaling'?40:300
+  return stack(row(on?Math.ceil(x/cap):1,i=>tile(Math.min(x-cap*i,cap)+' / '+cap,end)))
+ }
+ if(id==='study-code-coverage'||id==='study-model-evaluation')return meter('Measured · '+x+' / '+(id==='study-code-coverage'?100:10),on?x/(id==='study-code-coverage'?100:10):0)
+ if(id==='study-tokens-and-context')return meter('Input · '+x,x/1200)+(on?meter('Available · '+(1200-x),(1200-x)/1200):'')
+ if(id==='study-chunking')return stack(row(on?Math.ceil(x/500):1,i=>tile((on?Math.min(500,x-i*500):x)+' tokens',on)))
+
  if(id==='study-binary-and-bytes')return stack(row(8,j=>tile(on&&j>=8-x?1:0,on&&j>=8-x)))
  if(id==='study-cpu-instructions')return stack(tile('A = '+x)+tile('+ 5',on)+tile(end?'A = '+(x+5):'A = ?',end))
- if(id==='study-threads')return stack(tile('Thread A · 0 → 1',on)+tile(x===a?'B · 0 → 1':'B · 1 → 2',end))
+ if(id==='study-threads')return stack(tile(on?'Thread A · 0 → 1':'A reads 0',on)+tile(!end?(first?'B reads 0':'B waits for lock'):first?'B · 0 → 1':'B · 1 → 2',end))
  if(id==='study-sharding')return stack(row(4,j=>tile('Shard '+j,on&&j===x%4)))
  if(id==='study-css-grid'||id==='study-flexbox'||id==='study-box-model'){
   const cols=id.endsWith('grid')?3:id.endsWith('flexbox')?2:1,width=cols===1?x+20:x
@@ -308,8 +347,8 @@ function render(path){
  root.className='architect traceX'
  const keys=pathway.referenceOrder
  const next=keys[keys.indexOf(l)+1]
- root.innerHTML='<div class="lineA"><a href="'+back+'">← Back to lesson</a><a href="#/plan">My plan</a></div><small>EXPERIMENT · '+modes[kind][0].toUpperCase()+'</small><h1>'+esc(l.name)+'</h1><p>'+esc(l.meaning)+'</p><div class="gridX"><section class="panel"><label>'+esc(label)+(num?'<input type="range" min="'+Math.min(a,b)+'" max="'+Math.max(a,b)+'" value="'+a+'">':'<select>'+[a,b].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>')+'</label><output></output><div class="flowX">'+steps.map((s,j)=>'<button>'+icon(modes[kind][j+1],24)+esc(s)+'</button>').join('')+'</div><div class="drawX"></div><div class="controlsA"><button>Back</button><button class="goA">Play</button><button>Next</button><button>Reset</button><select aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select></div><label>Timeline<input type="range" min="0" max="2" value="0"></label></section><section class="panel"><small>STEP INSPECTOR</small><h2></h2><div class="inspectX" role="status"></div><h3>Compare outcomes</h3><div class="compareX"></div><p>Choose a case to replay it. Explain which part of the rule changes the result.</p></section></div><p><a href="'+back+'">Resume '+esc(l.name)+'</a>'+(next?' · <a href="'+url(next)+'">Next experiment → '+esc(next.name)+'</a>':'')+'</p>'
- const input=root.querySelector('label > *'),seek=root.querySelector('section>label:last-child input')
+ root.innerHTML='<div class="lineA"><a href="'+back+'">← Back to lesson</a><a href="#/plan">My plan</a></div><small>EXPERIMENT · '+modes[kind][0].toUpperCase()+'</small><h1>'+esc(l.name)+'</h1><p>'+esc(l.meaning)+'</p><div class="gridX"><section class="panel"><label>'+esc(label)+(num?'<input type="range" min="'+Math.min(a,b)+'" max="'+Math.max(a,b)+'" value="'+a+'">':'<select>'+[a,b].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>')+'</label><output></output><div class="flowX">'+steps.map((s,j)=>'<button>'+icon(modes[kind][j+1],24)+esc(s)+'</button>').join('')+'</div><div class="drawX"></div><div class="controlsA"><button>Back</button><button class="goA">Play</button><button>Next</button><button>Reset</button><select aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select></div><label>Timeline<input id="seekX" type="range" min="0" max="2" value="0"></label></section><section class="panel"><small>STEP INSPECTOR</small><h2></h2><div class="inspectX" role="status"></div><h3>Compare outcomes</h3><div class="compareX"></div><p>Choose a case to replay it. Explain which part of the rule changes the result.</p></section></div><p><a href="'+back+'">Resume '+esc(l.name)+'</a>'+(next?' · <a href="'+url(next)+'">Next experiment → '+esc(next.name)+'</a>':'')+'</p>'
+ const input=root.querySelector('label > *'),seek=root.querySelector('#seekX')
  const speed=root.querySelector('.controlsA select'),[prev,play,nextBtn,reset]=root.querySelectorAll('.controlsA button'),nodes=[...root.querySelectorAll('.flowX button')]
  let k=0,x=a,playing=false
  const compare=root.querySelector('.compareX')
@@ -323,7 +362,7 @@ function render(path){
   root.querySelector('h2').textContent=(k+1)+' / 3 · '+steps[k]
   root.querySelector('.drawX').innerHTML=illustration(l.id,x,k)
   const lines=['const x = '+JSON.stringify(x),'const result = '+rule(r),'return result']
-  root.querySelector('.inspectX').innerHTML='<p>'+esc([label+' → '+x,steps[1]+' · '+(l.rule||l.question),compute(l.id,x)][k])+'</p><small>JavaScript model</small><pre>'+lines.map((v,i)=>'<code class="'+(i===k?'litX':'')+'">'+esc(v)+'</code>').join('')+'</pre><p>Result · '+esc(k===2?compute(l.id,x):'Pending')+'</p>'
+  root.querySelector('.inspectX').innerHTML='<p>'+esc([label+' → '+x,steps[1]+' · '+(l.rule||l.question||l.meaning),compute(l.id,x)][k])+'</p><small>JavaScript model</small><pre>'+lines.map((v,i)=>'<code class="'+(i===k?'litX':'')+'">'+esc(v)+'</code>').join('')+'</pre><p>Result · '+esc(k===2?compute(l.id,x):'Pending')+'</p>'
   ;[...compare.children].forEach((el,i)=>el.setAttribute('aria-pressed',x===[a,b][i]))
   if(k===2||!playing)stop()
   else timer=setTimeout(()=>show(k+1),1650/parseFloat(speed.value))

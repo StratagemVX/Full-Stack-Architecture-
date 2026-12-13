@@ -172,6 +172,11 @@ async function probe(){
   }
   await runApp('#runX')
   assert(JSON.parse(q('#dbX').textContent).stock===5&&q('iframe[title="App preview"]').srcdoc.includes('200 · 5'),'client, service and saved data')
+  const flow=q('#traceX input')
+  flow.value=2;flow.oninput()
+  assert(q('#traceX pre').textContent.includes('before')&&q('#traceX details pre').textContent.includes('async function transaction'),'inspect database transaction code')
+  flow.value=1;flow.oninput()
+  assert(q('#traceX summary').textContent.includes('api.js')&&q('#traceX details pre').textContent.includes('db.stock'),'inspect API source')
   q('#valueX input').value=10
   await runApp('#runX')
   assert(q('#alertX').textContent.includes('409')&&JSON.parse(q('#dbX').textContent).stock===5,'insufficient stock rolls back')

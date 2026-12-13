@@ -76,7 +76,7 @@ function start(i,blank=false){
 const safeName=s=>typeof s==='string'&&s.length<=72&&/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*(?:\.(js|html|css|json|txt|md))?$/.test(s)&&!s.split('/').some(p=>['__proto__','constructor','prototype','.git'].includes(p))
 const dict=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
 function validFiles(files){
- return dict(files)&&Object.keys(files).length<=30&&Object.entries(files).every(([p,v])=>safeName(p)&&typeof v==='string'&&v.length<=12000)&&JSON.stringify(files).length<60000
+ return dict(files)&&Object.keys(files).length<=30&&!Object.keys(files).some(k=>Object.keys(files).some(n=>n.startsWith(k+'/')))&&Object.entries(files).every(([p,v])=>safeName(p)&&typeof v==='string'&&v.length<=12000)&&JSON.stringify(files).length<60000
 }
 function valid(v){
  return dict(v)&&typeof v.name==='string'&&v.name.trim().length&&v.name.length<=50&&Number.isInteger(v.lab)&&v.lab>=-1&&v.lab<37&&typeof v.goal==='boolean'&&validFiles(v.files)&&dict(v.db)&&json(v.db).length<8000&&Array.isArray(v.history)&&v.history.length<=10&&v.history.every(h=>h&&typeof h.title==='string'&&h.title.length<100&&Number.isSafeInteger(h.time)&&h.time>0&&validFiles(h.files))&&Array.isArray(v.folders)&&v.folders.length<=20&&v.folders.every(safeName)
@@ -234,11 +234,13 @@ function highlight(source){
  const re=/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:const|let|function|if|return|async|await|else|true|false|null|new|throw)\b|\b\d+\.?\d*\b)/g
  return source.split(re).map((s,i)=>i%2?'<span class="tok'+(s.startsWith('//')?0:/^['"]/.test(s)?1:2)+'">'+esc(s)+'</span>':esc(s)).join('')
 }
-function inspector(root,req,before,result,message){
+function inspector(root,req,before,result,message,files,apiOnly=false){
  stopFlow()
- const stages=['Client','API','Database','Response','View']
+ const stages=[apiOnly?'JSON':'Client','API','Database','Response',apiOnly?'Output':'View']
+ const codeForStep=[apiOnly?json(req):files['client.js'],files['api.js'],transaction.toString(),files['api.js'],apiOnly?json(result.reply):files['client.js']]
+ const labels=[apiOnly?'Request JSON':'client.js · request','api.js · handle','Transaction wrapper','api.js · return',apiOnly?'Response JSON':'client.js · display']
  const detail=[req,{method:req.method,path:req.path,role:req.role},{before,after:result.db,transaction:result.reply.status<300?'Committed':'Rolled back'},result.reply,message]
- root.innerHTML='<h3>Request timeline</h3><div class="flowX">'+stages.map(s=>'<button>'+s+'</button>').join('')+'</div><label>Inspect step<input type="range" min="0" max="4"></label><button class="playX">Replay</button><pre></pre>'
+ root.innerHTML='<h3>Request timeline</h3><div class="flowX">'+stages.map(s=>'<button>'+s+'</button>').join('')+'</div><label>Inspect step<input type="range" min="0" max="4"></label><button class="playX">Replay</button><pre></pre><details><summary>Inspect source</summary><pre></pre></details>'
  const slider=root.querySelector('input'),play=root.querySelector('.playX'),nodes=root.querySelectorAll('.flowX button')
  let timer,k=0
  stopFlow=()=>{clearTimeout(timer);play.textContent='Replay'}
@@ -246,6 +248,8 @@ function inspector(root,req,before,result,message){
   stopFlow();k=i;slider.value=k
   nodes.forEach((n,j)=>n.setAttribute('aria-pressed',k===j))
   root.querySelector('pre').textContent=stages[k]+'\n'+json(detail[k])
+  root.querySelector('summary').textContent='Inspect source · '+labels[k]
+  root.querySelector('details pre').innerHTML=highlight(codeForStep[k]||'')
   if(animate&&k<4){play.textContent='Pause';timer=setTimeout(()=>show(k+1,true),1000)}
  }
  nodes.forEach((n,j)=>n.onclick=()=>show(j))
@@ -323,7 +327,7 @@ git status · git diff · git commit -m title · git log</pre>
   e.preventDefault()
   guard(()=>{
    const field=e.target.querySelector('input'),name=field.value.trim(),folder=name.endsWith('/'),path=folder?name.slice(0,-1):name
-   if(!safeName(path)||Object.hasOwn(p.files,path)||p.folders.includes(path))throw Error('Use a new simple name, for example lib/math.js or lib/.')
+   if(!safeName(path)||Object.hasOwn(p.files,path)||p.folders.includes(path)||!validFiles({...p.files,[path]:''}))throw Error('Use a new simple name, for example lib/math.js or lib/.')
    const parents=path.split('/').slice(0,folder?undefined:-1).map((_,i)=>path.split('/').slice(0,i+1).join('/'))
    const folders=[...new Set([...p.folders,...parents])]
    if(folders.some(f=>Object.hasOwn(p.files,f))||folders.length>20||Object.keys(p.files).length>=30)throw Error('Check path or workspace limits.')
@@ -409,7 +413,7 @@ git status · git diff · git commit -m title · git log</pre>
     msg(log.textContent+(p.goal&&user<1?' Add your own test to complete this brief.':p.goal&&passed===suite.length?' Assignment checks passed. Explain your choices to a reviewer.':''))
     return
    }
-   const seed=p.db
+   const seed=p.db,started=performance.now()
    let request
    if(mode==='api')request=JSON.parse(req.value)
    else{
@@ -425,14 +429,14 @@ git status · git diff · git commit -m title · git log</pre>
    if(!dict(result.db)||!dict(result.reply)||!Number.isInteger(result.reply.status)||json(result.db).length>=8000)throw Error('Check the returned record and reply.')
    p.db=result.db;storeNow();dbView()
    runs++;if(result.reply.status>=400)errors++
-   q('#statsX').textContent=runs+' replies · '+errors+' errors this visit'
+   q('#statsX').textContent=runs+' replies · '+errors+' errors this visit · '+Math.round(performance.now()-started)+' ms through the handler, including worker startup'
    q('#resX').textContent=json(result.reply)
    output=json(result.reply);log.textContent='HTTP '+result.reply.status+' · '+(result.reply.status<300?'Committed':'Rolled back')
-   msg(log.textContent);preview();inspector(q('#traceX'),request,seed,result,output)
+   msg(log.textContent);preview();inspector(q('#traceX'),request,seed,result,output,f,mode==='api')
    if(mode==='app'){
     const [view]=await evaluate(code(f,true)+'\nasync function solve(reply){return display(reply)}',[result.reply])
     if(!current())return
-    output=String(view);preview();inspector(q('#traceX'),request,seed,result,output)
+    output=String(view);preview();inspector(q('#traceX'),request,seed,result,output,f,mode==='api')
    }
   }catch(e){if(current())fail(e)}
   finally{if(session===revision)lock(false)}
