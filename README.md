@@ -14,6 +14,39 @@ Maintained by **@the.suryaputraa**. This repository contains the browser applica
 
 Follow a library reservation from the reader’s screen to a saved loan. Each of four stages has eight lessons. Make a prediction, check the explanation and complete the independent task. The course remembers solved decisions in this browser when storage is enabled. Follow **Go deeper** for related reference material. Use **Architect** for simulations and **Build** for optional implementation practice.
 
+## Run the workshop
+
+[Requests](https://full-stack-architecture.vercel.app/#/studio/workshop/requests) · [SQL](https://full-stack-architecture.vercel.app/#/studio/workshop/sql) · [Access](https://full-stack-architecture.vercel.app/#/studio/workshop/access) · [Incidents](https://full-stack-architecture.vercel.app/#/studio/workshop/incidents) · [Code review](https://full-stack-architecture.vercel.app/#/studio/workshop/review) · [Release](https://full-stack-architecture.vercel.app/#/studio/workshop/release) · [My next steps](https://full-stack-architecture.vercel.app/#/studio/workshop/next)
+
+Run the same frontend and classroom HTTP handler locally from the repository root. Use Node.js 24.2 or newer with built-in SQLite. These exercises need no packages, credentials or external services.
+
+```sh
+node tests/check.cjs
+node serve.mjs
+```
+
+Open [the local workshop](http://127.0.0.1:3133/#/studio/workshop/requests). Open the Network tab in browser developer tools. Use **Send request** and select the lab request.
+
+1. Start with product 42. Inspect the HTTP method, status, request ID, handler duration and returned JSON. Reserve two units and then four. Each request receives the same initial three copies. The first write commits within its database and the second request rolls back in a fresh database.
+2. Edit the response template. Compare `{{name}} · {{stock}}` on a lookup with `{{name}} · {{remaining}}` on an order. Templates interpolate fields as text. To change actual frontend behavior edit [workshop.js](dist/workshop.js), reload and rerun the checks.
+3. In [the API handler](api/lab.mjs), add a new field for out-of-stock items. Write a failing assertion in [the HTTP tests](tests/live.mjs) for product 91 before implementing it. Restart the server, rerun the tests and expose the field in the frontend.
+4. Run the SQL examples. Compare the primary key lookup and an inventory filter. The parser accepts a small SELECT grammar over fictional products and sales, reconstructs allowed operations and binds numbers. Each valid statement runs against real SQLite. The results include the database query plan.
+5. Use the access lab to verify six permission decisions. Reader choice simulates identity. This classroom endpoint has no accounts. Never use personal or private data. Customer payments, deployments, incidents and operational metrics in the website are exercises.
+6. Open **My next steps** to revisit missed checks. A successful retry removes that check. Export your independent design record from chapter 32. Workshop completion and saved results remain on this device.
+
+### Practice a real release on your own copy
+
+Use an isolated copy of the repository. Record the starting commit and create a branch. Change one field, test both an older and a newer client and open a pull request. Have a reviewer examine the actual diff. Run the service tests and the full Chrome checks before promotion. A static file server alone cannot run the live API.
+
+Use the hosting project’s preview URL to check the first lesson, a successful lookup, an unknown product and a rejected order. Record the preview commit, status codes and request IDs. Promote that same revision only after review. If an old client no longer renders, restore the previous compatible deployment, repeat the checks and record recovery time. This is independent practice. The on-screen release simulator does not operate a hosting account.
+
+| Independent brief | Automated evidence | Further work for review |
+|---|---|---|
+| [ShopNest](shopnest/) | Pricing, stock protection and conflicting orders | Add purchase history and permission tests |
+| [Equipment lending](capstone/) | Exclusive loans, receipt replay and local timing | Demonstrate a migration and recovery |
+| [Courier tracking](delivery/) | Duplicate updates, out-of-order delivery and handoff | Implement durable storage and a live map view |
+
+
 ## How to work through the course
 
 Open [Learn](https://full-stack-architecture.vercel.app/) to start with CPU instructions. Use **Roadmap** for the guided sequence. Returning to the root starts at the beginning. Follow a specific link to reopen a particular step or use the explicit resume link. Saved work stays in the current browser profile.
@@ -23,7 +56,7 @@ Open [Learn](https://full-stack-architecture.vercel.app/) to start with CPU inst
 | 32 guided chapters | Step through the example and explain what changes. Use the related lab for practice. | Save a diagram or trace after each stage. |
 | 216 study topics | Predict a result, explain it and apply the rule to a new case. | The last question distinguishes unaided first attempts from review. |
 | 36 system diagrams | Follow each leg and answer the final case. On narrow displays inspect the two active endpoints or expand the map. | New completion requires all steps and a correct answer. Previous progress is retained. |
-| 61 linked simulations | Change an input and compare the snapshots. For example, [threads](https://full-stack-architecture.vercel.app/#/study-threads/1) can race or use a lock. | Explain why the states diverge. Related topics share a model where they teach the same mechanism. |
+| 63 linked simulations and 164 additional worked examples with manual controls | Change an input and compare the snapshots. For example, [threads](https://full-stack-architecture.vercel.app/#/study-threads/1) can race or use a lock. | Explain why the states diverge. Related topics share a model where they teach the same mechanism. |
 | 37 project challenges | Reconstruct the workflow, predict a number and repair a failure. | A saved challenge pass requires all three tasks. Earlier challenges remain available for a fresh attempt. |
 | [Checkout](https://full-stack-architecture.vercel.app/#/projects/1) and [delivery](https://full-stack-architecture.vercel.app/#/projects/2) | Try two buyers, a lost reply and an older GPS sample. | Check the stock, payment total, map position and arrival time. These are deterministic simulations. |
 | [Independent assignment](capstone/README.md) | Run real local HTTP and SQLite tests. Replace the sample service with your own. | Export the [final review record](https://full-stack-architecture.vercel.app/#/learn/32) with measured results, rollback evidence and reviewer feedback. |
@@ -77,7 +110,7 @@ For real HTTP requests and SQLite writes, use [shopnest](shopnest/README.md) wit
 
 **Why does a checkout page still show “Processing” after a payment is authorized?** A screen can hide several independent operations. The course lets you follow each one, inspect the data it carries and replay the point where a different outcome becomes possible.
 
-The application runs in a browser. It uses interactive diagrams to teach frontend development, API design, backend processing, data storage, testing and operations. The servers, queues, payment providers and databases in the lessons are simulated.
+The application runs in a browser. It uses interactive diagrams to teach frontend development, API design, backend processing, data storage, testing and operations. Ordinary lessons use teaching models. The live workshop sends real requests to an isolated classroom API with a temporary SQLite database.
 
 | Learning objective | How to explore it |
 |---|---|
@@ -271,15 +304,15 @@ Use **Ctrl/⌘ + K** to search, arrow keys to step through a scene, **R** to rep
 
 ## Run locally
 
-The deployed files are also the editable source. No package installation, transpiler, API key or database is required. Use Git and Python 3 for the following commands.
+Use Git and Node.js 24.2 or later. SQLite is included with Node. No package install, API key or separate database server is required.
 
 ```sh
 git clone https://github.com/StratagemVX/Full-Stack-Architecture-.git full-stack-architecture
 cd full-stack-architecture
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+node serve.mjs
 ```
 
-On Windows, use `py -3` in place of `python3`. Open [localhost](http://127.0.0.1:8080/) and stop the server with Ctrl+C.
+Open [localhost](http://127.0.0.1:3133/) and stop the server with Ctrl+C.
 
 ## Technology stack
 
@@ -294,7 +327,7 @@ On Windows, use `py -3` in place of `python3`. Open [localhost](http://127.0.0.1
 | Lucide and JetBrains Mono | Interface icons and locally hosted type | Keeps controls recognizable and code examples aligned. |
 | Node.js | [Integrity tests](tests/check.cjs) with built-in modules | Validates course data without installing a test framework. |
 | Python 3 | Optional local HTTP server | Serves the static files during development. |
-| Git, GitHub and Vercel | Version history, documentation and static hosting | Keeps the published course separate from tests and documentation assets. |
+| Git, GitHub and Vercel | Version history, documentation, web hosting and classroom functions | Keeps the published course separate from tests and documentation assets. |
 
 ## System architecture
 
@@ -308,6 +341,9 @@ flowchart TD
     Lessons --> Scene["SVG scene and timeline"]
     Projects --> Scene
     Labs --> Scene
+    Labs --> Workshop["Live classroom requests"]
+    Workshop --> API["Node HTTP handler"]
+    API --> SQLite["Per-request SQLite database"]
     Scene --> Guide["Packet trace and guide"]
     UI <--> Progress["Browser local storage"]
 ```
@@ -388,13 +424,15 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 | [storage.js](dist/storage.js) · [app.js](dist/app.js) | Preferences, progress, navigation, search and input handling |
 | [icons.js](dist/icons.js) · [stack.svg](dist/stack.svg) · [mono.woff2](dist/mono.woff2) | Icons, site mark and locally served typography |
 | [tests/check.cjs](tests/check.cjs) | Dependency-free integrity check |
-| [vercel.json](vercel.json) | Static deployment settings |
+| [workshop.js](dist/workshop.js) · [workshop.css](dist/workshop.css) | Live request editor, SQL results, incident drills and personalized revision |
+| [lab.mjs](api/lab.mjs) · [serve.mjs](serve.mjs) | Classroom API and local server |
+| [vercel.json](vercel.json) | Deployment settings |
 
 ### Simulation boundaries and saved data
 
-Requests, payment events, identity checks, database changes, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
+The live API handles requests against fictional data. Payment events, identity selection, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-Project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+Workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 
@@ -415,7 +453,7 @@ Project evidence drafts, ShopNest drafts and passes, preferences, the last lesso
 
 ## Tests and results
 
-Run the integrity check from the repository root with Node.js 22 or later.
+Run the integrity check from the repository root with Node.js 24.2 or later.
 
 ```sh
 node tests/check.cjs
@@ -433,7 +471,7 @@ For browser QA, load a deep link directly, play and pause a walkthrough, inspect
 
 ## Deployment
 
-The [production site](https://full-stack-architecture.vercel.app) runs on the Vercel project `full-stack-architecture`. The release source is the `main` branch of [StratagemVX/Full-Stack-Architecture-](https://github.com/StratagemVX/Full-Stack-Architecture-). Only files in `dist/` are served. Screenshots and tests stay in the repository.
+The [production site](https://full-stack-architecture.vercel.app) runs on the Vercel project `full-stack-architecture`. The release source is the `main` branch of [StratagemVX/Full-Stack-Architecture-](https://github.com/StratagemVX/Full-Stack-Architecture-). Vercel serves `dist/` and the classroom function at `/api/lab`. Screenshots and tests stay in the repository.
 
 For a manual release with the Vercel CLI, check out `main`, run the integrity test and link the repository root to the existing **full-stack-architecture** project. Verify the selected account and project before publishing.
 
@@ -444,7 +482,7 @@ vercel
 vercel --prod
 ```
 
-Serve only `dist` with the Other framework preset. The hash routes need no rewrite rule. For rollback, redeploy a previously verified version of this project. Keep the site configuration and credentials outside version control.
+Keep the repository root as the project root and `dist` as the output directory. Check both GET and POST for the classroom function. The hash routes need no rewrite rule. For rollback, redeploy a previously verified version of this project. Keep the site configuration and credentials outside version control.
 
 ## Five-minute demo
 

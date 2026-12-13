@@ -100,7 +100,15 @@ function probe(){
    if(!next.disabled||play.textContent!=='Replay')throw Error('roadmap end state')
    back.click();back.click()
    if(!back.disabled)throw Error('roadmap reset')
-   if(i===32&&document.querySelectorAll('.evidence textarea').length!==7)throw Error('missing review prompts')
+   if(i===32){
+    const drafts=document.querySelectorAll('.evidence textarea'),pick=document.querySelector('.evidence select')
+    if(drafts.length!==7)throw Error('missing review prompts')
+    drafts[0].value='Camera';drafts[0].oninput()
+    pick.selectedIndex=2;pick.onchange()
+    if(drafts[0].value)throw Error('draft isolation')
+    pick.selectedIndex=0;pick.onchange()
+    if(drafts[0].value!=='Camera')throw Error('draft recovery')
+   }
   })
   category='References'
   for(const l of pathway.referenceOrder){
@@ -137,6 +145,18 @@ function probe(){
    }else if(trial.querySelector('input')){const input=trial.querySelector('input');input.value='240';input.oninput()}
    else if(trial.querySelector('dialog')){trial.querySelector('button').click();trial.querySelector('dialog button').click()}
    else{trial.querySelector('button').click();if(!trial.querySelector('output').textContent.endsWith('128'))throw Error('bit switch')}
+   document.querySelector('#info').close()
+  })
+  category='Example explorers'
+  for(const l of lessons.filter(l=>l.visual&&!simulations.available(l.id)))check(l.id,()=>{
+   simulations.open(l.id)
+   const box=document.querySelector('.modelWalk')
+   if(!box)throw Error('missing example')
+   const buttons=box.querySelectorAll('button')
+   const first=box.querySelector('output').textContent
+   buttons[1].click()
+   const next=box.querySelector('output').textContent
+   if(!next||next===first||/undefined|NaN/.test(next))throw Error('example failed to advance')
    document.querySelector('#info').close()
   })
   category='Recap variants'

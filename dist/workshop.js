@@ -232,5 +232,9 @@ function attempt(l,n,ok){
  if(ok)clear(id);else flag(id)
  if([0,1,2].some(j=>misses[l.id+'-q'+j]))flag(l.id);else clear(l.id)
 }
-return {render,leave,attempt,links,recommend,reviews}
+function related(i){
+ const match={4:0,5:0,12:0,13:0,14:1,15:2,16:2,18:1,19:0,20:3,21:3,22:4,23:4,24:0,25:4,26:4,27:5,28:5,29:3,30:5,31:3,32:6}[i+1]
+ return match===undefined?'':'<a href="'+path(match)+'">Workshop · '+tabs[match]+' ↗</a>'
+}
+return {render,leave,attempt,links,recommend,reviews,related}
 })()

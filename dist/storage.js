@@ -1,5 +1,5 @@
 // Only resume known course routes. Treat browser storage as untrusted input.
-const courseKeys=['workshop','revisit','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
+const courseKeys=['workshop','revisit','shopProof','deliveryProof','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
 function validState(key,value,fallback){
  if(key==='last'){
   const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)
@@ -14,7 +14,7 @@ function validState(key,value,fallback){
  }
  if(!value||typeof value!=='object'||Array.isArray(value))return fallback
  if(/^design[0-2]$/.test(key))return value
- if(key==='portfolio')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^[0-6]$/.test(k)&&typeof v==='string'&&v.length<=8000))
+ if(['portfolio','shopProof','deliveryProof'].includes(key))return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^[0-6]$/.test(k)&&typeof v==='string'&&v.length<=8000))
  if(key==='builds')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^(?:[0-9]|[12][0-9]|3[0-6])$/.test(k)&&(v===true||v==='verified')))
  if(key==='shop')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^(?:[0-9]|1[0-9])$/.test(k)&&typeof v==='string'&&v.length<=2000))
  return Object.fromEntries(Object.entries(value).filter(([id,v])=>/^[a-z0-9-]{1,120}$/i.test(id)&&v===true))

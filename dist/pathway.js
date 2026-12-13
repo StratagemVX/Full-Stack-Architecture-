@@ -82,7 +82,7 @@ function index(){
  const next=chapters.findIndex((_,i)=>!passed[i])
  const count=chapters.filter((_,i)=>passed[i]).length
  return `<section class="heroA"><div><small>FULL STACK / FROM THE BEGINNING</small><h1>From your first click to a running service</h1><p>How does a library know the last book is available? Follow a reader’s request from the screen to the saved record. Then design a service of your own. No programming experience required.</p>
- <div class="controlsA"><a class="goA" href="${url(next<0?31:next)}">${next===0?'Start with lesson 01':next<0?'Review the final project':'Continue · '+pad(next+1)} →</a><a href="#/architect/">Visual labs ↗</a><a href="${esc(lastRoute)}">Resume reference ↗</a></div></div><div class="heroSketch">${['monitor','server','database'].map((t,i)=>'<svg aria-hidden="true" viewBox="-85 -75 170 155">'+block('',t,['mint','gold','purple'][i],'a',false)+'</svg>').join('')}</div></section>
+ <div class="controlsA"><a class="goA" href="${url(next<0?31:next)}">${next===0?'Start with lesson 01':next<0?'Review the final project':'Continue · '+pad(next+1)} →</a><a href="#/studio/workshop/next">My next steps ↗</a><a href="#/architect/">Visual labs ↗</a><a href="${esc(lastRoute)}">Resume reference ↗</a></div></div><div class="heroSketch">${['monitor','server','database'].map((t,i)=>'<svg aria-hidden="true" viewBox="-85 -75 170 155">'+block('',t,['mint','gold','purple'][i],'a',false)+'</svg>').join('')}</div></section>
  <div class="lineA"><h2>Four stages · 32 lessons</h2><span>${count} / 32 decisions solved</span></div><div class="chapterGrid courseGrid">${stages.map((s,k)=>'<section><small>STAGE '+(k+1)+'</small><h2>'+s+'</h2>'+chapters.slice(k*8,k*8+8).map(([t],j)=>link(k*8+j,(passed[k*8+j]?'✓ ':'')+pad(k*8+j+1)+' · '+t)).join('')+'</section>').join('')}</div>
  <details><summary>Browse all 252 reference lessons</summary><div class="moreA">${chapters.flatMap(topics).map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+'</a>').join('')).join('')}</div></details>`
 }
@@ -103,7 +103,7 @@ function render(id){
  <div class="lessonA"><section><small>${i?'BUILD ON LESSON '+pad(i):'START HERE · NO PREREQUISITES'}</small><h1>${esc(title)}</h1>
  <p>${esc(basic)}</p><div class="noteA"><small>WORKED EXAMPLE</small><p>${esc(caseText)}</p></div>
  <div class="traceLesson"></div><h2>Try it yourself</h2><p>${esc(tasks[i])}</p>
- <div class="controlsA"><a class="goA" href="#/${lab}">Open related lab ↗</a><a href="#/architect/plan">Use it in my project</a></div>
+ <div class="controlsA"><a class="goA" href="#/${lab}">Open related lab ↗</a><a href="#/architect/plan">Use it in my project</a>${workshop.related(i)}</div>
  ${deeper.length?'<details><summary>Go deeper · '+deeper.map(m=>esc(m.name)).join(' / ')+'</summary><div class="moreA">'+deeper.map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+' ↗</a>').join('')).join('')+'</div></details>':''}
  <details><summary>What should I be able to explain?</summary><p>${esc(reason)}</p></details></section>
  <section><small>CHECK YOUR UNDERSTANDING</small><h2>${esc(prompt)}</h2>${choices.map((v,k)=>'<button data-reason="'+k+'">'+esc(v)+'</button>').join('')}
@@ -196,22 +196,34 @@ const prompts=[
 function evidence(root){
  const form=document.createElement('div')
  form.className='evidence'
- const saved=read('portfolio',{})
- form.innerHTML='<h2>Independent project record</h2><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/capstone" target="_blank" rel="noopener">Open the runnable lending assignment and tests ↗</a><p>Build and test your own service in a test environment. Record actual measurements here. Keep secrets and personal data out. Drafts stay in this browser when local saving is enabled. Export a copy for peer review.</p>'+prompts.map(([name,hint],i)=>'<label>'+name+'<small>'+hint+'</small><textarea maxlength="8000" rows="3"></textarea></label>').join('')+'<p role="status"></p><button>Export project record</button>'
+ const choices=[['Equipment lending','portfolio','capstone'],['ShopNest checkout','shopProof','shopnest'],['Courier tracking','deliveryProof','delivery']]
+ const drafts=choices.map(([,key])=>read(key,{}))
+ let selected=0
+ form.innerHTML='<h2>Independent project record</h2><label>Project <select>'+choices.map(([name])=>'<option>'+name+'</option>').join('')+'</select></label><a target="_blank" rel="noopener">Open this assignment and tests ↗</a><p>Build and test your own service in a test environment. Record actual measurements here. Keep secrets and personal data out. Drafts stay in this browser when local saving is enabled. Export a copy for peer review.</p>'+prompts.map(([name,hint],i)=>'<label>'+name+'<small>'+hint+'</small><textarea maxlength="8000" rows="3"></textarea></label>').join('')+'<p role="status"></p><button>Export project record</button>'
  root.after(form)
  const boxes=[...form.querySelectorAll('textarea')]
  const update=()=>{
   const n=boxes.filter(el=>el.value.trim()).length
   form.querySelector('p[role]').textContent=n+' of 7 sections drafted · Evidence requires human review.'
  }
- boxes.forEach((box,i)=>{
-  box.value=saved[i]||''
-  box.oninput=()=>{saved[i]=box.value;save('portfolio',saved);update()}
- })
- update()
+ const menu=form.querySelector('select')
+ const labels=form.querySelectorAll('label small')
+ const sections=()=>selected===2?prompts.map((row,j)=>j===3?['Out-of-order updates','Show a late position, duplicate, detour and completion. Record which position survives a restart.']:row):prompts
+ menu.onchange=()=>{
+  selected=menu.selectedIndex
+  form.querySelector('a').href='https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/'+choices[selected][2]
+  boxes.forEach((box,i)=>{
+   box.value=drafts[selected][i]||''
+   labels[i].textContent=sections()[i][1]
+   labels[i].previousSibling.textContent=sections()[i][0]
+  })
+  update()
+ }
+ boxes.forEach((box,i)=>{box.oninput=()=>{drafts[selected][i]=box.value;save(choices[selected][1],drafts[selected]);update()}})
+ menu.onchange()
  form.querySelector('button').onclick=()=>{
-  const url=URL.createObjectURL(new Blob(['# Equipment lending — design review\n\n'+boxes.map((box,i)=>'## '+prompts[i][0]+'\n\n'+(box.value.trim()||'Evidence pending')).join('\n\n')],{type:'text/markdown'}))
-  const a=document.createElement('a');a.href=url;a.download='project-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  const url=URL.createObjectURL(new Blob(['# '+choices[selected][0]+' — design review\n\n'+boxes.map((box,i)=>'## '+sections()[i][0]+'\n\n'+(box.value.trim()||'Evidence pending')).join('\n\n')],{type:'text/markdown'}))
+  const a=document.createElement('a');a.href=url;a.download=choices[selected][2]+'-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
 }
 return {mount,dispose,traces,labs}

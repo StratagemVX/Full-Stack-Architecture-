@@ -34,3 +34,31 @@
 @media(max-width:760px){.workGrid{grid-template-columns:100%}.workshop .navA a{padding:6px 8px}.workGrid label :is(input,select,textarea){font-size:16px}}
 @media(max-width:370px){.wireW div{width:23%;font-size:10px}.workGrid section{padding:10px}}
 @media(prefers-reduced-motion:reduce){.wireW:after{display:none!important}.barW i,.rollW span{transition:none}}
+
+/* Worked examples animate the action illustrated by the lesson. */
+@media(prefers-reduced-motion:no-preference){
+ .v-pair .piece{animation-name:unfoldVizMove}
+ .v-loss .piece:nth-child(2){animation-name:unfoldVizLost}
+ .v-stack .piece{animation-name:unfoldVizStack}
+ .v-duel .branches .piece,.v-gate .branches .piece,.v-split .branches .piece{animation-name:unfoldVizFork;transform-origin:center top}
+ .v-sum .piece:last-child{animation-name:unfoldVizValue}
+ .rowModel .piece{animation-name:unfoldVizSize;transform-origin:left}
+
+ @keyframes unfoldVizMove{0%{opacity:.1;transform:translateX(-12px)}70%{background:var(--green)}100%{opacity:1;transform:none}}
+ @keyframes unfoldVizLost{0%{opacity:.1;transform:translateX(-12px)}50%{opacity:1;background:var(--rose)}100%{opacity:.74;transform:none}}
+ @keyframes unfoldVizStack{0%{transform:translateY(-18px);opacity:.1}80%{transform:translateY(2px)}100%{opacity:1;transform:none}}
+ @keyframes unfoldVizFork{0%{transform:scale(.86) translateY(-8px);opacity:.12}100%{opacity:1;transform:none}}
+ @keyframes unfoldVizValue{0%{transform:scale(.8);opacity:.08}75%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+ @keyframes unfoldVizSize{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 -10px -10px -10px)}}
+}
+.modelWalk{display:grid;gap:10px}
+.modelWalk .trackW{display:flex;flex-direction:column;align-items:stretch;gap:6px;counter-reset:stage}
+.modelWalk .trackW>div{background:var(--face);border:1px solid var(--edge);border-radius:8px;padding:9px 12px;overflow-wrap:anywhere}
+.modelWalk .trackW .activeW{background:var(--mint);border-color:var(--ink);box-shadow:var(--pressed)}
+.modelWalk .trackW .futureW{color:var(--muted);border-style:dashed}
+.modelWalk button{padding:9px;border:1px solid var(--edge);border-radius:7px;background:var(--sheet);overflow-wrap:anywhere}
+.modelWalk button[aria-pressed=true]{background:var(--green);border-color:var(--ink)}
+.modelWalk output{display:block;padding:10px;border-radius:7px;background:var(--lav);overflow-wrap:anywhere}
+.modelWalk input{max-width:100%;accent-color:var(--focus)}
+.modelWalk .barW i{background:var(--green)}
+
