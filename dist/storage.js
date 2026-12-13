@@ -3,24 +3,24 @@ const learner=(()=>{
  let session=null
  try{
   const parsed=JSON.parse(sessionStorage.getItem('course-profile'))
-  if(/^[a-f0-9]{24}$/.test(parsed?.id)&&/^[a-f0-9]{48}$/.test(parsed?.secret))session=parsed
+  if(/^[a-f0-9]{24}$/.test(parsed?.id)&&/^[a-f0-9]{64}$/.test(parsed?.secret))session=parsed
  }catch{}
  const prefix=id=>id?'stack-user-'+id+'-':'stack-'
  const key=(name,id=session?.id)=>prefix(id)+name
  const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')
  const unhex=value=>Uint8Array.from(value.match(/../g),part=>parseInt(part,16))
  async function identify(secret){
-  if(!/^[a-f0-9]{48}$/.test(secret))throw Error('Invalid recovery code')
+  if(!/^[a-f0-9]{64}$/.test(secret))throw Error('Invalid recovery code')
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',unhex(secret))))
  }
  async function generate(){
-  const secret=hex(crypto.getRandomValues(new Uint8Array(24)))
+  const secret=hex(crypto.getRandomValues(new Uint8Array(32)))
   return (secret+(await identify(secret)).slice(24,32)).match(/.{8}/g).join('-')
  }
  async function verify(code){
   const value=code.trim().toLowerCase().replace(/[\s-]/g,'')
-  const secret=value.slice(0,48),digest=await identify(secret)
-  if(value.slice(48)!==digest.slice(24,32))throw Error('Invalid recovery code')
+  const secret=value.slice(0,64),digest=await identify(secret)
+  if(value.slice(64)!==digest.slice(24,32))throw Error('Invalid recovery code')
   return {secret,id:digest.slice(0,24)}
  }
  async function crypt(profile){

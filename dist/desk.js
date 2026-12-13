@@ -209,7 +209,7 @@ function account(root){
  const container=$('#recoverF')
  async function prompt(create){
   const code=create?await learner.generate():''
-  container.innerHTML='<form><label>'+(create?'Save this private recovery code':'Enter your recovery code')+'<input type="'+(create?'text':'password')+'" autocomplete="off" spellcheck="false" maxlength="80" required '+(create?'readonly':'')+'></label>'+
+  container.innerHTML='<form><label>'+(create?'Save this private recovery code':'Enter your recovery code')+'<input type="'+(create?'text':'password')+'" autocomplete="off" spellcheck="false" maxlength="100" required '+(create?'readonly':'')+'></label>'+
    (create?'<button type="button" id="copyF">Copy recovery code</button><label><input required type="checkbox"> I saved the code somewhere private.</label><label><input type="checkbox" id="guestF" checked> Copy guest milestones, bookmarks and exam results. Guest work stays here.</label>':'')+
    '<button class="goA">'+(create?'Start profile':'Open profile')+'</button></form>'
   const input=container.querySelector('input')
