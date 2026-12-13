@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!public/
+!public/**
+!api/
+!api/**
+!service.mjs
+!server.mjs
+!test.mjs

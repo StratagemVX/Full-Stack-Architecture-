@@ -1,5 +1,7 @@
 # Quote service
 
+[Level 3 operating guide](OPERATE.md) · Build a container, test readiness, compare a Terraform plan and practise a Kubernetes rollback.
+
 Review the source before running it. Only use your own trusted work and fictional data. The service calculates prices without charging money or reserving inventory.
 
 1. With Node 24, open a terminal in this extracted directory. Run `node --test test.mjs`, then `node server.mjs`. Open http://127.0.0.1:3138/ and enter a quantity. Stop with Ctrl+C.

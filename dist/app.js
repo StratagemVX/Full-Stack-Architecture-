@@ -80,7 +80,7 @@ function sidebar(){
  <a class="labs-link outlineLink" href="#/plan">${icon("book-open",14)} My plan · Start from Zero</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree" tabindex="0" role="region" aria-label="Course lessons"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
- <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
+ <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/industry">Level 3 · Production →</a><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
  side.querySelector('.tree').onscroll=rememberCourse
  side.querySelector('.progress .leaves>div').onscroll=rememberCourse
  revealLesson()
@@ -270,7 +270,8 @@ function navigate(){
  if(destination!==location.hash)history.replaceState(null,'',destination)
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(path[0]==='workspace'){page='App workspace';exercise=-1;workspace.render(path)}
+ if(path[0]==='industry'){page='Production engineering';exercise=-1;industry.render(path)}
+ else if(path[0]==='workspace'){page='App workspace';exercise=-1;workspace.render(path)}
  else if(path[0]==='trace'){page='Experiment';exercise=-1;experiments.render(path)}
  else if(path[0]==='plan'){page='My plan';exercise=-1;plan.render(path)}
  else if(path[0]==='roadmap'||path[0]==='learn'){page='Roadmap';exercise=-1;pathway.render(path[0]==='learn'?path[1]:null)}
@@ -314,7 +315,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[['workspace','Build an app · new workspace'],...journeys.map(p=>['workspace/demo'+p.index,p.name+' · interactive app lab']),...lessons.map(l=>[experiments.url(l).slice(2),'Experiment · '+l.name]),['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[...industry.names,['workspace','Build an app · new workspace'],...journeys.map(p=>['workspace/demo'+p.index,p.name+' · interactive app lab']),...lessons.map(l=>[experiments.url(l).slice(2),'Experiment · '+l.name]),['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){

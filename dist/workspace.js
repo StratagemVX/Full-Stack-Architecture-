@@ -409,6 +409,11 @@ git status · git diff · git commit -m title · git log</pre>
      report.append(item)
     })
     const user=suite.length-(lab?10:0)
+    if(p.goal&&id==='task'+p.lab&&globalThis.crypto?.subtle){
+     await industry.tested(p.lab,f,user>0&&passed===suite.length)
+     if(!current())return
+     if(user>0&&passed===suite.length)report.insertAdjacentHTML('beforeend','<a class="goA" href="#/industry/portfolio">Prepare a Level 3 review →</a>')
+    }
     log.textContent=passed+' / '+suite.length+' passed. Database unchanged.'
     msg(log.textContent+(p.goal&&user<1?' Add your own test to complete this brief.':p.goal&&passed===suite.length?' Assignment checks passed. Explain your choices to a reviewer.':''))
     return
@@ -473,5 +478,5 @@ git status · git diff · git commit -m title · git log</pre>
  }
  list('api.js');history();dbView();preview()
 }
-return {render,leave,domains,valid,create,tests,code,backendSource,compute:checkCase,bundle,historyStream,matches}
+return {assignment:i=>records['task'+i]?.goal?JSON.stringify(records['task'+i].files):'',render,leave,domains,valid,create,tests,code,backendSource,compute:checkCase,bundle,historyStream,matches}
 })()

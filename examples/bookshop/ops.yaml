@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookshop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bookshop
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: bookshop
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: shop
+          image: bookshop-lab:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3138
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3138
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookshop
+spec:
+  type: ClusterIP
+  selector:
+    app: bookshop
+  ports:
+    - port: 80
+      targetPort: 3138

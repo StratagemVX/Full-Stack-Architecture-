@@ -8,6 +8,28 @@ Follow a browser click through a frontend, a gateway, application services and s
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
 
+## Level 3 · Production engineering
+
+[Open the track](https://full-stack-architecture.vercel.app/#/industry) · [Local operating guide](examples/bookshop/OPERATE.md) · [Prepare a capstone](https://full-stack-architecture.vercel.app/#/industry/portfolio)
+
+Start in **Engineering labs → Production engineering**. The track includes 40 practice checkpoints. They measure exercise completion. For a first project, build a working service in App workspace before starting the release exercises.
+
+| Exercise | What to try | Evidence |
+|---|---|---|
+| [Cloud release](https://full-stack-architecture.vercel.app/#/industry/release) | Compare service names, size a replica pool, rehearse a canary or blue-green rollout and restore the working route. | Cost estimate, capacity gate, compatibility check and sample failure count |
+| [Service health](https://full-stack-architecture.vercel.app/#/industry/health) | Change the SLO and failure count. Decide whether to pause optional releases. | Remaining error budget and a monitoring query |
+| [On call](https://full-stack-architecture.vercel.app/#/industry/incident) | Change load, inspect the trace, compare a repair at two workloads and record a report. | 15 deterministic cases with local drafts. Scan, retry and response compatibility link to the live classroom API. |
+| [Distributed systems](https://full-stack-architecture.vercel.app/#/industry/systems) | Decide who owns a stock write, how events are consumed and what happens during partitions. | Nine decisions with interview prompts |
+| [Security](https://full-stack-architecture.vercel.app/#/industry/security) | Review access controls, input handling, credentials, dependency changes and privacy incidents. | Eight decisions with follow-up tests |
+| [Team workflow](https://full-stack-architecture.vercel.app/#/industry/team) | Take a bug from issue triage through Git review and handover. | Five decisions and private notes |
+| [Capstone](https://full-stack-architecture.vercel.app/#/industry/portfolio) | Pass an assignment with a custom test, complete one checkpoint in each preceding area and write seven evidence sections. | Revision-bound local test evidence, self-review, a downloadable packet and a separate response file |
+
+**Rehearsal and deployment.** The provider selector, service metrics and incidents run locally using teaching models. No cloud resources are created. The [container lab](examples/bookshop/OPERATE.md) includes Docker, Terraform and local Kubernetes exercises. The [hosted preview exercise](https://full-stack-architecture.vercel.app/#/studio/desk/deploy) uses a learner-owned Vercel preview and real requests. Review usage costs first.
+
+**Review loop.** Share the exported packet privately with a willing peer. On the capstone page they can open **Review a packet**, inspect the seven answers and download feedback for the learner to import. The packet omits source files. Arrange a separate demonstration. Feedback must match the reviewed answers and revision. The digest detects a mismatch, and does not authenticate the reviewer. Technical judgment, authorship, independent beginner sessions and device testing require people. The coach uses local rules. It gives priority to missed decisions and checks the current assignment against the last passing file snapshot.
+
+Run `node tests/industry.cjs` for the incident, release, budget and review data checks. Browser tests cover the Level 3 screens and assignment handoff. Progress sync includes completion flags. Private exercise notes, code and review answers stay out of the sync packet.
+
 ## Interactive experiments and app development
 
 [Browse app labs](https://full-stack-architecture.vercel.app/#/workspace) · [Try the CPU](https://full-stack-architecture.vercel.app/#/trace/study-cpu-instructions/1) · [Compare database transactions](https://full-stack-architecture.vercel.app/#/trace/transactions/1) · [Review all 252 experiments](docs/EXPERIMENTS.csv)

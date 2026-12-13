@@ -4,3 +4,9 @@ node_modules/
 .DS_Store
 *.log
 .openai/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.plan
+*.tfvars
+crash.log

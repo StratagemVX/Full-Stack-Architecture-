@@ -319,6 +319,37 @@ function probe(){
   })
   category='Other'
   for(const p of ['architect/','architect/plan','architect/canvas','architect/data','architect/ops','architect/compare','architect/review','build','practice','blueprints','cheatsheets','studio','interview','projects'])visit('#/'+p)
+  category='Level 3'
+  go('#/industry')
+  const qa=selector=>document.querySelector(selector)
+  check('production overview',()=>{if(!qa('.pulseI progress'))throw Error('missing progress')})
+  for(const [unit] of industry.units)check(unit,()=>{
+   industry.render(['industry',...unit.split('/')])
+   if(!qa('#workI'))throw Error('empty exercise')
+   if(unit.startsWith('incident/')){
+    const row=onCall.cases.find(c=>unit.endsWith('/'+c[0]))
+    qa('#loadI').value=6;qa('#loadI').onchange()
+    qa('#logI button:nth-child(2)').click()
+    if(!qa('#logI li:nth-child(2)[aria-current]'))throw Error('step did not advance')
+    for(const k of [6,7,5]){
+     const b=[...document.querySelectorAll('.choicesI button')].find(b=>b.textContent===row[k])
+     b.click()
+     if(qa('#reportI').hidden!==(k!==5))throw Error('repair gate')
+    }
+    qa('#fileI').click()
+    if(qa('#outcomeI a'))throw Error('empty report accepted')
+    const note=qa('#reportI textarea')
+    note.value='Test report for '+unit+' with evidence and prevention.';note.oninput()
+    qa('#fileI').click()
+    if(!qa('#outcomeI a'))throw Error('next step missing')
+   }else if(qa('.choicesI')){
+    const [group,n]=unit.split('/'),r=industry.reviews[group][+n-1]
+    for(const k of [3,2]){
+     ;[...document.querySelectorAll('.choicesI button')].find(b=>b.textContent===r[k]).click()
+     if(Boolean(qa('#responseI a'))!==(k===2))throw Error('decision gate')
+    }
+   }
+  })
   category='Scrolling'
   const verifyCredit=()=>{
    const label=document.querySelector('header .signature'),rect=label.getBoundingClientRect()
@@ -488,7 +519,7 @@ async function run(w,h){
   console.log('MOTION_TOTALS',JSON.stringify({...log,warnings:undefined,errors:undefined}))
   console.log('MOTION_ERRORS',JSON.stringify(log.errors))
   for(const row of Object.entries(log.warnings))console.log('MOTION_FLAG',JSON.stringify(row))
-  if(Object.keys(log.warnings).length||log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited['Project experiments']!==2||log.visited.Experiments!==252||log.visited.Workspace!==75||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
+  if(Object.keys(log.warnings).length||log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited['Project experiments']!==2||log.visited['Level 3']!==41||log.visited.Experiments!==252||log.visited.Workspace!==75||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
  }finally{server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
 run(1366,800).then(()=>run(390,844)).then(()=>run(320,700)).then(()=>run(768,1024)).catch(e=>{console.error(e);process.exitCode=1})
