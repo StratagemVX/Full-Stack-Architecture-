@@ -259,7 +259,7 @@ function viewStory(p,index){
  <a class="challenge panel" href="#/projects/${p.index+1}/challenge">${icon('settings',16)} Project challenge</a></aside>
  <article class="sheet panel"><div class="head"><a class="crumb" href="#/projects">Real-world projects / ${pad(p.index+1)} of 37</a><div class="headline"><h1>${p.name}</h1><div class="pills"><span>${icon('list-ordered',12)}${total} steps</span><span>Full stack</span></div></div><p>${p.goal}.</p></div>
  ${board()}<section class="timeline panel"></section></article>
- <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div><section class="screen panel"></section></section>`
+ <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" tabindex="0" role="region" aria-label="Step explanation" aria-live="polite"></div><div class="foot"></div></div><section class="screen panel"></section></section>`
  }
  const list=$('.journey-list')
  list.querySelectorAll('a').forEach((el,i)=>{el.classList.toggle('chosen',i==index);el.classList.toggle('visited',i<index);el.setAttribute('aria-current',i===index?'step':'false')})

@@ -8,6 +8,13 @@ for(const l of catalogue)if(!primer.complete(l,scores))done.delete(l.id)
 const pad=n=>String(n).padStart(2,'0'),href=(l,i)=>`#/${l.id}/${i+1}`,tabs=['Learn','Practice','Blueprints','Cheatsheets']
 const wideCourse=matchMedia('(min-width:1111px) and (min-height:541px)')
 let courseCollapsed=false
+// Moving a panel into a closed dialog can reset its scroll offsets to zero.
+let courseTop=0, progressTop=0, sidebarKey='', needsReveal=true
+function rememberCourse(){
+ const tree=$('#coursePanel .tree'),progress=$('#coursePanel .progress .leaves>div')
+ if(tree?.clientHeight)courseTop=tree.scrollTop
+ if(progressOpen&&progress?.clientHeight)progressTop=progress.scrollTop
+}
 function coursePinned(){return wideCourse.matches&&page==='Learn'}
 function courseState(){
  const button=$('#courseButton')
@@ -19,11 +26,14 @@ function courseState(){
 }
 function placeCourse(){
  const panel=$('#coursePanel'),drawer=$('#courseDrawer'),main=$('main')
+ rememberCourse()
  if(drawer.open)drawer.close()
  document.body.classList.toggle('courseHidden',courseCollapsed&&coursePinned())
- if(!coursePinned())drawer.append(panel)
- else if(main.classList.contains('learn'))main.prepend(panel)
- else main.before(panel)
+ if(!coursePinned()){
+  if(panel.parentElement!==drawer)drawer.append(panel)
+ }else if(main.classList.contains('learn')){
+  if(main.firstElementChild!==panel)main.prepend(panel)
+ }else main.before(panel)
  courseState()
 }
 function toggleCourse(){
@@ -32,7 +42,7 @@ function toggleCourse(){
   courseCollapsed=!courseCollapsed
   placeCourse()
   if(!courseCollapsed)revealLesson()
- }else if(drawer.open)drawer.close()
+ }else if(drawer.open){rememberCourse();drawer.close()}
  else{
   document.body.classList.remove('drawer')
   if(page!=='Learn')sidebar()
@@ -43,7 +53,13 @@ function toggleCourse(){
 }
 function revealLesson(){
  const box=$('#coursePanel .tree'),link=box?.querySelector('.chosen')
+ if(!box?.clientHeight)return
+ box.scrollTop=courseTop
+ if(progressOpen)$('#coursePanel .progress .leaves>div').scrollTop=progressTop
+ if(!needsReveal)return
+ needsReveal=false
  if(link&&(link.offsetTop<box.scrollTop||link.offsetTop+link.offsetHeight>box.scrollTop+box.clientHeight))box.scrollTop=Math.max(0,link.offsetTop-80)
+ courseTop=box.scrollTop
 }
 wideCourse.addEventListener?.('change',()=>{placeCourse();revealLesson()})
 function header(){
@@ -55,14 +71,18 @@ function header(){
 }
 function sidebar(){
  const reference=$('main').classList.contains('learn')&&page==='Learn'
- let side=$('#coursePanel'),scroll=side.querySelector('.tree')?.scrollTop||0
+ const side=$('#coursePanel'),key=(reference?lessonNow.id:'catalog')+'/'+done.size
+ if(sidebarKey===key&&side.querySelector('.tree'))return
+ rememberCourse()
+ sidebarKey=key
  const count=m=>m.items.filter(l=>done.has(l.id)).length+'/'+m.items.length
  side.innerHTML=`<div class="course">${icon('folder',17)}Course<small>${lessons.length} lessons</small><button data-action="course" class="closeCourse" aria-label="Close course panel">${icon('x')}</button></div>
- <a class="labs-link outlineLink" href="#/plan">${icon("book-open",14)} My plan · Start from Zero</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
+ <a class="labs-link outlineLink" href="#/plan">${icon("book-open",14)} My plan · Start from Zero</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree" tabindex="0" role="region" aria-label="Course lessons"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
  <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
- side.querySelector('.tree').scrollTop=reference&&lessonNow===firstLesson&&step===0?0:scroll
+ side.querySelector('.tree').onscroll=rememberCourse
+ side.querySelector('.progress .leaves>div').onscroll=rememberCourse
  revealLesson()
 }
 function lessonPage(l,i){
@@ -74,14 +94,19 @@ function lessonPage(l,i){
  if(l!==firstLesson||i!==0){lastRoute=href(l,i);save('last',lastRoute)}
  visitedSteps[l.id+'-'+i]=true;save('visitedSteps',visitedSteps)
  if(l.labels?primer.complete(l,scores):scores['diagram-'+l.id]&&l.steps.every((_,j)=>visitedSteps[l.id+'-'+j])){done.add(l.id);save('completed',[...done])}
- if(refresh)openFolders=new Set([l.m]);else openFolders.add(l.m)
+ if(refresh){
+  openFolders=new Set([l.m])
+  sidebarKey=''
+  needsReveal=true
+  if(l===firstLesson)courseTop=0
+ }
  if(refresh){
  $('main').className='learn'
  $('main').innerHTML=`
  <article class="sheet panel"><div class="head"><div class="crumb">${pad(pathway.orderedModules.indexOf(m)+1)}. ${m.name} <span>/</span> Lesson ${l.pos+1} of ${m.items.length}</div>
  <div class="headline"><h1>${l.name}</h1><div class="pills"><span>Self-paced</span><span>${icon('chart-no-axes-column',12)}${pathway.titles(pathway.byModule(l.m))}</span><span>${icon('list-ordered',12)}${l.steps.length} steps</span></div></div>
  <p><a class="startLink" href="${l===firstLesson?'#/plan':pathway.url(pathway.byModule(l.m))}">${l===firstLesson?'Start from Zero →':'↖ Roadmap '+pad(pathway.byModule(l.m)+1)}</a> <button class="toolsP" data-action="lessonTools">Notes &amp; terms</button> ${l.labels?'':esc(l.question)} ${academy.bridge(l)} ${simulations.button(l.id)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
- <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div>
+ <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" tabindex="0" role="region" aria-label="Step explanation" aria-live="polite"></div><div class="foot"></div></div>
  <div class="goals panel"></div></section>`
  }
  placeCourse()
@@ -206,13 +231,32 @@ document.querySelector?.('.skip')?.addEventListener('click',event=>{event.preven
 function learnDestination(hash){
  return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
+// Store positions per history entry, so a fresh visit to the same URL starts at the top.
+const readingPositions=new Map()
+let readingEntry=0, nextReadingEntry=0, renderedHash=''
+if(typeof history!=='undefined'&&'scrollRestoration' in history)history.scrollRestoration='manual'
+window.addEventListener('scroll',()=>{
+ if(!renderedHash||location.hash!==renderedHash)return
+ if(!readingEntry&&window.scrollY){
+  readingEntry=++nextReadingEntry
+  history.replaceState({...history.state,readingEntry},'')
+ }
+ if(readingEntry){
+  readingPositions.set(readingEntry,{hash:renderedHash,top:window.scrollY})
+  if(readingPositions.size>150)readingPositions.delete(readingPositions.keys().next().value)
+ }
+},{passive:true})
 function navigate(){
+ const oldLesson=page==='Learn'?lessonNow:null,oldProject=currentProject,oldTop=window.scrollY
+ rememberCourse()
  workspace.leave();experiments.leave();desk.leave();workshop.leave();guidedPractice.dispose()
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
- drawer.append($('#coursePanel'))
+ const panel=$('#coursePanel')
+ if(panel.parentElement!==drawer&&location.hash.split('/')[1]!==oldLesson?.id)drawer.append(panel)
+ drawer.oncancel=rememberCourse
  drawer.onclose=courseState
- drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
+ drawer.onclick=e=>{if(e.target===drawer){rememberCourse();drawer.close()}}
  architecture.stop();academy.stop()
  cancelAnimationFrame(raf)
  if(location.hash!==projectUrl)autoProject=false
@@ -252,7 +296,11 @@ function navigate(){
  revealLesson()
  header();if(!currentProject&&page!=='Roadmap')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
  if(path[0]==='studio'&&['desk','workshop'].includes(path[1]))document.title=$('main h1').textContent+' · Full Stack Architecture'
- window.scrollTo(0,0)
+ const continued=(page==='Learn'&&oldLesson===lessonNow)||(currentProject&&oldProject===currentProject)
+ renderedHash=location.hash
+ const saved=readingPositions.get(history.state?.readingEntry)
+ readingEntry=saved?.hash===renderedHash?history.state.readingEntry:0
+ window.scrollTo({top:readingEntry?saved.top:continued?oldTop:0,behavior:'instant'})
  if(document.activeElement===document.body)$('main').focus({preventScroll:true})
 }
 function info(title,content){
@@ -361,11 +409,15 @@ window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'){e.preventDefault();search();return}
  if(e.target.closest('.trial,.caseLab,.walk,.focusView')||e.ctrlKey||e.altKey||e.metaKey||!$('.board'))return
  if(e.target.closest('[data-node]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
- if(e.target.closest('button,a,summary,[contenteditable]'))return
+ if(e.target.closest('button,a,summary,[contenteditable]')||(k===' '&&e.target.closest('.guide-copy,.tree')))return
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();stepBy(k=='ArrowRight'?1:-1)}
  if((k=='r'||k=='R')&&$('.board'))replay()
  if(k==' '&&!e.target.closest('a')&&(!e.target.closest('button')||e.target.closest('.transport,.actions,.markers'))){e.preventDefault();actions.pause()}
 })
+if(typeof ResizeObserver!=='undefined'){
+ const bar=$('header')
+ new ResizeObserver(()=>document.documentElement.style.setProperty('--header-height',bar.offsetHeight+'px')).observe(bar)
+}
 window.addEventListener('hashchange',navigate)
 if(reduce)paused=true
 navigate()

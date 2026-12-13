@@ -130,6 +130,18 @@ async function probe(){
    location.hash=hash
    await until(()=>q(selector)&&path.join('/')===hash.slice(2))
   }
+  await route('#/workspace','.createX')
+  window.scrollTo(0,235)
+  await until(()=>history.state?.readingEntry&&window.scrollY>0)
+  const listY=window.scrollY
+  await route('#/workspace/demo0','#runX')
+  assert(window.scrollY===0,'new workspace starts at top')
+  history.back()
+  await until(()=>q('.createX')&&Math.abs(window.scrollY-listY)<=1)
+  assert(path.join('/')==='workspace','Back restores workspace list position')
+  history.forward()
+  await until(()=>q('#runX')&&window.scrollY===0)
+  assert(path.join('/')==='workspace/demo0','Forward restores app lab')
   await route('#/plan','.metersP')
   assert(document.querySelectorAll('.weeksP details').length===8,'eight week plan')
   await route('#/plan/level','.planP form')

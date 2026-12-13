@@ -191,9 +191,9 @@ footer{display:flex;flex-direction:column;gap:1px;text-align:center;line-height:
 @media(min-width:761px) and (min-height:541px){.learn,.lab{height:calc(100dvh - 80px);padding-bottom:6px}}
 @media(max-width:1330px){header{gap:9px}.tools .search{width:182px}nav a{min-width:0;padding-inline:10px}.signature{font-size:11px;padding-left:7px}}
 @media(max-width:1120px){.tools .search{width:31px}.tools .search span,.tools kbd{display:none}.brand em{display:none}.signature{font-size:11px}}
-@media(max-width:910px){header{gap:4px}.tools button[data-action=about]{display:none}nav a{padding-inline:6px}.signature{font-size:10px}.journey .screen{padding:10px}.journey .markers button{font-size:10px}}
+@media(max-width:910px){header{gap:4px}.tools button[data-action=about]{display:none}nav a{padding-inline:6px}.journey .screen{padding:10px}.journey .markers button{font-size:10px}}
 @media(max-width:760px){header{gap:6px}.journey .rail .guide-copy p{font-size:14px}.journey .guide-copy{overflow:visible}.journey .screen{padding:14px}.journey .foot{padding-top:5px}footer{padding:15px}.signature{font-size:11px}.journey .tour{min-height:36px}.journey .hoplist li{font-size:12px}.journey .markers{min-width:calc(var(--n)*68px)}}
-@media(max-width:390px){.brand{font-size:11px}.signature{font-size:9px;padding-left:4px}.tools{gap:3px}.brand img{width:16px}.menu{padding:3px}header{gap:4px;padding-inline:5px}}
+@media(max-width:390px){.brand{font-size:11px}.tools{gap:3px}.brand img{width:16px}.menu{padding:3px}header{gap:4px;padding-inline:5px}}
 @media(max-width:760px){body:not(.expanded) .journey .scene .snippet{bottom:-17px;max-width:94%}}
 .notice{height:auto;overflow:auto}.notice main{max-width:700px;padding:32px 20px;margin:auto;line-height:1.7;font-size:15px;display:block}
 .notice h2,.notice h1{margin:28px 0 8px}.notice p{font:inherit;color:inherit;margin:12px 0}

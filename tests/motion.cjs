@@ -319,6 +319,48 @@ function probe(){
   })
   category='Other'
   for(const p of ['architect/','architect/plan','architect/canvas','architect/data','architect/ops','architect/compare','architect/review','build','practice','blueprints','cheatsheets','studio','interview','projects'])visit('#/'+p)
+  category='Scrolling'
+  const verifyCredit=()=>{
+   const label=document.querySelector('header .signature'),rect=label.getBoundingClientRect()
+   if(label.textContent!=='@the.suryaputraa'||parseFloat(getComputedStyle(label).fontSize)<11||
+      rect.width<90||rect.top<0||rect.top>24||rect.right>innerWidth||innerWidth-rect.right>40)
+    warn('creator handle clipped or misplaced',JSON.stringify(rect))
+  }
+  check('course panel and next step',()=>{
+   go('#/study-cpu-instructions/1')
+   if(!coursePinned())toggleCourse()
+   const tree=document.querySelector('#coursePanel .tree')
+   tree.scrollTop=350
+   const offset=tree.scrollTop
+   if(!offset)warn('course cannot scroll')
+   toggleCourse()
+   toggleCourse()
+   if(Math.abs(tree.scrollTop-offset)>1)warn('course lost position after reopening')
+   if(!coursePinned())toggleCourse()
+   window.scrollTo(0,100)
+   const y=window.scrollY
+   if(innerWidth<=420&&!y)warn('lesson cannot scroll')
+   go('#/study-cpu-instructions/2')
+   if(Math.abs(window.scrollY-y)>1)warn('lesson jumped')
+   verifyCredit()
+   if(!coursePinned())toggleCourse()
+   if(Math.abs(document.querySelector('#coursePanel .tree').scrollTop-offset)>1)warn('course lost position on next step')
+   if(!coursePinned())toggleCourse()
+  })
+  check('project and fresh page',()=>{
+   go('#/projects/1/1')
+   if(window.scrollY)warn('project did not start at top')
+   window.scrollTo(0,100)
+   const y=window.scrollY
+   if(innerWidth<=420&&!y)warn('project cannot scroll')
+   go('#/projects/1/2')
+   if(Math.abs(window.scrollY-y)>1)warn('project jumped')
+   verifyCredit()
+   go('#/projects')
+   if(window.scrollY)warn('catalog did not start at top')
+   window.scrollTo(0,250)
+   verifyCredit()
+  })
   // Exercise controls in the local test profile. Timers are stepped deterministically.
   category='Controls'
   const button=selector=>{

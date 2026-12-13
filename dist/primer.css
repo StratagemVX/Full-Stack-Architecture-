@@ -92,8 +92,8 @@ body:has(.curriculum)>header{position:sticky;top:0;z-index:5}
 @media(max-width:1290px){header nav a svg{display:none}header nav a{font-size:11px;padding-inline:4px}header .brand em{display:none}header .tools{gap:5px}}
 @media(max-width:1030px){header{gap:6px}header .tools button[data-action=about],header .brand img{display:none}header nav{gap:2px}header nav a{font-size:10px;padding-inline:3px}}
 @media(max-width:900px){header .brand img{display:block}header .brand em{display:inline}header nav a{font-size:11px}}
-@media(max-width:580px){header .brand em,header:has(.menu) .brand{display:none}header{gap:5px;padding-inline:6px}#courseButton{padding-inline:6px;gap:4px;font-size:11px}header .signature{font-size:9px;padding-left:4px}}
-@media(max-width:390px){header .brand img{display:none}header .tools{gap:3px}header .tools button{padding-inline:5px}header .signature{font-size:8px}}
+@media(max-width:580px){header .brand em,header:has(.menu) .brand{display:none}header{gap:5px;padding-inline:6px}#courseButton{padding-inline:6px;gap:4px;font-size:11px}}
+@media(max-width:390px){header .brand img{display:none}header .tools{gap:3px}header .tools button{padding-inline:5px}}
 @media(max-width:345px){header .brand{display:none}}
 @media(max-height:540px){#courseDrawer .progress .leaves>div{max-height:20vh}#courseDrawer .labs-link{min-height:24px;margin:0;padding-block:2px}#courseDrawer .course{padding-block:0}}
 @media print{#coursePanel,#courseButton{display:none!important}body>#coursePanel+.curriculum{margin-left:0!important}}
@@ -102,3 +102,39 @@ body:has(.curriculum)>header{position:sticky;top:0;z-index:5}
 @media(min-width:901px) and (max-width:1160px){header .brand em,header .brand img,header .tools button[data-action=about]{display:none}header nav{gap:2px}header nav a{font-size:10px;padding-inline:3px}header{gap:5px}}
 @media(min-width:901px) and (max-width:990px){header .brand{display:none}}
 @media(max-width:630px){header nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}header nav a{font-size:clamp(9px,2.55vw,11px);padding:4px 1px}header nav a:last-child{grid-column:span 2}}
+
+/* Keep navigation and the creator visible without covering focused content. */
+@media screen {
+ html{scroll-padding-top:calc(var(--header-height,44px) + 8px)}
+ body>header{position:sticky;top:0;z-index:5}
+ header .tools{margin-left:auto}
+ header .signature{flex:none;white-space:nowrap;font-size:12px;letter-spacing:-.025em;padding:1px 7px;background:var(--mint);color:var(--ink);border:1px solid var(--edge);border-radius:7px}
+ .shelf{top:calc(var(--header-height,44px) + 10px)}
+ html:has(dialog[open],.board.expanded,.bigA,body.drawer){overflow:hidden}
+ dialog,.drawer .journey-list,#courseDrawer .progress .leaves>div{overscroll-behavior:contain}
+ .learn,#coursePanel .tree{overflow-anchor:none}
+ #coursePanel .tree{min-height:0}
+ .learn>#coursePanel .tree{overscroll-behavior:auto}
+}
+@media(min-width:761px) and (min-height:541px){
+ .learn,.lab{height:calc(100dvh - var(--header-height,44px) - 36px);min-height:640px}
+}
+@media(max-width:760px),(max-height:540px){
+ .learn .guide,.learn .guide-copy,.lab .lab-guide{flex:auto;overflow:visible}
+ .board:not(.expanded) .focusView{justify-content:safe center}
+}
+@media(max-width:420px){
+ header .signature{font-size:11px;padding:1px 4px}
+ header .brand img{display:none}
+}
+@media(max-width:380px){header .brand{display:none}}
+@media(max-width:345px){
+ header{gap:3px;padding-inline:4px}
+ header .tools{gap:2px}
+ header .tools button{padding-inline:3px}
+ header .menu{font-size:11px}
+}
+@media(max-height:420px){
+ body>header,body:has(.curriculum)>header{position:relative}
+ html{scroll-padding-top:6px}
+}
