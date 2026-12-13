@@ -2,13 +2,17 @@
 
 ## Data flow and trust boundaries
 
-Vercel serves static files and the optional classroom function at /api/lab. Lessons, animation, progress, drafts and ordinary simulations run in the browser. The Requests, SQL, Access, Inventory and Monitor workshops submit fictional data to the function. Each run creates a new in-memory SQLite database. The demo reader selector has no connection to real identities. Query support is limited to the grammar defined in api/lab.mjs. Never connect it to a real database or send real records.
+Vercel serves static files and the optional classroom function at /api/lab. Lessons, animation, progress, drafts and ordinary simulations run in the browser. The Requests, SQL, Access, Inventory, Monitor and Debug production exercises submit fictional data to the function. Each run creates a new in-memory SQLite database. The demo reader selector has no connection to real identities. Query support is limited to the grammar defined in api/lab.mjs. Never connect it to a real database or send real records.
 
 Treat URL fragments and stored JSON as untrusted. Validate stored types and lesson paths before rendering. Keep user input out of markup and shell interpreters. The content policy restricts scripts and browser data connections to this origin. Styles still allow inline placement for diagrams. Review template interpolation with every change. The host may process request metadata independently.
 
 Inventory initializes its table from at most twenty numeric rows. A successful transaction returns the committed rows for local saving. Failed statements roll back the entire batch. The monitor keeps only the last twenty timing samples during the visit. These are measurements of classroom requests, separate from production monitoring.
 
 Run the editor integration test with node tests/browser.cjs under Chrome. Check the separate sandboxed preview and the JavaScript runner after any change to headers. Only the fixed runner script is loaded in the opaque frame. Learner JavaScript runs in a disposable blob worker with a two-second deadline and no DOM access. A parent timer releases the UI if the frame stops responding. Resource limits are best effort. Never submit private information or run untrusted programs.
+
+The project workspace stores named drafts locally. Its worker evaluates the client formatter and quote service. The downloadable ZIP includes executable files supplied by the learner. Keep the downloadable project separate from the course runtime. The deployment link points to the reviewed Bookshop starter in examples/bookshop. Only the learner can initiate a deployment in their own account.
+
+Folder sync uses the browser directory picker and does not upload to a course account. Only a learner-selected directory is accessed for this purpose. Each browser writes its own course-UUID.json. Devices exchange additive completion marks. Disconnect all active tabs before removing a progress file. The backup importer never loads executable drafts. Test merges across two independent profiles with the intended drive provider, including a delayed update, before recommending it for a class.
 
 ## Release procedure
 

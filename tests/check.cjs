@@ -295,7 +295,7 @@ assert.deepEqual(desk.merge(full,remote),full)
 assert.throws(()=>desk.parseData('{}'))
 assert.throws(()=>desk.parseData(JSON.stringify({...seed,marks:{...seed.marks,completed:['invalid']}})))
 assert(!('editor' in full.marks||'projects' in full.marks||'portfolio' in full.marks))
-assert.equal(desk.proof([{release:'v1',requestId:'a'.repeat(36),qty:1,status:200,total:250},{release:'v1',requestId:'b'.repeat(36),qty:4,status:409}],JSON.parse(desk.initial(0)[4])),'')
+assert.equal(desk.proof([{release:'v1',requestId:'11111111-1111-4111-8111-111111111111',qty:1,status:200,total:250},{release:'v1',requestId:'22222222-2222-4222-8222-222222222222',qty:4,status:409}],JSON.parse(desk.initial(0)[4])),'')
 env.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
 memory.delete('stack-disabled')
 desk.accept(full)
@@ -324,7 +324,7 @@ try{
 console.log('Passed: sync merge, file boundaries, release evidence, animations and three exported projects')
 
 if(Number(process.versions.node.split('.')[0])>=24){
- require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs'],{stdio:'inherit'})
+ require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs','examples/bookshop/test.mjs'],{stdio:'inherit'})
 }
 if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN){
  require('node:child_process').execFileSync(process.execPath,['tests/browser.cjs'],{stdio:'inherit'})

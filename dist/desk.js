@@ -4,7 +4,7 @@ const pages=[
  ['project','Build a project','Create a working app with an editable client, service, catalog and tests.'],
  ['deploy','Cloud deployment','Deploy a preview on your own Vercel project and verify the release.'],
  ['diagnose','Debug production','Inspect traces and query plans. Change one factor and test the repair.'],
- ['review','Project review','Get a practice plan, check your project evidence and request peer feedback.'],
+ ['review','Project review','Get a practice plan, check project evidence and prepare for peer feedback.'],
  ['sync','Sync progress','Merge milestones between devices without transferring private drafts.'],
  ['study','Learner test','Run an independent first-use session and export voluntary feedback.']
 ]
@@ -80,6 +80,7 @@ async function sync(){
   for await(const item of active.values()){
    if(item.kind!=='file'||!/^course-[a-f0-9-]{36}\.json$/.test(item.name))continue
    if(++n>24)throw Error('Too many devices')
+   if(item.name==='course-'+localStorage.getItem('stack-device')+'.json'&&(await item.getFile()).size===0)continue
    doc=merge(doc,await readFile(item))
   }
   if(folder!==active)return
@@ -87,6 +88,7 @@ async function sync(){
   const device=localStorage.getItem('stack-device')||crypto.randomUUID()
   if(!/^[a-f0-9-]{36}$/.test(device))throw Error('Invalid device')
   localStorage.setItem('stack-device',device)
+  if(!enabled()||active!==folder)return
   const target=await active.getFileHandle('course-'+device+'.json',{create:true})
   if((await (await target.getFile()).text())!==outgoing&&active===folder&&enabled()){
    const writer=await target.createWritable()
@@ -98,7 +100,7 @@ async function sync(){
 }
 function disconnect(){clearInterval(interval);folder=null;updateStatus()}
 function devices(a,b){
- a.innerHTML='<small>01 / AUTOMATIC · DESKTOP</small><h2>Use a synced folder</h2><p>Choose the same dedicated private folder in your cloud drive on each computer. Your drive app must already sync that folder. Each browser writes its own progress file and merges the others every 20 seconds while this tab stays open.</p><p>Connect once per visit. Finish syncing before you close the tab. Only connect your own devices. Resetting local data does not erase cloud copies.</p><div class="controlsA"><button class="goA">Connect folder</button><button>Sync now</button><button>Disconnect</button></div><p id="syncState"></p><p id="syncStatus" role="status"></p><button hidden id="applySync">Reload merged progress</button>'
+ a.innerHTML='<small>01 / AUTOMATIC · DESKTOP</small><h2>Use a synced folder</h2><p>Choose the same dedicated private folder in your cloud drive on each computer. Your drive app must already sync that folder. Each browser writes its own progress file and merges the others every 20 seconds while this tab stays open.</p><p>Connect once per visit. Finish syncing before you close the tab. Only connect your own devices. Disconnect both devices before deleting synced files. Resetting local data does not erase cloud copies.</p><div class="controlsA"><button class="goA">Connect folder</button><button>Sync now</button><button>Disconnect</button></div><p id="syncState"></p><p id="syncStatus" role="status"></p><button hidden id="applySync">Reload merged progress</button>'
  b.innerHTML='<small>02 / ANY DEVICE</small><h2>Transfer a progress file</h2><p>Download the file, transfer it privately, then open it here on the other device. Repeat in reverse to bring back new progress.</p><button>Download progress</button><label>Choose progress file<input type="file" accept=".json,application/json"></label><p role="status"></p><button disabled>Merge achievements</button><h3>What travels?</h3><p>Lesson completion, visited steps, quiz milestones, achievements and challenge passes are combined. Your drafts, inventory, theme, comments and current position stay on this device. Files contain readable progress. A merge cannot undo a pass.</p><a href="guide.html">Privacy &amp; use ↗</a>'
  const [connect,now,off]=a.querySelectorAll('button')
  const [download,combineButton]=b.querySelectorAll('button'),file=b.querySelector('input'),msg=b.querySelector('[role]')
@@ -239,7 +241,7 @@ function project(a,b){
   const payload=await independent.execute(source,[qty,...cases.map(row=>row[0])].map(n=>({qty:n,catalog:c})))
   if(!a.isConnected)return
   menu.disabled=run.disabled=reset.disabled=code.disabled=input.disabled=false;cancel.disabled=true
-  if(!payload?.results||payload.results.length!==cases.length+1||!payload.results[0]?.value?.response){msg.textContent=String(payload?.error||payload?.results?.[0]?.error||'Check both functions.');return}
+  if(!Array.isArray(payload?.results)||payload.results.length!==cases.length+1||!payload.results[0]?.value?.response){msg.textContent=String(payload?.error||payload?.results?.[0]?.error||'Check both functions.');return}
   const first=payload.results[0].value
   preview(String(first.label))
   b.querySelector('pre').textContent=JSON.stringify({request:{qty},response:first.response},null,2)
@@ -265,7 +267,7 @@ function drawFlow(node,steps){
 }
 function proof(input,c){
  const [ok,bad]=input
- const id=x=>typeof x?.requestId==='string'&&/^[0-9a-f-]{36}$/.test(x.requestId)
+ const id=x=>typeof x?.requestId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x.requestId)
  if(!id(ok)||!id(bad)||ok.requestId===bad.requestId)return 'Use two distinct request receipts.'
  if(ok.release!==c.release||bad.release!==c.release)return 'Check the project and release number in both receipts.'
  if(ok.qty!==1||ok.status!==200||ok.total!==c.price+c.fee)return 'Repeat the one-unit test and check the catalog price plus fee.'
@@ -273,13 +275,13 @@ function proof(input,c){
  return ''
 }
 function deploy(a,b){
- a.innerHTML='<small>01 / REAL CLOUD EXERCISE</small><h2>Ship two versions</h2><p>A preview is a separate hosted copy for testing. Use a new practice project you own. Check visibility, limits and costs before uploading. Never include client records, secrets or payment details.</p><ol><li>In <a href="'+route('project')+'">Build a project</a>, fix the starter and download its ZIP. Review your files, extract them and open a terminal in that folder.</li><li>With Node 24, run the tests and start your local service.<pre>node --test test.mjs\nnode server.mjs</pre>Visit http://127.0.0.1:3138/ and try one unit. Stop with Ctrl+C.</li><li>With the <a href="https://vercel.com/docs/cli" target="_blank" rel="noopener">Vercel CLI</a>, sign in on your own device. Run the following in that folder.<pre>vercel login\nvercel deploy</pre>Choose a new project. Keep public as the output directory. Open the preview URL returned by the CLI.</li><li>Use the receipt checker here. Save the URL privately. Change the fee and release to v2, test, then deploy to the same project. Keep its .vercel folder when updating source files.</li></ol><details><summary>Practice promotion and recovery</summary><p>Only in your disposable project, promote the checked v1 preview, then v2. Replace each placeholder with the corresponding deployment URL.</p><pre>vercel promote V1_URL\nvercel promote V2_URL\nvercel rollback V1_URL</pre><p>Check the release at the production URL after each change. Time the recovery. Retest both orders, compare totals and remove the practice project when finished. If a command is unavailable on your plan, use the project dashboard to restore the earlier working deployment.</p><a href="https://vercel.com/docs/cli/rollback">Rollback guide ↗</a></details>'
- b.innerHTML='<small>02 / DEPLOYMENT EVIDENCE</small><h2>Check a preview</h2><label>Project<select>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><p id="deployGoal"></p><div class="journeyD"></div><p>Use the form on your deployed site. Copy only the two JSON receipts into these boxes. Inspect each POST in the Network panel and find its request ID in the response.</p><label>One unit<textarea rows="6" maxlength="800"></textarea></label><label>Above the limit<textarea rows="6" maxlength="800"></textarea></label><button class="goA">Check receipts</button><p role="status"></p><p class="noteW">This compares pasted evidence with your catalog locally. It cannot independently authenticate a deployment. No hosting access is granted to the course.</p><a href="'+route('diagnose')+'">Investigate a broken release →</a>'
+ a.innerHTML='<small>01 / REAL CLOUD EXERCISE</small><h2>Ship two versions</h2><p>A preview is a separate hosted copy for testing. Use a new practice project you own. Check visibility, limits and costs before uploading. Never include client records, secrets or payment details.</p><article class="traceD"><h3>Browser route · Bookshop</h3><p>Start with the <a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/examples/bookshop" target="_blank" rel="noopener">tested v1 source</a>. The setup link opens Vercel. Continuing there can create a repository and a hosted project in your accounts. Only the example files are included.</p><a class="goA" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FStratagemVX%2FFull-Stack-Architecture-%2Ftree%2Fmain%2Fexamples%2Fbookshop" target="_blank" rel="noopener">Set up Bookshop on Vercel ↗</a><p>Open your hosted page. Submit quantities 1 and 4. For the starter, expect ₹250 and a 409. To try v2, edit the fee and release in service.mjs on a new branch in your copy. Update expected totals in test.mjs, inspect the preview and compare the two releases.</p></article><h3>CLI route · Your edited project</h3><ol><li>In <a href="'+route('project')+'">Build a project</a>, fix the starter and download its ZIP. Review your files, extract them and open a terminal in that folder.</li><li>With Node 24, run the tests and start your local service.<pre>node --test test.mjs\nnode server.mjs</pre>Visit http://127.0.0.1:3138/ and try one unit. Stop with Ctrl+C.</li><li>With the <a href="https://vercel.com/docs/cli" target="_blank" rel="noopener">Vercel CLI</a>, sign in on your own device. Run the following in that folder.<pre>vercel login\nvercel deploy</pre>Choose a new project for the first preview. Keep public as the output directory. Open the preview URL returned by the CLI.</li><li>Use the receipt checker here. Save the URL privately. Change the fee and release to v2, test, then deploy to the same project. Keep its .vercel folder when updating source files.</li></ol><details><summary>Practice promotion and recovery</summary><p>Only in your disposable project, promote the checked v1 preview, then v2. Replace each placeholder with the corresponding deployment URL.</p><pre>vercel promote V1_URL\nvercel promote V2_URL\nvercel rollback V1_URL</pre><p>Check the release at the production URL after each change. Time the recovery. Retest both orders, compare totals and remove the practice project when finished. If a command is unavailable on your plan, use the project dashboard to restore the earlier working deployment.</p><a href="https://vercel.com/docs/cli/rollback">Rollback guide ↗</a></details>'
+ b.innerHTML='<small>02 / DEPLOYMENT EVIDENCE</small><h2>Check a preview</h2><label>Project<select><option>Bookshop · hosted starter</option>'+names.map(n=>'<option>'+n+' · my draft</option>').join('')+'</select></label><p id="deployGoal"></p><div class="journeyD"></div><p>Use the form on your deployed site. Copy only the two JSON receipts into these boxes. Inspect each POST in the Network panel and find its request ID in the response.</p><label>One unit<textarea rows="6" maxlength="800"></textarea></label><label>Above the limit<textarea rows="6" maxlength="800"></textarea></label><button class="goA">Check receipts</button><p role="status"></p><p class="noteW">This compares pasted evidence with your catalog locally. It cannot independently authenticate a deployment. No hosting access is granted to the course.</p><a href="'+route('diagnose')+'">Investigate a broken release →</a>'
  const menu=b.querySelector('select'),goal=$('#deployGoal'),msg=b.querySelector('[role]'),inputs=[...b.querySelectorAll('textarea')]
  let c
  menu.onchange=()=>{
   msg.textContent='';inputs.forEach(t=>t.value='')
-  try{c=catalogData(drafts[menu.selectedIndex]||initial(menu.selectedIndex));goal.textContent='Test '+c.release+' with quantities 1 and '+(c.limit+1)+'. Expected total for one unit is ₹'+(c.price+c.fee)+'.'}
+  try{c=catalogData(menu.selectedIndex===0?initial(0):drafts[menu.selectedIndex-1]||initial(menu.selectedIndex-1));goal.textContent='Test '+c.release+' with quantities 1 and '+(c.limit+1)+'. Expected total for one unit is ₹'+(c.price+c.fee)+'.'}
   catch{c=null;goal.textContent='Fix catalog.json in the project first.'}
  }
  menu.onchange()
@@ -411,10 +413,10 @@ function review(a,b){
  selector.onchange()
 }
 const tasks=[
- ['Find the first lesson and describe what the computer does.','#/learn'],
- ['Find an example of a click and reply. Explain which computer answers the request.','#/roadmap'],
- ['Find the e-commerce project. Pause its animation and predict the next step.','#/projects'],
- ['Reserve two units, try a failed transfer and show what remains. Explain why.','#/studio/workshop/inventory']
+ ['Find the first lesson and describe what the computer does.'],
+ ['Find an example of a click and reply. Explain which computer answers the request.'],
+ ['Find the e-commerce project. Pause its animation and predict the next step.'],
+ ['Reserve two units, try a failed transfer and show what remains. Explain why.']
 ]
 function study(a,b){
  a.innerHTML='<small>VOLUNTARY / FIRST VISIT</small><h2>Try the course without hints</h2><p>For a first-time learner using a fresh browser profile. Read each task, start its timer and explore the course in a new tab. Come back to record what happened. You can stop at any time.</p><p>Use no names or personal details. These notes remain in this tab until you leave or download them. The course tab uses its usual <a href="guide.html" target="_blank" rel="noopener">saving settings</a>.</p><label class="consentD"><input type="checkbox"> I want to try these tasks and record my experience.</label><div id="tasksD"></div>'

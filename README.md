@@ -14,6 +14,32 @@ Maintained by **@the.suryaputraa**. This repository contains the browser applica
 
 Follow a library reservation from the reader’s screen to a saved loan. Each of four stages has eight lessons. Make a prediction, check the explanation and complete the independent task. The course remembers solved decisions in this browser when storage is enabled. Follow **Go deeper** for related reference material. Use **Architect** for simulations and **Build** for optional implementation practice.
 
+## Project Studio
+
+[Open the Bookshop example on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FStratagemVX%2FFull-Stack-Architecture-%2Ftree%2Fmain%2Fexamples%2Fbookshop) · [Inspect the source](examples/bookshop/)
+
+The Vercel setup flow offers to copy this example into your own account. Review costs and access before creating anything. Your local drafts stay in this browser.
+
+[Start a project](https://full-stack-architecture.vercel.app/#/studio/desk/project) · [Deploy](https://full-stack-architecture.vercel.app/#/studio/desk/deploy) · [Debug](https://full-stack-architecture.vercel.app/#/studio/desk/diagnose) · [Review](https://full-stack-architecture.vercel.app/#/studio/desk/review) · [Sync progress](https://full-stack-architecture.vercel.app/#/studio/desk/sync) · [First-visit study](https://full-stack-architecture.vercel.app/#/studio/desk/study)
+
+Find **Project Studio** in Engineering labs. For a first visit, start with the roadmap and follow the library example through a successful request. Project Studio is a later exercise that assumes basic JavaScript.
+
+1. Choose Bookshop, Courier or Tickets. Run the starter, identify which request breaks the contract, repair the quantity check and rerun all six cases. Customize the card, stylesheet, display function, service and JSON catalog. A browser worker runs the two functions. The preview limits markup and styles. The project uses a read-only catalog and never charges a card.
+2. Download the ZIP, inspect all files and extract it. With Node 24, run `node --test test.mjs`, then `node server.mjs`. Open [the local service](http://127.0.0.1:3138/) and inspect POST /api/quote. Keep private data out of all drafts. Only deploy code you understand and own.
+3. Use an isolated practice project on your own hosting account to preview two releases. Check any usage charges first. Record request IDs, the successful total and the over-limit status. The receipt checker runs locally. A pasted response cannot prove who deployed the app. Demonstrate the working preview and recovery to a reviewer.
+4. Reproduce a slow parcel lookup, a repeated order after a lost response, and an incompatible response change. Compare request IDs, measured operations and the SQLite plan or client output. Change one factor, verify the result and replay the baseline. Each classroom request starts with fresh fixtures.
+5. In Project review, inspect the suggested practice plan, fill in the seven evidence sections shared with roadmap lesson 32 and download the review packet. Local rules highlight possible gaps. Ask a peer to test a new case and record their observations. No automated score certifies competence.
+
+### Moving between devices
+
+Choose **Course → Progress → Sync progress** or open the sync page. Use a new, private folder already synchronized by your own cloud drive. Connect it on both computers in a desktop browser with directory access. Each browser writes a separate readable progress file. Sync runs on connection, on demand and every 20 seconds while the course is open. Use **Sync now** before closing, allow your drive to finish, then sync on the other device. Reload to refresh incoming achievements. Browser permissions and file access are requested again on the next visit.
+
+For other browsers, download the progress JSON, transfer it privately and merge it on the receiving device. The operation combines achievements. It excludes project code, private notes, position, theme and inventory. Turn off syncing and disconnect every device before deleting shared files. Clearing browser storage alone leaves external copies untouched.
+
+### Independent learner sessions
+
+Invite a willing first-time learner to open the [session guide](https://full-stack-architecture.vercel.app/#/studio/desk/study) in a fresh profile. Let them work unprompted. The participant can record task outcomes, approximate elapsed time, their input method and notes, then choose whether to share the downloaded report. The site has no automatic submission. Use the [field protocol](docs/OPERATIONS.md#learner-and-accessibility-field-check) to distinguish an observed blocker from a suggested design change. Automated test fixtures are excluded from learner results.
+
 ## Run the workshop
 
 [Requests](https://full-stack-architecture.vercel.app/#/studio/workshop/requests) · [SQL](https://full-stack-architecture.vercel.app/#/studio/workshop/sql) · [Access](https://full-stack-architecture.vercel.app/#/studio/workshop/access) · [Incidents](https://full-stack-architecture.vercel.app/#/studio/workshop/incidents) · [Code review](https://full-stack-architecture.vercel.app/#/studio/workshop/review) · [Release](https://full-stack-architecture.vercel.app/#/studio/workshop/release) · [My next steps](https://full-stack-architecture.vercel.app/#/studio/workshop/next)
@@ -439,6 +465,7 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 | [storage.js](dist/storage.js) · [app.js](dist/app.js) | Preferences, progress, navigation, search and input handling |
 | [icons.js](dist/icons.js) · [stack.svg](dist/stack.svg) · [mono.woff2](dist/mono.woff2) | Icons, site mark and locally served typography |
 | [tests/check.cjs](tests/check.cjs) | Dependency-free integrity check |
+| [desk.js](dist/desk.js) · [Bookshop template](examples/bookshop/) | Multi-file project editor, ZIP export, cloud deployment exercise, debugging, review, progress sync and first-visit sessions |
 | [independent.js](dist/independent.js) · [runner.js](dist/runner.js) | JavaScript practice, preview, transaction replay, timing samples and defensive decisions |
 | [workshop.js](dist/workshop.js) · [workshop.css](dist/workshop.css) | Live request editor, SQL results, incident drills and personalized revision |
 | [lab.mjs](api/lab.mjs) · [serve.mjs](serve.mjs) | Classroom API and local server |
@@ -448,12 +475,12 @@ The browser loads classic scripts in the order specified in the HTML. Hash navig
 
 The live API handles requests against fictional data. Payment events, identity selection, terminal exercises and release actions are teaching models. They do not contact a bank, run a shell or provision infrastructure. Use fictional data. Timings illustrate execution order and should not be used as performance benchmarks.
 
-Code drafts, coding challenge passes, committed practice inventory, workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
+Project source drafts, studio milestones, code drafts, coding challenge passes, committed practice inventory, workshop progress, missed checks, project evidence drafts, ShopNest drafts and passes, preferences, the last lesson, completed lessons, practice answers, scores and solved challenges use browser local storage with the `stack-` prefix. Different domains and browser profiles have separate progress. Clearing site data erases local progress. If storage is disabled, the app can run without persisting changes.
 
 ### Privacy and limitations
 
 - Use fictional inputs. The simulated terminal supports selected exercises and cannot administer a machine.
-- Local progress has no account-based recovery or cross-device synchronization. Clearing site storage also removes completed challenges.
+- Progress has no course account recovery. Use folder sync or transfer a backup between devices. Clearing site storage also removes completed challenges.
 - The lab cost models simplify hardware, contention and network behavior. Use real measurements before choosing an architecture for production.
 - The course includes reduced-motion handling. Use the step controls to review the explanation at your own pace.
 

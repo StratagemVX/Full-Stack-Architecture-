@@ -120,6 +120,16 @@ async function probe(){
   await connect.onclick()
   assert(read('workshop',{}).release&&q('#syncStatus').textContent.includes('Synced at'),'connected folder merge')
   off.click()
+  assert(matchMedia('(prefers-reduced-motion: reduce)').matches,'reduced motion enabled')
+  let inspected=0
+  for(const l of lessons.filter(x=>x.visual&&visuals.picture(x).includes('workedD'))){
+   q('#courseDrawer').append(q('#coursePanel'))
+   lessonPage(l,3)
+   const graphic=q('.workedD')
+   if(graphic.getAnimations({subtree:true}).length||!graphic.querySelector('svg[aria-label]')||!graphic.textContent.trim())throw Error('Reduced motion failed for '+l.id)
+   inspected++
+  }
+  assert(inspected===14,'14 static equivalents')
  }catch(e){failure=String(e.stack).slice(0,340)+' '+q('main').innerText.slice(-420)}
  await fetch('/result',{method:'POST',body:JSON.stringify({checks,failure})})
 }
@@ -148,7 +158,7 @@ async function run(){
  })
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  proc=spawn(process.env.CHROME_BIN||'google-chrome',['--headless','--disable-gpu','--disable-background-networking','--no-first-run','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/#/studio/workshop/editor'])
+  proc=spawn(process.env.CHROME_BIN||'google-chrome',['--headless','--force-prefers-reduced-motion','--disable-gpu','--disable-background-networking','--no-first-run','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/#/studio/workshop/editor'])
   proc.stderr.on('data',c=>err=(err+c).slice(-800))
   proc.once('error',e=>{err=String(e);finish('')})
   proc.once('close',()=>finish(''))
