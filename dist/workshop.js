@@ -19,6 +19,7 @@ function render(value){
  const main=$('main')
  main.className='architect workshop'
  main.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>HANDS-ON WORKSHOP · <span id="doneW">'+progress()+'</span> / 10</small></div><h1>'+tabs[i]+'</h1><nav class="navA" aria-label="Workshop">'+ids.map((id,j)=>'<a href="'+path(j)+'" '+(i===j?'aria-current="page"':'')+'>'+tabs[j]+'</a>').join('')+'</nav><p>'+help[i]+'</p><div class="workGrid"><section id="controlsW" class="panel"></section><section id="outputW" class="panel"></section></div><div class="lineA bottomW"><a href="#/roadmap">Course roadmap</a>'+route((i+1)%ids.length)+'</div>'
+ if(i!==10)main.querySelector('.workGrid')?.insertAdjacentHTML('beforebegin','<div class="prepP">Before you start · <a href="#/learn/'+[4,14,15,20,25,26,5,19,29,16][i]+'">Review the related lesson</a> · <a href="#/plan">My plan</a></div>')
  const controls=$('#controlsW'),output=$('#outputW')
  const complete=()=>{win(ids[i]);$('#doneW').textContent=progress()}
  if(i<3)return network(i,controls,output,complete)
@@ -228,6 +229,7 @@ function next(left,right){
  right.innerHTML='<small>INDEPENDENT PROJECTS</small><h2>Prove it with a test</h2><p>Choose a brief. Write down your predicted results before reading the sample code. Run the tests against your own implementation, then explain a failing case to a reviewer.</p><h3>01 · ShopNest</h3><p>Protect the last item, verify totals and test a competing purchase.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/shopnest">Open checkout tests ↗</a><h3>02 · Equipment lending</h3><p>Keep one active loan per camera. Verify a retry and a denied read.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/capstone">Open lending tests ↗</a><h3>03 · Delivery</h3><p>Reject stale updates, calculate ETA and verify the final handoff.</p><a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/delivery">Open dispatch tests ↗</a><p><a href="#/learn/32">Write a project review →</a></p><p><a href="#/studio/desk/review">Get personalized feedback →</a></p><p><a href="#/studio/desk/sync">Sync progress →</a></p>'
 }
 function attempt(l,n,ok){
+ plan.attempt(l,ok)
  const id=l.id+'-q'+n
  if(ok)clear(id);else flag(id)
  if([0,1,2].some(j=>misses[l.id+'-q'+j]))flag(l.id);else clear(l.id)
@@ -236,5 +238,5 @@ function related(i){
  const match={4:0,5:6,6:6,9:6,12:0,13:0,14:1,15:2,16:9,18:1,19:7,20:3,21:3,22:4,23:4,24:0,25:4,26:4,27:5,28:5,29:8,30:5,31:3,32:10}[i+1]
  return match===undefined?'':'<a href="'+path(match)+'">Workshop · '+tabs[match]+' ↗</a>'
 }
-return {render,leave,attempt,links,recommend,reviews,related}
+return {misses,progress,render,leave,attempt,links,recommend,reviews,related}
 })()

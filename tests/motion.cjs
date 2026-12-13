@@ -260,6 +260,13 @@ function probe(){
   }
   category='Project studio'
   for(const link of desk.links)visit('#/'+link[0])
+  category='Learning plan'
+  visit('#/plan')
+  for(const id of ['level','terms','exams','saved'])check('#/plan/'+id,()=>plan.render(['plan',id]))
+  for(let n=1;n<=39;n++)check('#/plan/exam/'+n,()=>{
+   plan.render(['plan','exam',n])
+   if(document.querySelectorAll('.planP fieldset').length!==5||document.querySelectorAll('.sortP li').length!==5)throw Error('missing exam task')
+  })
   category='Workshop'
   for(const link of workshop.links)check(link[0],()=>{
    go('#/'+link[0])

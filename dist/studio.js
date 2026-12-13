@@ -42,22 +42,32 @@ let scores=read('scores',{}),builds=read('builds',{}),picked=[],activeQuiz,quest
 function record(k){scores[k]=true;save('scores',scores)}
 function question(l,n){
  let [ask,good,...wrong]=l.questions[n],choices=[...wrong];choices.splice(Math.floor(Math.random()*(choices.length+1)),0,good)
- activeQuiz={l,n,good,choices}
+ const pair=n===1,numeric=!pair&&/^-?(0|[1-9]\d*)(\.\d+)?$/.test(good)&&Number.isSafeInteger(Number(good))
+ activeQuiz={l,n,good,choices,pair,numeric}
+ if(pair){
+  const options=plan.shuffle(l.questions.slice(0,2).flatMap((q,j)=>q.slice(1).map((v,k)=>[j,k,v])))
+  return '<section class="quiz"><b>Choose the result and its explanation.</b>'+options.map(([j,k,v])=>'<label class="pickP"><input type="checkbox" value="'+j+'-'+k+'">'+(j?'Reason':'Result')+' · '+esc(v)+'</label>').join('')+'<button class="checkP" data-pick="0">Check both</button><p role="status"></p></section>'
+ }
+ if(numeric)return '<section class="quiz"><label><b>'+esc(ask)+'</b><input type="number" inputmode="decimal" step="any" placeholder="Your answer"></label><button data-pick="0" class="checkP">Check answer</button><p role="status"></p></section>'
  return `<section class="quiz"><b>${esc(ask)}</b><div class="choices">${choices.map((c,i)=>`<button data-pick="${i}">${esc(c)}</button>`).join('')}</div><p role="status"></p></section>`
 }
 function testAnswer(i){
- const {l,n,good,choices}=activeQuiz,ok=choices[i]===good
+ const {l,n,good,choices,pair,numeric}=activeQuiz
+ const picked=[...document.querySelectorAll('.quiz input:checked')].map(el=>el.value)
+ if(pair&&picked.length!==2){$('.quiz p').innerText='Select two answers.';return}
+ if(numeric&&!Number.isFinite($('.quiz input').valueAsNumber)){$('.quiz p').innerText='Enter a number.';return}
+ const ok=pair?picked.includes('0-0')&&picked.includes('1-0'):numeric?$('.quiz input').valueAsNumber===Number(good):choices[i]===good
  assessments.mark(l,n,ok)
  workshop.attempt(l,n,ok)
  if(ok){record(l.id+n);if($('#solved'))$('#solved').innerText=Object.keys(scores).filter(k=>k.startsWith('study-')).length;if(primer.complete(l,scores)){done.add(l.id);save('completed',[...done]);if(page=='Learn')sidebar()}}
  if($('.vizFoot span'))$('.vizFoot span').textContent=[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks'
   const feedback=n===2?good+' · '+l.rule+'.':l.why
- $('.quiz p').innerText=ok?'Correct. '+feedback+(n===2?' · '+assessments.status(l):''):'Try again. '+(n===0?l.meaning:l.why)
+ $('.quiz p').innerText=ok?'Correct. '+feedback+(n===2?' · '+assessments.status(l):''):'Try again. '+(n===0?l.meaning:n===2?l.rule:l.why)
  if(ok&&page==='Learn'){
   const goal=document.querySelectorAll('.goals>div')[n]
   if(goal){goal.classList.add('checked');goal.querySelector('i').innerHTML=icon('check',11)}
  }
- $('.quiz button[data-pick="'+i+'"]').className=ok?'chosen':'danger'
+ $('.quiz button[data-pick="'+i+'"]').className=(numeric||pair?'checkP ':'')+(ok?'chosen':'danger')
 }
 const toolsList=[['studio/desk/project','Project studio','Build, test, deploy and review a service.','terminal'],['studio/workshop/next','My next steps','Retry missed questions and check lab progress.','list-ordered'],['studio/workshop/requests','Live workshop','Run HTTP, SQLite and operations labs.','terminal'],['studio','Engineering labs','Run code, trace requests, simulate failures and build a system.','terminal'],['projects','Project blueprints','Design and test 37 applications at different scales.','layers'],['interview','Interview & assessment','Explain an outcome and test your understanding.','clipboard-list']]
 function studio(){

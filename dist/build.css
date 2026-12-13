@@ -24,10 +24,10 @@ header nav a{min-width:0;padding-inline:clamp(6px,.9vw,16px)}
 .taskbox{display:flex;align-items:baseline;gap:18px;padding:13px 16px;background:var(--gold);border:1px solid var(--edge);border-radius:10px}
 .taskbox b{white-space:nowrap}
 .pair,.extras{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.desk{min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.desk label,.desk strong{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper);font-weight:700;font-size:12px}
+.academy .desk{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.academy .desk label,.academy .desk strong{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper);font-weight:700;font-size:12px}
 #editor{border:0;resize:vertical;min-height:142px;flex:1;width:100%;padding:16px;font:inherit;color:inherit;background:var(--face);outline-offset:-3px}
-.desk .bar{border-top:1px solid var(--line);padding:10px 14px}
+.academy .desk .bar{border-top:1px solid var(--line);padding:10px 14px}
 .academy .primary,.academy #play,.more button{display:inline-flex;padding:8px 12px;border:1px solid var(--ink);background:var(--green);box-shadow:var(--pressed);font-weight:750;border-radius:8px}
 .academy .primary:hover,.academy #play:hover,.more button:hover{background:var(--gold)}
 #sample:not(:empty){background:var(--face);white-space:pre-wrap;padding:20px;font:16px/1.5 system-ui;flex:1;border-bottom:1px solid var(--line)}

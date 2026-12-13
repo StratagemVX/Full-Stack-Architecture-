@@ -1,0 +1,43 @@
+.planP{padding-top:clamp(12px,3vw,34px)}
+.planHero,.metersP,.weeksP{display:grid;gap:16px;margin-bottom:24px}
+.planHero{grid-template-columns:1.6fr 1fr;align-items:center;background:var(--face);border:1px solid var(--edge);border-radius:16px;padding:clamp(16px,3vw,36px);box-shadow:var(--lift)}
+.planHero>div+div,.prepP{border-left:4px solid var(--success);background:var(--mint);padding:12px 16px;border-radius:8px}
+.prepP{margin:12px 0;line-height:1.8;max-width:86ch}
+.planP .controlsA a:not(.goA),.planP p a,.supportP a,.prepP a{color:var(--focus);text-decoration:underline;text-underline-offset:3px}
+.planP .navA{margin-top:12px}
+.metersP{grid-template-columns:repeat(4,minmax(0,1fr))}
+.weeksP{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.metersP>div,.planP .weeksP details,.planP article,.planP fieldset{min-width:0;background:var(--sheet);border:1px solid var(--edge);border-radius:12px;padding:16px;margin:0;box-shadow:var(--lift)}
+.metersP strong,.metersP progress{display:block;width:100%;font-size:19px;accent-color:var(--focus)}
+.metersP progress{margin-top:8px;height:9px}
+.planP .weeksP details{border-top:4px solid var(--success)}
+.planP .weeksP details:nth-child(even){border-top-color:var(--gold)}
+.planP .weeksP summary{color:var(--ink);font-size:15px;padding:2px}
+.planP form{max-width:80ch}
+.planP fieldset{margin:26px 0;padding:14px}
+.planP legend{font-weight:750;padding:0 8px;max-width:100%;line-height:1.6}
+.planP fieldset label,.quiz .pickP{display:flex;align-items:center;gap:12px;cursor:pointer;border-radius:7px;padding:8px;min-height:42px;color:var(--ink);font-size:inherit}
+.planP fieldset label:hover,.quiz .pickP:hover,.planP fieldset label:has(:checked),.quiz .pickP:has(:checked){background:var(--lav)}
+.planP fieldset input:not([type=number]),.quiz .pickP input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--focus)}
+.planP fieldset label:has([type=number]){display:grid}
+.planP input[type=number],.supportP textarea,.quiz input[type=number]{font:inherit;display:block;width:100%;max-width:100%;padding:10px;background:var(--face);color:var(--ink);border:1px solid var(--edge);border-radius:7px;margin:8px 0}
+.sortP{list-style:none;padding:0;counter-reset:position}
+.sortP li{display:flex;gap:7px;align-items:center;margin:6px 0;padding:6px;background:var(--face);border:1px solid var(--line);border-radius:8px;cursor:grab;counter-increment:position}
+.sortP li:before{content:counter(position);font-weight:800;color:var(--focus)}
+.sortP span{flex:1;min-width:0}
+.planP .sortP button{min-height:42px;min-width:42px;font-size:17px}
+.planP button:disabled{opacity:.5;cursor:default}
+.summaryP:not(:empty),.goodP,.againP{margin-top:16px;padding:12px;border-radius:10px;background:var(--mint)}
+.againP{background:var(--rose)}
+.termsP dt{margin-top:10px;font-weight:750;color:var(--focus)}
+.termsP dd{margin:2px 0 12px;line-height:1.6}
+.supportP,.privateP{overflow-wrap:anywhere}
+.privateP{white-space:pre-wrap}
+.supportP label{display:block;margin-top:14px}
+.toolsP,.supportP button,.quiz .checkP,.saveP button{padding:6px 10px;font-size:12px;border:1px solid var(--edge);background:var(--lav);border-radius:7px;font-weight:700;min-height:32px}
+.toolsP{margin:3px 4px 3px 0}
+.startLink[href="#/plan"]{background:var(--green);padding:6px 9px;border-radius:7px;color:var(--ink);font-size:12px;text-decoration:none}
+.saveP{position:fixed;bottom:12px;right:12px;max-width:min(94vw,440px);z-index:100;background:var(--gold);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--lift);padding:12px;border-radius:10px;font-size:13px}
+.saveP a{text-decoration:underline}
+@media(max-width:850px){.metersP{grid-template-columns:repeat(2,minmax(0,1fr))}.planHero,.weeksP{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.metersP,.weeksP{gap:8px}.metersP>div{padding:10px;font-size:12px}.metersP strong{font-size:16px}.sortP li{gap:4px}.planP fieldset{padding:9px}.planP .navA a{padding:8px}.toolsP{min-height:38px}}

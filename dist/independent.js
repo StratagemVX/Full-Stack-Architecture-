@@ -50,7 +50,7 @@ function execute(source,inputs){
   document.body.append(frame)
  })
 }
-function preview(target,html,css,result){
+function cleanCard(html,result){
  const template=document.createElement('template')
  template.innerHTML=html
  const clean=document.createElement('div')
@@ -68,7 +68,10 @@ function preview(target,html,css,result){
   }
  }
  copy(template.content.childNodes,clean,0)
- target.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{overflow-wrap:anywhere;margin:8px}${css.replaceAll('<','')}</style>`+clean.innerHTML
+ return clean.innerHTML
+}
+function preview(target,html,css,result){
+ target.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{overflow-wrap:anywhere;margin:8px}${css.replaceAll('<','')}</style>`+cleanCard(html,result)
 }
 function editor(left,right,complete){
  left.innerHTML='<small>BUILD / LOCAL JAVASCRIPT</small><label>Challenge<select id="taskI">'+labs.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+'</option>').join('')+'</select></label><h2></h2><p id="specI"></p><label>JavaScript<textarea id="codeI" spellcheck="false" maxlength="8000" rows="8"></textarea></label><label>Example input · JSON<textarea id="jsonI" spellcheck="false" maxlength="1500" rows="3"></textarea></label><div class="controlsA"><button class="goA">Run and test</button><button>Stop</button><button>Reset starter</button></div><p role="status"></p><details><summary>Need a hint?</summary><p></p></details><p class="noteW">Only run code you understand. This worker has a two-second time limit. Code and drafts stay in your browser. Use small fictional examples.</p>'
@@ -294,5 +297,5 @@ function privacy(left,right,complete){
  }
  render()
 }
-return {preview,editor,inventory,monitor,privacy,labs,metrics,policies,execute,leave(){stop();stop=()=>{}}}
+return {cleanCard,preview,editor,inventory,monitor,privacy,labs,metrics,policies,execute,leave(){stop();stop=()=>{}}}
 })()

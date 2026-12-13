@@ -383,5 +383,5 @@ function render(id){
  }
  show(0);update()
 }
-return {stop:()=>clearInterval(timer),guidance,render,bridge,units,check,links,search:units.map((u,i)=>['build/'+(i+1),'ShopNest · '+u[0]])}
+return {wins,stop:()=>clearInterval(timer),guidance,render,bridge,units,check,links,search:units.map((u,i)=>['build/'+(i+1),'ShopNest · '+u[0]])}
 })()

@@ -10,6 +10,16 @@ Maintained by **@the.suryaputraa**. This repository contains the browser applica
 
 ## New to full-stack development?
 
+[Start from Zero](https://full-stack-architecture.vercel.app/#/plan) · [Starting check](https://full-stack-architecture.vercel.app/#/plan/level) · [Notebook](https://full-stack-architecture.vercel.app/#/plan/saved) · [Module exams](https://full-stack-architecture.vercel.app/#/plan/exams)
+
+**My plan** breaks the 32 lessons into eight flexible weeks with four lessons, a practical lab and review time each week. The optional six-question check suggests a starting lesson. You can always start with lesson 01. The Course button opens the plan from any page.
+
+- Use **Notes & terms** inside a reference to see prerequisites, look up vocabulary, bookmark the reference or write a note.
+- Missed checks return immediately. Revisit attempted references after one day if unfinished or seven days if complete. Reminders appear in the notebook when you open it.
+- A module counts as mastered after you complete all its references, correct outstanding misses and score 5/5 on its latest exam. Each attempt combines two transfer questions, a scenario with two correct choices, a calculation and an ordering task. Drag steps or use their arrow buttons. This is a practice indicator.
+- Notes, bookmarks, recent steps, exam scores, review times and placement remain local to the browser. Use **Privacy & use** to control saving or clear stored data. Folder sync covers selected milestones only.
+
+
 [Begin with data and instructions](https://full-stack-architecture.vercel.app/#/learn/1) · [Read the curriculum audit](docs/CURRICULUM-AUDIT.md) · [Browse the lesson inventory](docs/CURRICULUM.csv)
 
 Follow a library reservation from the reader’s screen to a saved loan. Each of four stages has eight lessons. Make a prediction, check the explanation and complete the independent task. The course remembers solved decisions in this browser when storage is enabled. Follow **Go deeper** for related reference material. Use **Architect** for simulations and **Build** for optional implementation practice.
@@ -24,9 +34,9 @@ The Vercel setup flow offers to copy this example into your own account. Review 
 
 Find **Project Studio** in Engineering labs. For a first visit, start with the roadmap and follow the library example through a successful request. Project Studio is a later exercise that assumes basic JavaScript.
 
-1. Choose Bookshop, Courier or Tickets. Run the starter, identify which request breaks the contract, repair the quantity check and rerun all six cases. Customize the card, stylesheet, display function, service and JSON catalog. A browser worker runs the two functions. The preview limits markup and styles. The project uses a read-only catalog and never charges a card.
+1. Choose Bookshop, Courier or Tickets. Run the starter, identify which request breaks the contract, repair the quantity check and rerun the boundary tests. Verify the exact customer message as well as the HTTP status and total. Courier charges per pair of parcels and Tickets waives the fee for groups of three or more. Editing a file invalidates that version’s verification. Customize the card, stylesheet, display function, service and JSON catalog. A browser worker runs the two functions. The preview limits markup and styles. The project uses a read-only catalog and never charges a card.
 2. Download the ZIP, inspect all files and extract it. With Node 24, run `node --test test.mjs`, then `node server.mjs`. Open [the local service](http://127.0.0.1:3138/) and inspect POST /api/quote. Keep private data out of all drafts. Only deploy code you understand and own.
-3. Use an isolated practice project on your own hosting account to preview two releases. Check any usage charges first. Record request IDs, the successful total and the over-limit status. The receipt checker runs locally. A pasted response cannot prove who deployed the app. Demonstrate the working preview and recovery to a reviewer.
+3. Use an isolated practice project on your own hosting account to preview two releases. Check any usage charges first. Record request IDs, the successful total and the over-limit status. The receipt checker runs locally. Optional live verification checks your own public Vercel origin using the latest exported template. It sends sample quantities and fresh challenges from the production course without credentials and checks the release, response, amount and distinct request IDs. Offline receipts do not earn live verification. A pasted response cannot prove who deployed the app. Demonstrate the working preview and recovery to a reviewer.
 4. Reproduce a slow parcel lookup, a repeated order after a lost response, and an incompatible response change. Compare request IDs, measured operations and the SQLite plan or client output. Change one factor, verify the result and replay the baseline. Each classroom request starts with fresh fixtures.
 5. In Project review, inspect the suggested practice plan, fill in the seven evidence sections shared with roadmap lesson 32 and download the review packet. Local rules highlight possible gaps. Ask a peer to test a new case and record their observations. No automated score certifies competence.
 

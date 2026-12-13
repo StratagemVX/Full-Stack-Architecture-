@@ -5,7 +5,7 @@
  addEventListener('message',event=>{
   if(event.source!==parent)return
   const {source,inputs}=event.data||{}
-  if(typeof source!=='string'||source.length>8000||!Array.isArray(inputs)||inputs.length>16)return
+  if(typeof source!=='string'||source.length>8000||!Array.isArray(inputs)||inputs.length>24)return
   const harness=`
    self.onmessage=async event=>{
     const results=[]
@@ -33,7 +33,7 @@
    thread.onmessage=e=>{
     try{
      const text=JSON.stringify(e.data)
-     if(text.length>55000)throw Error()
+     if(text.length>77000)throw Error()
      finish(JSON.parse(text))
     }catch{finish({error:'Output must be short JSON.'})}
    }

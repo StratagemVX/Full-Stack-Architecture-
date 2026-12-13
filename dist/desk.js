@@ -142,14 +142,15 @@ function render(value){
  const root=$('main')
  root.className='architect workshop desk'
  root.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>PROJECT STUDIO / '+(i+1)+' OF 6</small></div><h1>'+pages[i][1]+'</h1><nav class="navA" aria-label="Project studio">'+pages.map(([id,label],j)=>'<a href="'+route(id)+'" '+(i===j?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav><p>'+pages[i][2]+'</p><div class="workGrid"><section class="panel" id="leftD"></section><section class="panel" id="rightD"></section></div>'
+ if(i<4)root.querySelector('.workGrid').insertAdjacentHTML('beforebegin','<div class="prepP">Before you start · '+['<a href="#/studio/workshop/editor">Try the code editor</a>','<a href="#/studio/desk/project">Pass your local project tests</a>','<a href="#/studio/workshop/monitor">Read a monitoring trace</a>','<a href="#/learn/32">Prepare your design evidence</a>'][i]+'</div>')
  ;[project,deploy,diagnose,review,devices,study][i]($('#leftD'),$('#rightD'))
 }
 const bundle={
- "api/quote.mjs": "import {randomUUID} from 'node:crypto'\nimport {quote, catalog} from '../service.mjs'\nexport default async function handle(req,res){\n res.setHeader('Cache-Control','no-store')\n res.setHeader('Content-Type','application/json')\n const send=(status,body)=>{res.statusCode=status;res.end(JSON.stringify(body))}\n if(req.method!=='POST')return send(405,{error:'POST required'})\n try{\n  const input=typeof req.body==='string'?JSON.parse(req.body):req.body\n  const result=await quote({qty:input?.qty},catalog)\n  send(result.status,{...result,requestId:randomUUID(),release:catalog.release})\n }catch{send(500,{error:'Check the service logs.'})}\n}",
- "client.js": "const ui=document.querySelector('form'),out=document.querySelector('output')\nui.onsubmit=async e=>{\n e.preventDefault()\n const qty=Number(ui.elements.qty.value)\n out.textContent='Requesting a quote…'\n try{\n  const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qty})})\n  const reply=await r.json()\n  document.querySelector('pre').textContent=JSON.stringify({qty,status:r.status,release:reply.release,requestId:reply.requestId,total:reply.total},null,2)\n  out.textContent=await present(reply)\n }catch{out.textContent='No usable response. Check the network and service.'}\n}",
- "server.mjs": "import {createServer} from 'node:http'\nimport {readFile} from 'node:fs/promises'\nimport handle from './api/quote.mjs'\nconst assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/style.css','text/css']])\ncreateServer(async(req,res)=>{\n if(req.url==='/api/quote'){\n  try{\n   let data=''\n   for await(const chunk of req){data+=chunk;if(data.length>2048)throw Error()}\n   req.body=JSON.parse(data||'{}')\n   return handle(req,res)\n  }catch{res.writeHead(400);res.end();return}\n }\n if(!assets.has(req.url)){res.writeHead(404);res.end();return}\n res.setHeader('Content-Type',assets.get(req.url)+'; charset=utf-8')\n res.end(await readFile('public'+(req.url==='/'?'/index.html':req.url)))\n}).listen(3138,'127.0.0.1',()=>console.log('Open http://127.0.0.1:3138/'))",
+ "api/quote.mjs": "import {randomUUID} from 'node:crypto'\nimport {quote, catalog} from '../service.mjs'\nexport default async function handle(req,res){\n res.setHeader('Cache-Control','no-store')\n res.setHeader('Content-Type','application/json')\n const send=(status,body)=>{res.statusCode=status;res.end(JSON.stringify(body))}\n try{\n  // Public, read-only quote checks for the course. No cookies or account data.\n  if(req.method==='GET'){\n   res.setHeader('Access-Control-Allow-Origin','https://full-stack-architecture.vercel.app')\n   const args=new URL(req.url,'https://example.invalid').searchParams\n   const challenge=args.get('challenge')\n   if(!/^[a-f0-9-]{36}$/.test(challenge||''))return send(400,{error:'Missing practice challenge'})\n   const qty=Number(args.get('qty'))\n   const result=await quote({qty},catalog)\n   return send(result.status,{...result,qty,challenge,requestId:randomUUID(),release:catalog.release})\n  }\n  if(req.method!=='POST')return send(405,{error:'POST required'})\n  const input=typeof req.body==='string'?JSON.parse(req.body):req.body\n  const result=await quote({qty:input?.qty},catalog)\n  send(result.status,{...result,requestId:randomUUID(),release:catalog.release})\n }catch{send(500,{error:'Check the service logs.'})}\n}\n",
+ "client.js": "const ui=document.querySelector('form')\nconst out=document.querySelector('output'),receipt=document.querySelector('#receipt')\nlet version=0,request\nfunction clearQuote(){\n version++\n request?.abort()\n out.textContent='Ready'\n receipt.textContent=''\n}\nui.elements.qty.addEventListener('input',clearQuote)\nui.onsubmit=async e=>{\n e.preventDefault()\n clearQuote()\n const id=version,qty=ui.elements.qty.valueAsNumber\n request=new AbortController()\n out.textContent='Requesting a quote…'\n try{\n  const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qty}),signal:request.signal})\n  const reply=await r.json()\n  if(id!==version)return\n  if(reply.status!==r.status)throw Error('Unexpected status')\n  const message=await present({...reply})\n  if(id!==version)return\n  receipt.textContent=JSON.stringify({qty,status:r.status,release:reply.release,requestId:reply.requestId,total:reply.total},null,2)\n  out.textContent=message\n }catch{\n  if(id===version)out.textContent='No usable response. Check the network and service.'\n }\n}\n",
+ "server.mjs": "import {createServer} from 'node:http'\nimport {readFile} from 'node:fs/promises'\nimport handle from './api/quote.mjs'\nconst assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/present.mjs','text/javascript'],['/style.css','text/css']])\ncreateServer(async(req,res)=>{\n if(req.url.startsWith('/api/quote?')&&req.method==='GET')return handle(req,res)\n if(req.url==='/api/quote'){\n  try{\n   let data=''\n   for await(const chunk of req){data+=chunk;if(data.length>2048)throw Error()}\n   req.body=JSON.parse(data||'{}')\n   return handle(req,res)\n  }catch{res.writeHead(400);res.end();return}\n }\n if(!assets.has(req.url)){res.writeHead(404);res.end();return}\n res.setHeader('Content-Type',assets.get(req.url)+'; charset=utf-8')\n res.end(await readFile('public'+(req.url==='/'?'/index.html':req.url)))\n}).listen(3138,'127.0.0.1',()=>console.log('Open http://127.0.0.1:3138/'))",
  "vercel.json": "{\n  \"framework\": null,\n  \"outputDirectory\": \"public\"\n}",
- "README.md": "# Quote service\n\nReview the source before running it. Only use your own trusted work and fictional data. The service calculates prices without charging money or reserving inventory.\n\n1. With Node 24, open a terminal in this extracted directory. Run `node --test test.mjs`, then `node server.mjs`. Open http://127.0.0.1:3138/ and enter a quantity. Stop with Ctrl+C.\n2. Edit the layout in public/index.html and public/style.css, presentation in public/app.js, prices and business rules in service.mjs, and response handling in api/quote.mjs. Restart the server after changing server code.\n3. On a separate Vercel project, use `vercel deploy` for a preview. Check the destination project, visibility and usage costs. Keep the public directory as the output. No external credentials belong in these files.\n4. Inspect the Network panel for POST /api/quote. Check the total for one unit and verify an over-limit order returns 409. Record the two response receipts. Change the release and price in service.mjs, adjust the expected total in the tests and run them again. Make a second preview, compare and rehearse restoring the previous build on your practice project.\n5. This app uses read-only catalog data. For a follow-up, add a transaction-backed reservation and a test for simultaneous claims. Never depend on serverless process memory to store orders."
+ "README.md": "# Quote service\n\nReview the source before running it. Only use your own trusted work and fictional data. The service calculates prices without charging money or reserving inventory.\n\n1. With Node 24, open a terminal in this extracted directory. Run `node --test test.mjs`, then `node server.mjs`. Open http://127.0.0.1:3138/ and enter a quantity. Stop with Ctrl+C.\n2. Edit the layout in public/index.html and public/style.css, presentation in public/present.mjs and public/app.js, prices and business rules in service.mjs, and response handling in api/quote.mjs. Restart the server after changing server code.\n3. On a separate Vercel project, use `vercel deploy` for a preview. Check the destination project, visibility and usage costs. Keep the public directory as the output. No external credentials belong in these files.\n4. Inspect the Network panel for POST /api/quote. Check the total for one unit and verify an over-limit order returns 409. Record the two response receipts. Change the release and price in service.mjs, adjust the expected total in the tests and run them again. Make a second preview, compare and rehearse restoring the previous build on your practice project.\n5. This app uses read-only catalog data. For a follow-up, add a transaction-backed reservation and a test for simultaneous claims. Never depend on serverless process memory to store orders."
 }
 // Uncompressed ZIP with a central directory and CRC-32 for each UTF-8 text entry.
 function archive(files){
@@ -180,7 +181,7 @@ const initial=i=>[
  '<article>\n  <small>'+names[i]+'</small>\n  <h2>{{result}}</h2>\n</article>',
  'article {padding:20px; border-radius:12px; background:'+['#c6e5dc','#e0d3f3','#ffe4aa'][i]+'; color:#20221f; font:16px monospace;}\nh2 {margin:10px 0}',
  'function present(reply) {\n  if (reply.status === 200) return "₹" + reply.total\n  return reply.error\n}',
- 'function quote(input, catalog) {\n  const n = input.qty\n  if (!Number.isInteger(n) || n < 1) {\n    return {status:400, error:"Enter a whole positive quantity"}\n  }\n  // TODO: reject quantities over catalog.limit with 409\n  return {status:200, total:n * catalog.price + catalog.fee}\n}',
+ 'function quote(input, catalog) {\n  const n = input.qty\n  if (!Number.isInteger(n) || n < 1) {\n    return {status:400, error:"Enter a whole positive quantity"}\n  }\n  // TODO: reject quantities over catalog.limit with 409\n  return {status:200, total:n * catalog.price + '+['catalog.fee','Math.ceil(n / 2) * catalog.fee','(n >= 3 ? 0 : catalog.fee)'][i]+' }\n}',
  JSON.stringify({price:[250,70,120][i],fee:[0,40,10][i],limit:[3,8,5][i],release:'v1'},null,2)
 ]
 function catalogData(fields){
@@ -188,20 +189,56 @@ function catalogData(fields){
  if(![price,fee,limit].every(n=>Number.isInteger(n)&&n>=0&&n<=100000)||limit<1||price<1||typeof release!=='string'||!/^v[1-9]\d{0,4}$/.test(release))throw Error('Use whole numbers up to 100000, positive price and limit, non-negative fee and a release like v1.')
  return {price,fee,limit,release}
 }
-function suite(c){
- return [[1,200,c.price+c.fee],[c.limit,200,c.limit*c.price+c.fee],[0,400],[-1,400],[1.5,400],[c.limit+1,409]]
+function expected(qty,c,project=0){
+ if(!Number.isInteger(qty)||qty<1)return [qty,400]
+ if(qty>c.limit)return [qty,409]
+ const fees=[c.fee,Math.ceil(qty/2)*c.fee,qty>=3?0:c.fee]
+ return [qty,200,qty*c.price+fees[project]]
 }
-function packageFiles(fields){
- const [markup,css,present,quote]=fields,c=catalogData(fields)
- const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote service</title><link rel="stylesheet" href="/style.css"><body><main><h1>Get a quote</h1><form><label>Quantity <input name="qty" type="number" step="any" required value="1"></label> <button>Calculate</button></form>'+markup.replace('{{result}}','<output aria-live="polite">Ready</output>')+'<h2>Request receipt</h2><pre></pre></main><script src="/app.js" type="module"></script></body></html>'
+function suite(c,project=0){
+ const range=Array.from({length:Math.min(c.limit,10)},(_,i)=>i+1)
+ return [...new Set([...range,Math.ceil(c.limit/2),c.limit-1,c.limit,0,-1,1.5,c.limit+1,c.limit+10,'2',null])].map(qty=>expected(qty,c,project))
+}
+function mismatch(row,object){
+ const [,status,total]=row,r=object?.response
+ if(r?.status!==status)return 'Expected HTTP '+status
+ if(status===200&&r.total!==total)return 'Expected a total of ₹'+total
+ if(status!==200&&(typeof r.error!=='string'||!r.error.trim()||r.total!=null))return 'Return a helpful error with no total.'
+ const expectedText=status===200?'₹'+total:r.error
+ if(object.label!==expectedText)return 'Show the customer exactly '+expectedText+'.'
+ return ''
+}
+function checkedMarkup(markup){
+ if(markup.split('{{result}}').length!==2||/<[^>]*\{\{result\}\}/.test(markup))throw Error('Use one {{result}} as visible text in the card.')
+ if(typeof document.createElement!=='function')return markup
+ const safe=independent.cleanCard(markup,'{{result}}')
+ if(safe.split('{{result}}').length!==2)throw Error('Place {{result}} in a paragraph or a heading.')
+ return safe
+}
+function packageFiles(fields,project=0){
+ const [raw,css,present,quote]=fields,c=catalogData(fields)
+ const markup=checkedMarkup(raw)
+ const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote service</title><link rel="stylesheet" href="/style.css"><body><main><h1>Get a quote</h1><form><label>Quantity <input name="qty" type="number" step="any" required value="1"></label> <button>Calculate</button></form>'+markup.replace('{{result}}','<output aria-live="polite">Ready</output>')+'<h2>Request receipt</h2><pre id="receipt"></pre></main><script src="/app.js" type="module"></script></body></html>'
  const {'client.js':client,...other}=bundle
- return {...other,'public/index.html':html,'public/style.css':'body{font:16px system-ui;max-width:42rem;margin:4vh auto;padding:1rem}input,button{padding:.7rem;margin-bottom:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}\n'+css,'public/app.js':present+'\n'+client,'service.mjs':'const catalog = '+JSON.stringify(c)+'\n'+quote+'\nexport {quote,catalog}\n',
- 'test.mjs':"import assert from 'node:assert/strict'\nimport {quote,catalog} from './service.mjs'\nfor(const [qty,status,total] of "+JSON.stringify(suite(c))+"){\n const r=await quote({qty},catalog)\n assert.equal(r.status,status,'status for quantity '+qty)\n if(status===200)assert.equal(r.total,total)\n}\n"}
+ const tests="import assert from 'node:assert/strict'\nimport {quote,catalog} from './service.mjs'\nimport {present} from './public/present.mjs'\n"+mismatch.toString()+"\nfor(const row of "+JSON.stringify(suite(c,project))+"){\n const response=await quote({qty:row[0]},{...catalog})\n const label=await present({...response})\n assert.equal(mismatch(row,{response,label}),'','quantity '+row[0]+' · '+mismatch(row,{response,label}))\n}\n"
+ return {...other,'public/index.html':html,'public/style.css':'body{font:16px system-ui;max-width:42rem;margin:4vh auto;padding:1rem}input,button{padding:.7rem;margin-bottom:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}\n'+css.replaceAll('<',''),'public/app.js':"import {present} from './present.mjs'\n"+client,'public/present.mjs':present+'\nexport {present}\n','service.mjs':'const catalog = '+JSON.stringify(c)+'\n'+quote+'\nexport {quote,catalog}\n','test.mjs':tests}
 }
+const verified=read('verifiedDrafts',{})
+function fresh(i){
+ const fields=drafts[i]||initial(i)
+ return verified[i]===JSON.stringify(fields)
+}
+function stamp(i,value){
+ if(value)verified[i]=JSON.stringify(drafts[i]||initial(i))
+ else delete verified[i]
+ save('verifiedDrafts',verified)
+}
+const rules=['Add one fixed fee per order.','Each pair of parcels shares one fee. Round up for an odd parcel.','Waive the booking fee for groups of three or more.']
+
 const drafts=read('projects',{})
 function project(a,b){
- a.innerHTML='<small>01 / WORKSPACE</small><h2>Build a quote service</h2><p>Start with the Bookshop. The browser sends a quantity. The service looks up the price, checks the limit and returns a quote. No money moves.</p><label>Project<select>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><div class="controlsA filesD"></div><label><span id="fileD"></span><textarea rows="13" maxlength="3300" spellcheck="false"></textarea></label><p id="helpD"></p><div class="controlsA"><button>Reset this file</button><button>Download project ZIP</button></div><p class="noteW">Only run and deploy code you understand. Drafts stay in this browser when saving is enabled. Use fictional data. Test the downloaded files before deployment.</p>'
- b.innerHTML='<small>02 / RUN AND INSPECT</small><h2>Test the contract</h2><p>Run the starter first. Fix the failing test in quote.js. Then change the fee in catalog.json and compare the total.</p><label>Quantity<input type="number" step="any" value="2" required></label><div class="controlsA"><button class="goA">Run project</button><button disabled>Stop</button></div><p role="status"></p><div class="journeyD"></div><iframe class="previewI" title="Quote card preview" sandbox=""></iframe><details><summary>Request and response</summary><pre></pre></details><div id="casesD"></div><details><summary>Need a hint?</summary><p>Before returning the total, check whether n is greater than catalog.limit. For that branch return {status:409, error:"Over limit"}. HTTP 409 means the request conflicts with the available supply.</p></details><p>Preview runs the client and service functions locally with a restricted card. The ZIP includes a runnable form, HTTP endpoint, Node server and tests. The catalog is read-only.</p><a href="'+route('deploy')+'">Deploy this project →</a>'
+ a.innerHTML='<small>01 / WORKSPACE</small><h2>Build a quote service</h2><p>Start with the Bookshop. The browser sends a quantity. The service looks up the price, checks the limit and returns a quote. No money moves.</p><label>Project<select>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><div class="controlsA filesD"></div><label><span id="fileD"></span><textarea rows="13" maxlength="3300" spellcheck="false"></textarea></label><p id="helpD"></p><div class="controlsA"><button>Reset this file</button><button>Download project ZIP</button></div><p class="noteW">Only run and deploy code you understand. Drafts stay in this browser when saving is enabled. Use fictional data. Only basic text elements and classes are retained in the card. Test the downloaded files before deployment.</p>'
+ b.innerHTML='<small>02 / RUN AND INSPECT</small><h2>Test the contract</h2><p id="ruleD"></p><p>Run the starter first. Fix the failing test in quote.js. Then change the fee in catalog.json and compare the total.</p><label>Quantity<input type="number" step="any" value="2" required></label><div class="controlsA"><button class="goA">Run project</button><button disabled>Stop</button></div><p role="status"></p><div class="journeyD"></div><iframe class="previewI" title="Quote card preview" sandbox=""></iframe><details><summary>Request and response</summary><pre></pre></details><div id="casesD"></div><details><summary>Need a hint?</summary><p>Before returning the total, check whether n is greater than catalog.limit. For that branch return {status:409, error:"Over limit"}. HTTP 409 means the request conflicts with the available supply.</p></details><p>Preview runs the client and service functions locally with a restricted card. The ZIP includes a runnable form, HTTP endpoint, Node server and tests. The catalog is read-only.</p><a href="'+route('deploy')+'">Deploy this project →</a>'
  const menu=a.querySelector('select'),code=a.querySelector('textarea'),input=b.querySelector('input'),msg=b.querySelector('[role]'),report=$('#casesD'),flow=b.querySelector('.journeyD')
  const [reset,download]=a.querySelectorAll('button'),[run,cancel]=b.querySelectorAll('button')
  let index=0,selected=3,fields
@@ -217,13 +254,13 @@ function project(a,b){
  function invalidate(){
   report.replaceChildren();msg.textContent='Run to check this version.';flow.replaceChildren();preview('Ready');b.querySelector('pre').textContent=''
  }
- menu.onchange=()=>{index=menu.selectedIndex;fields=drafts[index]||initial(index);show(3);invalidate()}
- code.oninput=()=>{fields[selected]=code.value;drafts[index]=fields;save('projects',drafts);invalidate()}
+ menu.onchange=()=>{index=menu.selectedIndex;fields=drafts[index]||initial(index);show(3);invalidate();$('#ruleD').textContent=rules[index]+' On success show ₹ followed by the total. On failure display the error text.';if(fresh(index))msg.textContent='This version passed its last run.'}
+ code.oninput=()=>{fields[selected]=code.value;drafts[index]=fields;stamp(index,false);save('projects',drafts);invalidate()}
  input.oninput=invalidate
  reset.onclick=()=>{if(confirm('Restore the starter for '+filenames[selected]+'?')){code.value=initial(index)[selected];code.oninput()}}
  download.onclick=()=>{
   try{
-   const files=packageFiles(fields)
+   const files=packageFiles(fields,index)
    exportFile(names[index].toLowerCase()+'.zip',archive(files),'application/zip')
    msg.textContent='Source exported. Review the files and run node --test test.mjs before deploying.'
   }catch(e){msg.textContent=e.message}
@@ -231,11 +268,12 @@ function project(a,b){
  cancel.onclick=()=>independent.leave()
  run.onclick=async()=>{
   if(!input.reportValidity())return
-  if(fields[0].split('{{result}}').length!==2){msg.textContent='Add one {{result}} to card.html.';return}
+  try{checkedMarkup(fields[0])}catch(e){msg.textContent=e.message;return}
   let c
   try{c=catalogData(fields)}catch(e){msg.textContent='Check catalog.json. '+e.message;return}
-  const cases=suite(c),qty=input.valueAsNumber
-  const source=fields[3]+'\n'+fields[2]+'\nasync function solve(data){const response=await quote({qty:data.qty},data.catalog);return {response,label:await present({...response})}}'
+  const qty=input.valueAsNumber,cases=suite(c,index)
+  stamp(index,false)
+  const source='const quoteFn=(()=>{'+fields[3]+'\nreturn quote})();\nconst viewFn=(()=>{'+fields[2]+'\nreturn present})();\nasync function solve(data){const response=await quoteFn({qty:data.qty},data.catalog);return {response,label:await viewFn({...response})}}'
   menu.disabled=run.disabled=reset.disabled=code.disabled=input.disabled=true;cancel.disabled=false
   msg.textContent='Testing…';report.replaceChildren()
   const payload=await independent.execute(source,[qty,...cases.map(row=>row[0])].map(n=>({qty:n,catalog:c})))
@@ -247,17 +285,19 @@ function project(a,b){
   b.querySelector('pre').textContent=JSON.stringify({request:{qty},response:first.response},null,2)
   drawFlow(flow,['Send '+qty,'Check limit '+c.limit,'HTTP '+String(first.response.status),String(first.label)])
   let count=0
+  const customError=mismatch(expected(qty,c,index),first)
   cases.forEach(([n,status,total],i)=>{
    const item=payload.results[i+1],r=item?.value?.response
-   const ok=r?.status===status&&(status===200?r.total===total:typeof r.error==='string'&&r.error.trim().length>0)&&typeof item?.value?.label==='string'&&item.value.label.trim().length>0
+   const issue=mismatch([n,status,total],item?.value),ok=!issue
    const el=document.createElement('p')
    el.className='checkI '+(ok?'yesI':'noI')
-   el.textContent=(ok?'Passed':'Retry')+' · quantity '+n+' · expected '+status+(total==null?' with an error message':' / ₹'+total)+' · got '+(item?.error||JSON.stringify(r)||'no response')
+   el.textContent=(ok?'Passed':'Retry')+' · quantity '+JSON.stringify(n)+' · expected '+status+(total==null?' with an error message':' / ₹'+total)+' · got '+(item?.error||JSON.stringify(r)||'no response')+(issue?' · '+issue:'')
    if(ok)count++
    report.append(el)
   })
-  msg.textContent=count+' / 6 contract checks passed. '+(count===6?'Try a new release, then test the ZIP.':'Compare the first mismatch with quote.js.')
-  if(count===6)pass('project-'+index)
+  const verifiedNow=count===cases.length&&!customError
+  msg.textContent=count+' / '+cases.length+' checks passed. '+(customError?'Your input · '+customError:verifiedNow?'Current version verified. Test the ZIP next.':'Compare the first mismatch with quote.js and present.js.')
+  if(verifiedNow){stamp(index,true);pass('project-'+index)}
  }
  menu.onchange()
 }
@@ -274,6 +314,49 @@ function proof(input,c){
  if(bad.qty!==c.limit+1||bad.status!==409)return 'The second request should exceed the limit by one and return 409.'
  return ''
 }
+function liveTarget(text){
+ const url=new URL(text.trim())
+ if(url.protocol!=='https:'||url.username||url.password||url.port||url.search||url.hash||url.pathname!=='/'||!(/^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.vercel\.app$/i.test(url.hostname)))throw Error('Enter the root HTTPS URL of your public Vercel project.')
+ return url.origin
+}
+async function verifyLive(origin,c,index,signal){
+ const seen=new Set()
+ for(const qty of [...new Set([1,Math.min(3,c.limit),c.limit+1,0])]){
+  const challenge=crypto.randomUUID(),[,status,total]=expected(qty,c,index)
+  const result=await fetch(liveTarget(origin)+'/api/quote?qty='+qty+'&challenge='+challenge,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal})
+  const body=await result.json()
+  if(body.challenge!==challenge||result.status!==status||body.status!==status||body.qty!==qty||body.release!==c.release||body.total!==total||(status!==200&&!body.error)||!body.requestId||seen.has(body.requestId))throw Error('Response mismatch at quantity '+qty+'. Check the release and catalog.')
+  seen.add(body.requestId)
+ }
+ return seen.size
+}
+function deploymentCheck(b,menu,getConfig){
+ const box=document.createElement('section')
+ box.innerHTML='<h3>Confirm a live release</h3><p>Use your own public practice deployment built with the latest starter or ZIP. This sends up to four fictional, read-only quote requests directly from your browser. No credentials. A pass confirms the observed endpoint behavior only.</p><label>Deployment URL<input type="url" placeholder="https://your-project.vercel.app" maxlength="160"></label><button class="goA">Verify live quotes</button><p role="status"></p>'
+ b.append(box)
+ const button=box.querySelector('button'),field=box.querySelector('input'),status=box.querySelector('[role]')
+ let request
+ clean=()=>request?.abort()
+ field.oninput=()=>status.textContent=''
+ menu.addEventListener('change',field.oninput)
+ button.onclick=async()=>{
+  const c=getConfig(),index=Math.max(0,menu.selectedIndex-1)
+  if(!c){status.textContent='Fix your catalog first.';return}
+  let origin
+  try{origin=liveTarget(field.value)}catch{status.textContent='Use a public HTTPS project URL ending in .vercel.app without a path or credentials.';return}
+  request=new AbortController()
+  const abort=setTimeout(()=>request.abort(),18000)
+  field.disabled=button.disabled=menu.disabled=true;status.textContent='Checking your release…'
+  try{
+   const count=await verifyLive(origin,c,index,request.signal)
+   if(!b.isConnected)return
+   pass('live-'+menu.selectedIndex+'-'+c.release)
+   status.textContent='Verified '+count+' live responses for '+c.release+'. Retest after any new deployment.'
+  }catch(e){status.textContent=e.message?.startsWith('Response mismatch')?e.message:'No verification. Check that the latest quote API is public, reachable and allows the course origin.'}
+  finally{clearTimeout(abort);field.disabled=button.disabled=menu.disabled=false}
+ }
+}
+
 function deploy(a,b){
  a.innerHTML='<small>01 / REAL CLOUD EXERCISE</small><h2>Ship two versions</h2><p>A preview is a separate hosted copy for testing. Use a new practice project you own. Check visibility, limits and costs before uploading. Never include client records, secrets or payment details.</p><article class="traceD"><h3>Browser route · Bookshop</h3><p>Start with the <a href="https://github.com/StratagemVX/Full-Stack-Architecture-/tree/main/examples/bookshop" target="_blank" rel="noopener">tested v1 source</a>. The setup link opens Vercel. Continuing there can create a repository and a hosted project in your accounts. Only the example files are included.</p><a class="goA" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FStratagemVX%2FFull-Stack-Architecture-%2Ftree%2Fmain%2Fexamples%2Fbookshop" target="_blank" rel="noopener">Set up Bookshop on Vercel ↗</a><p>Open your hosted page. Submit quantities 1 and 4. For the starter, expect ₹250 and a 409. To try v2, edit the fee and release in service.mjs on a new branch in your copy. Update expected totals in test.mjs, inspect the preview and compare the two releases.</p></article><h3>CLI route · Your edited project</h3><ol><li>In <a href="'+route('project')+'">Build a project</a>, fix the starter and download its ZIP. Review your files, extract them and open a terminal in that folder.</li><li>With Node 24, run the tests and start your local service.<pre>node --test test.mjs\nnode server.mjs</pre>Visit http://127.0.0.1:3138/ and try one unit. Stop with Ctrl+C.</li><li>With the <a href="https://vercel.com/docs/cli" target="_blank" rel="noopener">Vercel CLI</a>, sign in on your own device. Run the following in that folder.<pre>vercel login\nvercel deploy</pre>Choose a new project for the first preview. Keep public as the output directory. Open the preview URL returned by the CLI.</li><li>Use the receipt checker here. Save the URL privately. Change the fee and release to v2, test, then deploy to the same project. Keep its .vercel folder when updating source files.</li></ol><details><summary>Practice promotion and recovery</summary><p>Only in your disposable project, promote the checked v1 preview, then v2. Replace each placeholder with the corresponding deployment URL.</p><pre>vercel promote V1_URL\nvercel promote V2_URL\nvercel rollback V1_URL</pre><p>Check the release at the production URL after each change. Time the recovery. Retest both orders, compare totals and remove the practice project when finished. If a command is unavailable on your plan, use the project dashboard to restore the earlier working deployment.</p><a href="https://vercel.com/docs/cli/rollback">Rollback guide ↗</a></details>'
  b.innerHTML='<small>02 / DEPLOYMENT EVIDENCE</small><h2>Check a preview</h2><label>Project<select><option>Bookshop · hosted starter</option>'+names.map(n=>'<option>'+n+' · my draft</option>').join('')+'</select></label><p id="deployGoal"></p><div class="journeyD"></div><p>Use the form on your deployed site. Copy only the two JSON receipts into these boxes. Inspect each POST in the Network panel and find its request ID in the response.</p><label>One unit<textarea rows="6" maxlength="800"></textarea></label><label>Above the limit<textarea rows="6" maxlength="800"></textarea></label><button class="goA">Check receipts</button><p role="status"></p><p class="noteW">This compares pasted evidence with your catalog locally. It cannot independently authenticate a deployment. No hosting access is granted to the course.</p><a href="'+route('diagnose')+'">Investigate a broken release →</a>'
@@ -285,13 +368,14 @@ function deploy(a,b){
   catch{c=null;goal.textContent='Fix catalog.json in the project first.'}
  }
  menu.onchange()
+ deploymentCheck(b,menu,()=>c)
  drawFlow(b.querySelector('.journeyD'),['Source ZIP','Preview URL','POST','Receipt'])
  b.querySelector('button').onclick=()=>{
   if(!c)return
   try{
    const issue=proof(inputs.map(el=>JSON.parse(el.value)),c)
    msg.textContent=issue||'Both receipts match. Now check recovery with the previous release.'
-   if(!issue)pass('receipt-'+menu.selectedIndex+'-'+c.release)
+   if(!issue)msg.textContent='Practice receipts match. Use the live check below to verify a deployment.'
   }catch{msg.textContent='Paste one complete JSON object in each box.'}
  }
 }
@@ -353,15 +437,28 @@ function diagnose(a,b){
  }
  menu.selectedIndex=Math.max(0,incidents.findIndex(row=>row[0]===path[3]));menu.onchange();start.onclick=()=>run('start');fix.onclick=()=>run('test');replay.onclick=()=>run('baseline')
 }
+// Mechanical checks are deliberately narrow. No prose is automatically approved.
 const criteria=[
- ['Problem and acceptance','Name a user and a measurable success condition.',t=>/\d/.test(t)&&/user|reader|customer|courier|student|buyer/i.test(t)],
- ['Data ownership','Identify the owner and the access rule for a stored record.',t=>/owner|role|permission|access/i.test(t)&&/table|row|schema|record|order|loan|parcel/i.test(t)],
- ['Request evidence','Record an HTTP method and both a successful and a rejected status.',t=>/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&/\b2\d\d\b/.test(t)&&/\b[45]\d\d\b/.test(t)],
- ['Competing operations','Show two attempts, an observed count and what the second attempt changed.',t=>/retry|duplicate|race|concurrent|late|simultaneous|second/i.test(t)&&/\d/.test(t)],
- ['Load measurement','Report a measured p95 in milliseconds and an error rate.',t=>/p95/i.test(t)&&/\d\s*ms/i.test(t)&&/\d\s*%/.test(t)],
- ['Recovery evidence','Describe a restore or rollback and record elapsed time.',t=>/roll.?back|restor|revert/i.test(t)&&/\d\s*(?:s|ms|min|hour)/i.test(t)],
- ['Reviewer follow-up','Record feedback, your change and a retest.',t=>/review|feedback/i.test(t)&&/chang|fix|revis/i.test(t)&&/retest|re-test|ran again|passed/i.test(t)]
+ ['Acceptance test','Use Given, When and Then on separate lines. Include a measurable expected outcome.',t=>['given','when','then'].every(k=>new RegExp('^'+k+'\\s+.{12,}$','im').test(t))&&/^then .*\d/im.test(t)],
+ ['Data ownership','Describe a record, its owner and a denied read. Include the reason access was denied.',t=>/^record .{8,}$/im.test(t)&&/^owner .{6,}$/im.test(t)&&/^denied .{14,}$/im.test(t)],
+ ['Request trace','Give two trace lines such as GET /loans/7 200 R7. Use separate IDs for a success and a denial.',t=>{
+  const rows=[...t.matchAll(/^(?:GET|POST|PATCH|PUT|DELETE) \/\S* (\d{3}) ([\w-]+)$/gm)]
+  return rows.some(a=>/^2/.test(a[1])&&rows.some(b=>['401','403','404'].includes(b[1])&&a[2]!==b[2]))
+ }],
+ ['Competing operations','Give the starting count, two attempts and the final count on lines beginning Start, First, Second and Final. Include the observed result for each attempt.',t=>/^Start .*\d/im.test(t)&&/^Final .*\d/im.test(t)&&/^First .{9,}\d/im.test(t)&&/^Second .{9,}\d/im.test(t)],
+ ['Load measurement','Enter observed durations in ms on one line like Times 12, 18, 21. Add separate lines for p95 21 ms and Errors 1/3, using your sample count.',t=>{
+  const raw=/^Times ((?:\d+\.?\d*,\s*){2,99}\d+\.?\d*)$/im.exec(t),p=/^p95 (\d+\.?\d*) ms$/im.exec(t),e=/^Errors (\d+)\/(\d+)$/im.exec(t)
+  if(!raw||!p||!e)return false
+  const times=raw[1].split(',').map(Number).sort((a,b)=>a-b)
+  return times.every(Number.isFinite)&&times.length===+e[2]&&+e[1]<=times.length&&times[Math.ceil(times.length*.95)-1]===+p[1]
+ }],
+ ['Recovery record','Start with Rollback v2 to v1 in 45 s using your actual versions. Add separate Trigger and Verified lines with the observed change.',t=>{
+  const r=/^Rollback (v\d+) to (v\d+) in ([1-9]\d*) s$/im.exec(t)
+  return r&&r[1]!==r[2]&&/^Trigger .{12,}$/im.test(t)&&/^Verified .{12,}$/im.test(t)
+ }],
+ ['Peer follow-up','On separate lines describe the Feedback, Change and Retest. Ask the reviewer to confirm the retest independently.',t=>['feedback','change','retest'].every(k=>new RegExp('^'+k+'\\s+.{18,}$','im').test(t))]
 ]
+
 function review(a,b){
  const choices=[['Equipment lending','portfolio','What if two students request the last camera?'],['ShopNest','shopProof','What if the checkout response disappears after a commit?'],['Courier','deliveryProof','What if an old GPS event arrives after delivery?']]
  a.innerHTML='<small>COACH / LOCAL RULES</small><h2>Your next steps</h2><p>Based on saved attempts and workshop checks. This is automated guidance. A human reviewer must verify the actual implementation.</p><div id="planD"></div><h3>Review a project</h3><label>Evidence from lesson 32<select>'+choices.map(([name])=>'<option>'+name+'</option>').join('')+'</select></label><p id="caseD"></p><p>Use fictional data. Edit here or in <a href="#/learn/32">lesson 32</a>. Both use the same saved record.</p><div id="proofD"></div>'
@@ -374,14 +471,14 @@ function review(a,b){
  if(!Object.keys(read('pathChecks',{})).length)suggest('Start with the difference between a screen and a service','#/learn/1')
  if(!wins.requests)suggest('Trace your first HTTP request','#/studio/workshop/requests')
  if(!wins.inventory)suggest('Prove a failed transfer did not change stock','#/studio/workshop/inventory')
- if(!Object.keys(earned).some(k=>k.startsWith('project-')))suggest('Repair a project and rerun six checks',route('project'))
+ if(!names.some((_,i)=>fresh(i)))suggest('Repair a project and rerun the checks',route('project'))
  const remaining=incidents.find(([key])=>!earned['debug-'+key])
  if(remaining)suggest('Practise diagnosis · '+remaining[1],route('diagnose')+'/'+remaining[0])
  if(!plan.children.length)suggest('Rehearse a rollback on a new release',route('deploy'))
  const selector=a.querySelector('select'),details=$('#reviewD'),msg=b.querySelector('[role]')
  const boxes=criteria.map(([title,help])=>{
   const label=document.createElement('label'),input=document.createElement('textarea')
-  label.textContent=title;input.rows=3;input.maxLength=8000;input.placeholder=help
+  label.textContent=title;input.rows=5;input.maxLength=8000;const tip=document.createElement("small");tip.textContent=help;label.append(tip)
   label.append(input);$('#proofD').append(label)
   return input
  })
@@ -392,10 +489,10 @@ function review(a,b){
    const el=document.createElement('p'),found=test(boxes[i].value)
    el.className='checkI '+(found?'yesI':'noI')
    if(found)n++
-   el.textContent=title+' · '+(found?'Evidence located. Confirm with a reviewer.':help)
+   el.textContent=title+' · '+(found?'Format checked. Human verification pending.':help)
    details.append(el)
   })
-  msg.textContent=n+' / 7 evidence patterns found.'
+  msg.textContent=n+' / 7 formats checked. No grade assigned.'
  }
  selector.onchange=()=>{
   $('#caseD').textContent=choices[selector.selectedIndex][2]
@@ -454,5 +551,5 @@ function study(a,b){
  consent.onchange=update
  saveButton.onclick=()=>exportFile('learner-session.json',JSON.stringify({format:'first-visit-1',input:b.querySelector('select').value,tasks:rows.map(r=>r.report()),feedback:b.querySelector('textarea').value},null,2),'application/json')
 }
-return {render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
+return {expected,mismatch,verifyLive,liveTarget,fresh,render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
 })()

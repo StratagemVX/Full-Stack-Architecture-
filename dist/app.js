@@ -58,14 +58,15 @@ function sidebar(){
  let side=$('#coursePanel'),scroll=side.querySelector('.tree')?.scrollTop||0
  const count=m=>m.items.filter(l=>done.has(l.id)).length+'/'+m.items.length
  side.innerHTML=`<div class="course">${icon('folder',17)}Course<small>${lessons.length} lessons</small><button data-action="course" class="closeCourse" aria-label="Close course panel">${icon('x')}</button></div>
- <a class="labs-link outlineLink" href="#/roadmap">${icon("book-open",14)} Roadmap · 32 lessons</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
+ <a class="labs-link outlineLink" href="#/plan">${icon("book-open",14)} My plan · Start from Zero</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
- <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
+ <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
  side.querySelector('.tree').scrollTop=reference&&lessonNow===firstLesson&&step===0?0:scroll
  revealLesson()
 }
 function lessonPage(l,i){
+ plan.remember(l,i)
  const m=modules[l.m],s=l.steps[i],last=i==l.steps.length-1,next=pathway.reference(l,1),prev=pathway.reference(l,-1)
  let refresh=page!='Learn'||lessonNow!==l||!$('.board')
  page='Learn';lessonNow=l;step=i;caseName='Cold'
@@ -79,7 +80,7 @@ function lessonPage(l,i){
  $('main').innerHTML=`
  <article class="sheet panel"><div class="head"><div class="crumb">${pad(pathway.orderedModules.indexOf(m)+1)}. ${m.name} <span>/</span> Lesson ${l.pos+1} of ${m.items.length}</div>
  <div class="headline"><h1>${l.name}</h1><div class="pills"><span>Self-paced</span><span>${icon('chart-no-axes-column',12)}${pathway.titles(pathway.byModule(l.m))}</span><span>${icon('list-ordered',12)}${l.steps.length} steps</span></div></div>
- <p><a class="startLink" href="${pathway.url(pathway.byModule(l.m))}">${l===firstLesson?'New here? Start the guided course →':'↖ Roadmap '+pad(pathway.byModule(l.m)+1)}</a>${l.labels?'':esc(l.question)} ${academy.bridge(l)} ${simulations.button(l.id)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
+ <p><a class="startLink" href="${l===firstLesson?'#/plan':pathway.url(pathway.byModule(l.m))}">${l===firstLesson?'Start from Zero →':'↖ Roadmap '+pad(pathway.byModule(l.m)+1)}</a> <button class="toolsP" data-action="lessonTools">Notes &amp; terms</button> ${l.labels?'':esc(l.question)} ${academy.bridge(l)} ${simulations.button(l.id)}</p></div>${l.labels?visuals.boardHTML():board()}<section class="timeline panel"></section></article>
  <section class="rail"><div class="guide panel"><div class="topline"></div><div class="guide-copy" aria-live="polite"></div><div class="foot"></div></div>
  <div class="goals panel"></div></section>`
  }
@@ -224,7 +225,8 @@ function navigate(){
  if(destination!==location.hash)history.replaceState(null,'',destination)
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(path[0]==='roadmap'||path[0]==='learn'){page='Roadmap';exercise=-1;pathway.render(path[0]==='learn'?path[1]:null)}
+ if(path[0]==='plan'){page='My plan';exercise=-1;plan.render(path)}
+ else if(path[0]==='roadmap'||path[0]==='learn'){page='Roadmap';exercise=-1;pathway.render(path[0]==='learn'?path[1]:null)}
  else if(path[0]==='architect'){page='Architect';exercise=-1;architecture.render(path[1],path[2])}
  else if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
  else if(['studio','projects','interview'].includes(path[0])){
@@ -248,6 +250,7 @@ function navigate(){
  header();if(!currentProject&&page!=='Roadmap')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
  if(path[0]==='studio'&&['desk','workshop'].includes(path[1]))document.title=$('main h1').textContent+' · Full Stack Architecture'
  window.scrollTo(0,0)
+ if(document.activeElement===document.body)$('main').focus({preventScroll:true})
 }
 function info(title,content){
  $('#info').innerHTML=`<button data-action="close" aria-label="Close">${icon('x',18)}</button><h2 id="detail">${esc(title)}</h2>${content}`
@@ -260,7 +263,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){
@@ -272,6 +275,11 @@ function results(){
  if(links)html+=`<h3>${m.name}</h3>`+links
  }
  $('.results').innerHTML=html||'<p>No matches. Try “cache” or “HTTP”.</p>'
+ const seen=new Set()
+ for(const a of document.querySelectorAll('.results a')){
+  if(seen.has(a.href))a.remove()
+  else seen.add(a.href)
+ }
  option=0;$('.results').scrollTop=0;$('.results a')?.classList.add('chosen')
 }
 function expand(){
@@ -279,6 +287,7 @@ function expand(){
  const b=$('.studyViz .vizFoot [data-action=expand]')||$('[data-action=expand]');b.innerHTML=icon(expanded?'minimize-2':'maximize-2',13);b.setAttribute('aria-label',expanded?'Close expanded diagram':'Expand diagram');b.title=b.getAttribute('aria-label')
 }
 const actions={
+ lessonTools:()=>plan.tools(lessonNow),
  tour:()=>{
  if(touring){stopTour();return}
  touring=true;paused=false;reduce=false;tourTarget=href(lessonNow,1);location.hash=tourTarget
@@ -346,6 +355,7 @@ window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'){e.preventDefault();search();return}
  if(e.target.closest('.trial,.caseLab,.walk,.focusView')||e.ctrlKey||e.altKey||e.metaKey||!$('.board'))return
  if(e.target.closest('[data-node]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+ if(e.target.closest('button,a,summary,[contenteditable]'))return
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();stepBy(k=='ArrowRight'?1:-1)}
  if((k=='r'||k=='R')&&$('.board'))replay()
  if(k==' '&&!e.target.closest('a')&&(!e.target.closest('button')||e.target.closest('.transport,.actions,.markers'))){e.preventDefault();actions.pause()}

@@ -1,8 +1,9 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import handle from './api/quote.mjs'
-const assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/style.css','text/css']])
+const assets=new Map([['/','text/html'],['/app.js','text/javascript'],['/present.mjs','text/javascript'],['/style.css','text/css']])
 createServer(async(req,res)=>{
+ if(req.url.startsWith('/api/quote?')&&req.method==='GET')return handle(req,res)
  if(req.url==='/api/quote'){
   try{
    let data=''

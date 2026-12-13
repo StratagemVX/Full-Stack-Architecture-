@@ -10,7 +10,7 @@ try{
   }catch{saving.checked=!saving.checked;statusText.textContent='Your browser blocked this change.'}
  }
  document.querySelector('#clear').onclick=()=>{
-  if(!confirm('Remove this course’s progress and theme on this device?'))return
+  if(!confirm('Remove this course’s progress, notes, bookmarks, projects and theme on this device?'))return
   try{forgetCourse(localStorage);statusText.textContent='Cleared. Reload other open course tabs before continuing.'}
   catch{statusText.textContent='The browser blocked removal. Check browser site settings.'}
  }

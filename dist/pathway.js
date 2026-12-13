@@ -82,7 +82,7 @@ function index(){
  const next=chapters.findIndex((_,i)=>!passed[i])
  const count=chapters.filter((_,i)=>passed[i]).length
  return `<section class="heroA"><div><small>FULL STACK / FROM THE BEGINNING</small><h1>From your first click to a running service</h1><p>How does a library know the last book is available? Follow a reader’s request from the screen to the saved record. Then design a service of your own. No programming experience required.</p>
- <div class="controlsA"><a class="goA" href="${url(next<0?31:next)}">${next===0?'Start with lesson 01':next<0?'Review the final project':'Continue · '+pad(next+1)} →</a><a href="#/studio/workshop/next">My next steps ↗</a><a href="#/architect/">Visual labs ↗</a><a href="${esc(lastRoute)}">Resume reference ↗</a></div></div><div class="heroSketch">${['monitor','server','database'].map((t,i)=>'<svg aria-hidden="true" viewBox="-85 -75 170 155">'+block('',t,['mint','gold','purple'][i],'a',false)+'</svg>').join('')}</div></section>
+ <div class="controlsA"><a class="goA" href="${url(next<0?31:next)}">${next===0?'Start with lesson 01':next<0?'Review the final project':'Continue · '+pad(next+1)} →</a><a href="#/plan">My plan ↗</a><a href="#/architect/">Visual labs ↗</a><a href="${esc(lastRoute)}">Resume reference ↗</a></div></div><div class="heroSketch">${['monitor','server','database'].map((t,i)=>'<svg aria-hidden="true" viewBox="-85 -75 170 155">'+block('',t,['mint','gold','purple'][i],'a',false)+'</svg>').join('')}</div></section>
  <div class="lineA"><h2>Four stages · 32 lessons</h2><span>${count} / 32 decisions solved</span></div><div class="chapterGrid courseGrid">${stages.map((s,k)=>'<section><small>STAGE '+(k+1)+'</small><h2>'+s+'</h2>'+chapters.slice(k*8,k*8+8).map(([t],j)=>link(k*8+j,(passed[k*8+j]?'✓ ':'')+pad(k*8+j+1)+' · '+t)).join('')+'</section>').join('')}</div>
  <details><summary>Browse all 252 reference lessons</summary><div class="moreA">${chapters.flatMap(topics).map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+'</a>').join('')).join('')}</div></details>`
 }
@@ -97,11 +97,11 @@ function render(id){
  }
  const i=+id-1,r=chapters[i],[title,basic,caseText,prompt,correct,distractor,reason,,lab]=r
  document.title=title+' · Full Stack Architecture'
- const choices=(i*13%7<3)?[distractor,correct]:[correct,distractor]
+ const choices=Math.random()<0.5?[distractor,correct]:[correct,distractor]
  const deeper=topics(r)
- main.innerHTML=`<div class="lineA"><a href="#/roadmap">← Roadmap</a><span>${titles(i)} · ${pad(i+1)} of 32</span></div>
+ main.innerHTML=`<div class="lineA"><a href="#/roadmap">← Roadmap</a><a href="#/plan">My plan</a><span>${titles(i)} · ${pad(i+1)} of 32</span></div>
  <div class="lessonA"><section><small>${i?'BUILD ON LESSON '+pad(i):'START HERE · NO PREREQUISITES'}</small><h1>${esc(title)}</h1>
- <p>${esc(basic)}</p><div class="noteA"><small>WORKED EXAMPLE</small><p>${esc(caseText)}</p></div>
+ ${plan.intro(i,basic)}<p>${esc(basic)}</p><div class="noteA"><small>WORKED EXAMPLE</small><p>${esc(caseText)}</p></div>
  <div class="traceLesson"></div><h2>Try it yourself</h2><p>${esc(tasks[i])}</p>
  <div class="controlsA"><a class="goA" href="#/${lab}">Open related lab ↗</a><a href="#/architect/plan">Use it in my project</a>${workshop.related(i)}</div>
  ${deeper.length?'<details><summary>Go deeper · '+deeper.map(m=>esc(m.name)).join(' / ')+'</summary><div class="moreA">'+deeper.map(m=>'<h2>'+esc(m.name)+'</h2>'+m.items.map(l=>'<a href="'+href(l,0)+'">'+esc(l.name)+' ↗</a>').join('')).join('')+'</div></details>':''}
@@ -119,7 +119,7 @@ function render(id){
   $('#pathFeedback').textContent=(ok?'✓ Correct. ':'Try again. ')+reason
  })
 }
-return {render,tasks,chapters,orderedModules:chapters.flatMap(topics),byModule,url,titles,reference,referenceOrder,search:[['roadmap','Roadmap · 32 guided lessons']].concat(chapters.map((r,i)=>['learn/'+(i+1),r[0]]))}
+return {passed,render,tasks,chapters,orderedModules:chapters.flatMap(topics),byModule,url,titles,reference,referenceOrder,search:[['roadmap','Roadmap · 32 guided lessons']].concat(chapters.map((r,i)=>['learn/'+(i+1),r[0]]))}
 })()
 const guidedPractice=(()=>{
 const traces=`Search for a book|You type “River”. This text is data.|A program follows instructions to find titles containing River.|The screen displays the matches, or an empty list if none match.
