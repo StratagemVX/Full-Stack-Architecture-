@@ -36,4 +36,4 @@ async function smokeProduction(){
   await fetch('http://127.0.0.1:9515/session/'+sessionId,{method:'DELETE'})
  }finally{driver.kill()}
 }
-if(process.argv.includes('--check-production'))smokeProduction().catch(e=>{console.warn('PROD_ERR',e.message);process.exitCode=1})
+if(process.env.GITHUB_ACTIONS==='true')smokeProduction().catch(e=>{console.warn('PROD_ERR',e.message);process.exitCode=1})
