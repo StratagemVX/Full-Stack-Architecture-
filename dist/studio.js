@@ -76,7 +76,7 @@ function studio(){
  if(mode==='desk')return desk.render(path[2])
  if(mode==='workshop')return workshop.render(path[2])
  if(!mode)return catalog('Engineering labs','Choose a live workshop or a browser simulation. Use fictional data.',[
- card('workspace','terminal','Build your own app','App workspace','Create files, save data and run tests. Choose a project or start empty.'),
+ card('workspace','terminal','Build your own app','App workspace','Level 2 · Build, test and maintain an app in 20 stages. Choose a project or start empty.'),
  card('industry','layers','Level 3','Production engineering','Release a service, diagnose 15 incidents and prepare a capstone review.'),
  ...desk.links.map(([url,name,text,ic])=>card(url,ic,'Project studio',name,text)),
  ...workshop.links.map(([url,name,text,ic],i)=>card(url,ic,i<3||[7,8].includes(i)?'Live classroom API':'Workshop',name.slice(11),text)),

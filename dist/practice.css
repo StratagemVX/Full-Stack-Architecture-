@@ -1,0 +1,40 @@
+/* Keep the editor visible. Only open the guidance or tools the learner asks for. */
+.workspaceX #pathL{padding:0;border:1px solid var(--edge);border-left:5px solid var(--success);border-radius:12px;background:var(--sheet);overflow-wrap:anywhere}
+#pathL>summary{padding:14px 16px;cursor:pointer;font-weight:800}
+#pathL>summary span{font-size:.8em;background:var(--mint);padding:4px 9px;border-radius:20px;display:inline-block}
+#pathL[open]>summary span{display:none}
+#practiceL{padding:0 clamp(12px,2vw,24px) 16px}
+#practiceL p,#protocolL p,#reviewL p,#checkpointL p,#manageL p{margin:10px 0;max-width:76ch;line-height:1.65}
+#practiceL label,#practiceL textarea{display:block}
+#practiceL textarea{margin-top:6px;resize:vertical}
+#practiceL .taskL{padding:12px;background:var(--gold);border-radius:9px}
+#practiceL select,#practiceL textarea,#manageL input,#protocolL select{font:inherit;font-size:14px;color:var(--ink);background:var(--face);max-width:100%;min-width:0;border:1px solid var(--edge);border-radius:7px;padding:10px}
+#practiceL select,#manageL input,#protocolL select{width:100%}
+#answersL{white-space:pre-wrap;line-height:1.7}
+#tabsL,.phaseL,#stepsL{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#tabsL button,.phaseL button,#stepsL button,#matchesL button{min-width:0;max-width:100%;border:1px solid var(--edge);border-radius:7px;min-height:36px;font-size:12px;font-weight:650;overflow-wrap:anywhere;white-space:normal;padding:7px 10px}
+.phaseL button{flex:1 1 115px}
+#tabsL button[aria-pressed=true],.phaseL button[aria-pressed=true],#stepsL button[aria-pressed=true]{background:var(--green);border-color:var(--ink);box-shadow:var(--offset)}
+#stepsL button{position:relative;flex:1 1 95px;padding:10px 6px}
+#stepsL button[aria-pressed=true]:before{content:'';position:absolute;top:-5px;left:calc(50% - 5px);width:9px;height:9px;border:1px solid var(--ink);background:var(--gold);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ #stepsL button[aria-pressed=true]:before{animation:arriveL .45s ease-out}
+ @keyframes arriveL{from{transform:translate(-30px,-4px);opacity:.25}to{transform:translate(0,0)}}
+}
+#matchesL{display:grid;gap:6px;max-height:210px;overflow:auto}
+#matchesL button{justify-content:flex-start}
+#lintL:not(:empty){font-size:13px;padding:8px;background:var(--rose);border-radius:6px;overflow-wrap:anywhere}
+#qualityL,#operateL,#reviewL,#protocolL,#manageL,#checkpointL{overflow-wrap:anywhere;min-width:0}
+#qualityL:not(:empty){padding-top:14px}
+#qualityL details[open] pre{border-left:4px solid var(--gold)}
+#qualityL button,#reviewL button{padding:10px;border:1px solid var(--edge)}
+#operateL pre{max-height:420px}
+.workspaceX #protocolL,.workspaceX #reviewL{border-block:1px solid var(--edge);padding-block:10px}
+#protocolL summary,#reviewL summary,#manageL summary,#operateL summary,#checkpointL summary{font-weight:700;cursor:pointer}
+#protocolL[open]>summary,#reviewL[open]>summary{margin-bottom:10px}
+.workspaceX .weeksP article button{border:1px solid var(--edge);padding:8px;background:var(--lav)}
+@media(max-width:540px){
+ #practiceL select,#practiceL textarea,#manageL input,#protocolL select{font-size:16px}
+ #tabsL button,.phaseL button,#stepsL button{min-height:42px}
+ .phaseL button{flex-basis:95px}
+}

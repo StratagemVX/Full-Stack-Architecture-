@@ -79,7 +79,7 @@ function validFiles(files){
  return dict(files)&&Object.keys(files).length<=30&&!Object.keys(files).some(k=>Object.keys(files).some(n=>n.startsWith(k+'/')))&&Object.entries(files).every(([p,v])=>safeName(p)&&typeof v==='string'&&v.length<=12000)&&JSON.stringify(files).length<60000
 }
 function valid(v){
- return dict(v)&&typeof v.name==='string'&&v.name.trim().length&&v.name.length<=50&&Number.isInteger(v.lab)&&v.lab>=-1&&v.lab<37&&typeof v.goal==='boolean'&&validFiles(v.files)&&dict(v.db)&&json(v.db).length<8000&&Array.isArray(v.history)&&v.history.length<=10&&v.history.every(h=>h&&typeof h.title==='string'&&h.title.length<100&&Number.isSafeInteger(h.time)&&h.time>0&&validFiles(h.files))&&Array.isArray(v.folders)&&v.folders.length<=20&&v.folders.every(safeName)
+ return dict(v)&&projectPractice.valid(v.practice)&&typeof v.name==='string'&&v.name.trim().length&&v.name.length<=50&&Number.isInteger(v.lab)&&v.lab>=-1&&v.lab<37&&typeof v.goal==='boolean'&&validFiles(v.files)&&dict(v.db)&&json(v.db).length<8000&&Array.isArray(v.history)&&v.history.length<=10&&v.history.every(h=>h&&typeof h.title==='string'&&h.title.length<100&&Number.isSafeInteger(h.time)&&h.time>0&&validFiles(h.files))&&Array.isArray(v.folders)&&v.folders.length<=20&&v.folders.every(safeName)
 }
 function create(i=-1,goal=false,name=''){
  const files=i<0?{}:start(i,goal)
@@ -137,36 +137,6 @@ function historyStream(history){
  })
  return out+'done\n'
 }
-const serverCode=String.raw`import {createServer} from 'node:http'
-import {readFileSync} from 'node:fs'
-import {DatabaseSync} from 'node:sqlite'
-import {run} from './service.mjs'
-const db=new DatabaseSync('practice.sqlite')
-db.exec('CREATE TABLE IF NOT EXISTS store (id INTEGER PRIMARY KEY, value TEXT NOT NULL)')
-db.prepare('INSERT OR IGNORE INTO store VALUES (1,?)').run(readFileSync('src/seed.json','utf8'))
-const assets=new Map([['/',['index.html','text/html']],['/client.mjs',['client.mjs','text/javascript']],['/style.css',['src/style.css','text/css']]])
-let chain=Promise.resolve()
-createServer(async(req,res)=>{
- const send=(code,payload)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(payload))}
- if(assets.has(req.url)&&req.method==='GET'){
-  const [file,type]=assets.get(req.url)
-  res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; form-action 'none'"})
-  return res.end(readFileSync(file))
- }
- if(req.url!=='/rpc'||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(404,{error:'Use POST /rpc with JSON'})
- let data=''
- try{
-  for await(const part of req){data+=part;if(data.length>16000)return send(413,{error:'Too large'})}
-  const request=JSON.parse(data)
-  chain=chain.then(async()=>{
-   const seed=JSON.parse(db.prepare('SELECT value FROM store WHERE id=1').get().value)
-   const {db:next,reply}=await run(request,seed)
-   if(reply.status<300)db.prepare('UPDATE store SET value=? WHERE id=1').run(JSON.stringify(next))
-   send(reply.status,reply)
-  }).catch(()=>send(500,{status:500,body:'Inspect your handler'}))
- }catch{send(400,{error:'Invalid JSON'})}
-}).listen(3142,'127.0.0.1',()=>console.log('Open http://127.0.0.1:3142/'))
-`
 function bundle(p){
  if(!valid(p))throw Error('Invalid workspace.')
  const f=p.files
@@ -175,7 +145,7 @@ function bundle(p){
  const card=desk.checkedMarkup(f['card.html'])
  const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(p.name)+'</title><link rel="stylesheet" href="/style.css"><main><h1>'+esc(p.name)+'</h1><form><label>Value <input type="number" name="value" required value="'+(domains[p.lab]?.[3]??1)+'"></label><select aria-label="Practice role" name="role"><option>member</option><option>guest</option></select><button>Run</button></form>'+card.replace('{{result}}','<span id="reply" role="status">Ready</span>')+'</main><script type="module" src="/client.mjs"></script></html>'
  const files=Object.fromEntries(Object.entries(f).map(([name,body])=>['src/'+name,body]))
- return {...files,'project.json':json(p),'index.html':html,'server.mjs':serverCode,
+ return {...files,'project.json':json(p),'index.html':html,...serviceKit.files(p.name,suite[0].req),
  'service.mjs':api+'\n'+transaction.toString()+'\nexport const run=(req,seed)=>transaction(handle,req,seed,JSON.parse('+JSON.stringify(json(env))+'))\n',
  'client.mjs':client+String.raw`
 const form=document.querySelector('form'),out=document.querySelector('#reply')
@@ -193,7 +163,7 @@ form.onsubmit=async event=>{
 `,
  'test.mjs':"import {run} from './service.mjs'\nimport assert from 'node:assert/strict'\n"+matches.toString()+"\nfor(const t of "+json(suite)+"){const r=await run(t.req,t.seed); assert.ok(matches(t,r),JSON.stringify({t,r}))}\n",
  ...(p.history.length?{'history.fi':historyStream(p.history)}:{}),
- 'README.md':'# '+p.name+'\n\nUse Node.js 24. Review the files before running local code. Run node --test test.mjs and then node server.mjs. Open http://127.0.0.1:3142/ . The browser sends a JSON request envelope to POST /rpc. Demo roles are simulated. Only run locally with fictional data.\n\nThe exported server persists one JSON document in SQLite, initialized from src/seed.json. project.json contains the browser snapshot and saved history for reimport. Generated modules include a copy of the source and helpers. Re-export after changing the source in the browser.\n\nIf history.fi exists, use an empty Git repository and run git fast-import < history.fi in a compatible shell, then git switch course. The last ten snapshots use a local learner identity.\n'}
+ 'README.md':'# '+p.name+'\n\nUse Node.js 24. Review the files before running local code. Run node --test test.mjs and then node server.mjs. Open http://127.0.0.1:3142/ . The browser sends a JSON request envelope to POST /rpc. Demo roles are simulated. Only run locally with fictional data.\n\nThe exported server persists a JSON record in SQLite, initialized from src/seed.json. See OPERATE.md for the relational event log, tests, backup, API and team exercises. project.json contains the browser snapshot and saved history for reimport. Generated modules include a copy of the source and helpers. Re-export after changing the source in the browser.\n\nIf history.fi exists, use an empty Git repository and run git fast-import < history.fi in a compatible shell, then git switch course. The last ten snapshots use a local learner identity.\n'}
 }
 const storageKey='workspaces'
 const records=Object.fromEntries(Object.entries(read(storageKey,{})).filter(([,item])=>valid(item)))
@@ -203,12 +173,17 @@ const download=(name,blob)=>{const a=document.createElement('a');a.href=URL.crea
 let revision=0,stopFlow=()=>{}
 function leave(){revision++;stopFlow();stopFlow=()=>{}}
 function library(root){
- root.innerHTML='<div class="lineA">'+link('','App workspace')+'<a href="#/plan">My plan</a><a href="#/studio">All labs</a></div><h1>Build your own app</h1><p>Run a working service, try an independent brief or create a project from scratch. Source, data and local history stay in this browser. Use fictional data. Only run code you trust.</p><div class="panel createX"><form class="controlsA"><label>Project name<input required maxlength="50" placeholder="Campus library"></label><button class="goA">New empty project</button></form><label>Import project.json<input type="file" accept="application/json,.json"></label><p role="status"></p></div><h2>My projects</h2><div class="controlsA">'+(Object.entries(records).map(([id,p])=>link(id,p.name)).join('')||'Your projects will appear here.')+'</div><h2>37 project labs</h2><p>Each assignment starts with an empty handler. Solve it from the contract, then write your own tests. All roles are simulated.</p><div class="weeksP">'+domains.map((d,i)=>'<article class="panel"><small>LAB '+pad(i+1)+'</small><h2>'+esc(labName(i))+'</h2><p>'+esc(d[7])+'</p><div class="controlsA">'+link('demo'+i,'Explore app')+link('task'+i,'Independent brief →')+'</div></article>').join('')+'</div>'
+ root.innerHTML='<div class="lineA">'+link('','App workspace')+'<a href="#/plan">My plan</a><a href="#/studio">All labs</a></div><h1>Build your own app</h1><p>Run a working service, try an independent brief or create a project from scratch. Source, data and local history stay in this browser. Use fictional data. Only run code you trust.</p><div class="panel createX"><form class="controlsA"><label>Project name<input required maxlength="50" placeholder="Campus library"></label><button class="goA">New empty project</button></form><label>Import project.json<input type="file" accept="application/json,.json"></label><p role="status"></p></div><h2>My projects</h2><div class="controlsA">'+(Object.entries(records).map(([id,p])=>link(id,p.name)).join('')||'Your projects will appear here.')+'</div><h2>37 project labs</h2><p>Choose Explore app for a working example or Independent brief for a blank handler. Start from zero gives you the same requirements with no files. Follow the 20 project stages inside each app. Roles are simulated.</p><div class="weeksP">'+domains.map((d,i)=>'<article class="panel"><small>LAB '+pad(i+1)+'</small><h2>'+esc(labName(i))+'</h2><p>'+esc(d[7])+'</p><div class="controlsA">'+link('demo'+i,'Explore app')+link('task'+i,'Independent brief →')+'<button data-blank-l="'+i+'">Start from zero</button>'+'</div></article>').join('')+'</div>'
  const put=p=>{
   const id='p'+crypto.randomUUID()
   if(!valid(p))throw Error('Choose a valid project.json from this workspace.')
   records[id]=p;saveAll();location.hash='#/workspace/'+id
  }
+ root.querySelectorAll('[data-blank-l]').forEach(button=>button.onclick=()=>{
+  const p=create(+button.dataset.blankL,true)
+  p.files={};p.db={};p.name=(labName(p.lab)+' · From zero').slice(0,50)
+  put(p)
+ })
  root.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   const name=e.target.querySelector('input').value.trim()
@@ -267,6 +242,7 @@ function render(path){
  let active='',busy=false,output='Ready',runs=0,errors=0
  const q=s=>root.querySelector(s)
  root.innerHTML='<div class="lineA">'+link('','← All workspaces')+'<a href="#/plan">My plan</a></div><h1>'+esc(p.name)+'</h1>'+brief(p)+`
+ <details id="pathL" class="panel"><summary>Level 2 · ${lab?'20 project stages':'Independent build'} <span>Open guide</span></summary><div id="practiceL"></div></details>
  <details><summary>How to build and run an app</summary>
  <p>Use files for each part of the app. Edit the card or CSS for an instant preview. Use Run app to send a value through client.js, api.js and back to the card. Use Send JSON to test the API directly. No external network calls run here.</p>
  <ol><li>Use card.html with a heading or paragraph containing {{result}} and style.css for simple styles. HTML is filtered for the preview.</li>
@@ -281,17 +257,27 @@ function render(path){
  <div class="gridX"><section class="panel"><h2>Source files</h2>
  <form class="controlsA" id="addX"><input aria-label="File or folder path" placeholder="lib/helper.js or lib/" required maxlength="73"><button>Create</button><button type="button" id="initX">Create missing files</button></form>
  <p id="foldersX"></p><div class="controlsA"><select aria-label="Open file" id="filesX"></select><button id="delX">Remove file</button></div>
+ <details id="manageL"><summary>Search, rename and settings</summary>
+ <label>Find across files<input id="findL" type="search" maxlength="80" placeholder="Search names and source"></label><div id="matchesL"></div>
+ <div class="controlsA"><label>Move current file to<input id="nameL" maxlength="72" placeholder="lib/price.js"></label><button id="moveL">Rename</button><button id="envL">Edit environment</button></div>
+ <p>Use fictional config.json settings only. Every setting is included in exports. Required files need their original paths to run.</p></details>
+ <div id="tabsL" aria-label="Open files"></div><p id="lintL" role="status"></p>
  <div class="sourceX"><pre aria-hidden="true"></pre><textarea aria-label="Source code" spellcheck="false" autocapitalize="off" wrap="off" maxlength="12000"></textarea></div><div class="controlsA" id="suggestX"></div>
  <details><summary>Local dependencies</summary><p>Install a bundled helper, or add a JS file to dependencies.json. No package registry is contacted.</p><div class="controlsA" id="depsX"></div></details>
- <h2>Practice terminal</h2><form id="cmdX" class="controlsA"><input autocomplete="off" placeholder="help" aria-label="Practice command"><button>Enter</button></form>
- <pre id="consoleX" role="log">help · ls · cat · test · run · db
+ <h2>Practice terminal</h2><small>Local commands only. No network or shell access. Use ↑ and ↓ for history.</small><form id="cmdX" class="controlsA"><input autocomplete="off" placeholder="help" aria-label="Practice command"><button>Enter</button></form>
+ <pre id="consoleX" role="log">help · ls · open · cat · test · run · check · db · env
 git status · git diff · git commit -m title · git log</pre>
  <details><summary>Local history · last 10 snapshots</summary><div id="historyX"></div></details>
  </section><section class="panel"><h2>Live preview</h2>
  <div class="controlsA"><label id="valueX">Value<input type="number" required step="any"></label><label>Practice role<select id="roleX"><option>member</option><option>guest</option></select></label><button class="goA" id="runX">Run app</button><button id="cancelX" disabled>Stop</button></div>
  <iframe title="App preview" sandbox=""></iframe><p id="statsX"></p>
  <details><summary>API tester · JSON</summary><textarea id="reqX" aria-label="Request JSON" rows="7" maxlength="1200"></textarea><button id="sendX">Send JSON</button><pre id="resX"></pre></details>
+ <details id="protocolL"></details>
  <h3>Saved database</h3><pre id="dbX"></pre><button id="resetX">Reset data from seed</button>
+ <details id="checkpointL"><summary>Data checkpoint</summary><p>Save one copy of the current record before an experiment. A new checkpoint replaces the previous one. Included in project.json.</p><pre id="snapshotL"></pre><div class="controlsA"><button id="saveDataL">Save checkpoint</button><button id="restoreDataL">Restore checkpoint</button></div></details>
+ <details id="reviewL"><summary>Release checks · client to database</summary><p>Use at least two tests of your own. Check your client, handler, data and rendered text together on isolated records. New cases are generated locally and can be inspected after a run. These are practice checks.</p>
+ <button class="goA" id="qualityRunL">Check this revision</button><div id="qualityL" aria-live="polite"></div></details>
+ <details id="operateL"><summary>Run locally · SQLite, Git and GitHub</summary><pre></pre></details>
  <div id="traceX"></div><div id="reportX" aria-live="polite"></div></section></div>`
  const select=q('#filesX'),editor=q('.sourceX textarea'),mirror=q('.sourceX pre'),value=q('#valueX input'),role=q('#roleX'),alert=q('#alertX'),log=q('#consoleX'),req=q('#reqX'),report=q('#reportX')
  value.value=lab?.[3]??1
@@ -304,13 +290,16 @@ git status · git diff · git commit -m title · git log</pre>
  const fail=e=>{msg(e.message);log.textContent=e.message}
  const guard=fn=>(...args)=>{if(busy)return;try{fn(...args)}catch(e){fail(e)}}
  const refresh=()=>{mirror.innerHTML=highlight(editor.value)+'\n';mirror.scrollTop=editor.scrollTop;mirror.scrollLeft=editor.scrollLeft}
+ q('#operateL pre').textContent=serviceKit.guide
+ const tools=projectPractice.mount({p,q,guard,storeNow,list,choose,active:()=>active,invalidate,msg,dbView,download,validFiles,required:baseFiles})
  function choose(file){
+  tools.switched(active,file)
   active=file||''
   select.value=active;editor.disabled=!active
   editor.value=p.files[active]||''
   editor.placeholder=active?'':'Create a source file above'
   editor.setAttribute('aria-label',active?'Edit '+active:'Source code')
-  q('#suggestX').replaceChildren();refresh()
+  q('#suggestX').replaceChildren();tools.restore(active);refresh();tools.update(false)
  }
  function list(file){
   const paths=Object.keys(p.files)
@@ -320,7 +309,7 @@ git status · git diff · git commit -m title · git log</pre>
   choose(paths.includes(file)?file:paths[0])
  }
  function invalidate(){
-  report.replaceChildren();stopFlow();q('#traceX').replaceChildren();q('#resX').textContent=''
+  tools.update();report.replaceChildren();stopFlow();q('#traceX').replaceChildren();q('#resX').textContent=''
   output='Run to refresh';msg('');storeNow();preview()
  }
  q('#addX').onsubmit=e=>{
@@ -349,8 +338,8 @@ git status · git diff · git commit -m title · git log</pre>
   const prefix=editor.value.slice(0,editor.selectionStart).match(/[a-zA-Z_$][\w.$]*$/)?.[0]||''
   const wrap=q('#suggestX');wrap.replaceChildren()
   if(!prefix&&!all)return
-  const opts=['function','return','const','async','await','req.body.value','req.method','req.path','req.role','Number.isInteger','JSON.stringify','status','body','handle','request','display',...Object.keys(p.db).map(s=>'db.'+s),...Object.keys(snippets)]
-  for(const word of opts.filter(w=>w.startsWith(prefix)&&w!==prefix).slice(0,4)){
+  const opts=['function','return','const','async','await','req.body.value','req.method','req.path','req.role','Number.isInteger','JSON.stringify','status','body','handle','request','display',...Object.keys(p.db).map(s=>'db.'+s),...Object.keys(snippets).filter(s=>Object.hasOwn(p.files,'lib/'+s+'.js')),...(Object.keys(p.files).flatMap(k=>k.endsWith('.js')?Array.from(p.files[k].matchAll(/(?:function|const|let)\s+(\w+)/g),m=>m[1]):[]))]
+  for(const word of [...new Set(opts)].filter(w=>w.startsWith(prefix)&&w!==prefix).slice(0,4)){
    const button=document.createElement('button');button.textContent=word
    button.onclick=guard(()=>{editor.setRangeText(word,editor.selectionStart-prefix.length,editor.selectionEnd,'end');editor.focus();editor.oninput()})
    wrap.append(button)
@@ -383,18 +372,86 @@ git status · git diff · git commit -m title · git log</pre>
  }
  function lock(flag){
   busy=flag
-  for(const el of root.querySelectorAll('form input,form button,#runX,#testX,#sendX,#initX,#resetX,#valueX input,#roleX,#reqX,#filesX,#delX,#depsX button,#suggestX button,#historyX button,#zipX,#removeX'))el.disabled=flag
+  for(const el of root.querySelectorAll('#tabsL button,#manageL button,#checkpointL button,#useL,#qualityRunL,form input,form button,#runX,#testX,#sendX,#initX,#resetX,#valueX input,#roleX,#reqX,#filesX,#delX,#depsX button,#suggestX button,#historyX button,#zipX,#removeX'))el.disabled=flag
   editor.disabled=flag||!active;q('#cancelX').disabled=!flag
+  if(!flag)tools.backupView()
   if(!flag&&!active)select.disabled=q('#delX').disabled=true
  }
  let cancelled=false
  const current=()=>session===revision&&q('#alertX')===alert&&!cancelled
  q('#cancelX').onclick=()=>{cancelled=true;independent.leave();msg('Stopped.')}
+ // This separate gate evaluates client and database together. It never writes to p.db.
+ async function quality(src,env){
+  const f=p.files,box=q('#qualityL'),started=performance.now()
+  box.textContent='Running on isolated copies…'
+  const rows=tests(p),custom=parse(f,'tests.json','list')
+  const outcomes=[]
+  const mark=(label,ok,explain)=>outcomes.push([label,!!ok,explain])
+  const customCount=new Set(custom.map(t=>JSON.stringify([t.seed??parse(f,'seed.json'),t.req]))).size
+  mark('Test design',customCount>=2,customCount+' distinct custom inputs. Include a normal request and a boundary.')
+  const requests=rows.map(t=>({req:t.req,seed:t.seed,env}))
+  const results=await evaluate(src,requests)
+  if(!current())return
+  const passed=results.filter((v,n)=>matches(rows[n],v)).length
+  mark('Regression tests',passed===rows.length,passed+' / '+rows.length+' passed. Run tests to inspect individual differences.')
+  const sample=lab?projectPractice.holdouts(p.lab,crypto.getRandomValues(new Uint8Array(1))[0]%9):[]
+  const extra=lab?await evaluate(src,sample.map(t=>({req:t.req,seed:t.seed,env}))):[]
+  if(!current())return
+  const wrong=sample.findIndex((t,n)=>!matches(t,extra[n]))
+  if(lab){
+   mark('Additional cases',wrong===-1,wrong===-1?'All 12 passed, including a different path and changed starting records.':'First mismatch\n'+json({expected:sample[wrong],actual:extra[wrong]}))
+   mark('Starting data',matches({status:200,after:record(lab[0],lab[1])},{db:parse(f,'seed.json'),reply:{status:200}}),'The assigned seed must match '+lab[0]+' = '+lab[1]+'.')
+  }
+  const all=[...rows,...sample],actual=[...results,...extra]
+  const rollback=all.every((t,j)=>t.status<400||matches({status:t.status,after:t.seed},actual[j]))
+  mark('Write safety',rollback&&all.some(t=>t.status>=400),'Include a rejected write. Check the status and compare all stored fields with their starting values.')
+  const customStatuses=new Set(custom.map(t=>t.status))
+  const distinct=new Set(all.map(t=>t.status))
+  const covered=[...distinct].filter(v=>customStatuses.has(v)).length
+  const scenarios=lab?checks(p.lab).slice(0,4):rows.filter(t=>Number.isFinite(t.req.body?.value)).slice(0,4)
+  if(!scenarios.length)throw Error('For the client check add a test with a numeric req.body.value.')
+  const client=code(f,true)
+  const made=await evaluate(client+'\nasync function solve(v){return request(v.value,v.role)}',scenarios.map(t=>({value:t.req.body.value,role:t.req.role||'member'})))
+  if(!current())return
+  const correct=scenarios.every((t,j)=>matches({status:200,body:t.req},{reply:{status:200,body:made[j]}}))
+  mark('Client contract',correct,correct?'Client requests match the expected method, path, role and body.':'Compare request(value, role) with your test data.\n'+json({expected:scenarios.find((t,n)=>!matches({status:200,body:t.req},{reply:{status:200,body:made[n]}}))?.req,actualRequests:made}))
+  const flow=await evaluate(src,made.map((req,n)=>({req,seed:scenarios[n].seed,env})))
+  if(!current())return
+  const views=await evaluate(client+'\nasync function solve(reply){return display(reply)}',flow.map(r=>r.reply))
+  if(!current())return
+  const markup=desk.checkedMarkup(f['card.html'])
+  const displays=views.map(v=>String(v??'').trim())
+  const visible=displays.every(v=>{
+   const card=document.createElement('template')
+   card.innerHTML=independent.cleanCard(markup,v)
+   return !!v&&card.content.textContent.includes(v)
+  })
+  const distinguish=new Set(flow.map(r=>JSON.stringify(r.reply))).size===1||new Set(displays).size>1
+  mark('Client → service → card',visible&&distinguish&&flow.every((r,n)=>matches(scenarios[n],r)),'Compare the reply and rendered text. Different outcomes should be distinguishable.\n'+json(displays))
+  const template=document.createElement('template')
+  template.innerHTML=markup
+  const controls=[...template.content.querySelectorAll('button')]
+  mark('Markup precheck',!!template.content.querySelector('h1,h2,h3')&&controls.every(b=>b.textContent.trim()),'Use a heading and name every button. Check contrast, keyboard order and announcements manually.')
+  const elapsed=Math.round(performance.now()-started),total=outcomes.filter(o=>o[1]).length
+  box.innerHTML='<h3>'+total+' / '+outcomes.length+' checks passed</h3><p>'+covered+' / '+distinct.size+' expected statuses represented in your tests · '+elapsed+' ms including worker startup. This measures exercise coverage and elapsed time, not source coverage or server latency.</p>'+outcomes.map(([title,ok,hint])=>'<details '+(ok?'':'open')+'><summary>'+(ok?'✓ ':'Retry · ')+title+'</summary><pre>'+esc(hint)+'</pre></details>').join('')
+  const evidence={project:p.name,mode:p.goal?'Assignment':lab?'Demo':'Independent',checks:outcomes,elapsed,coverage:{covered,total:distinct.size},timestamp:new Date().toISOString()}
+  if(crypto.subtle)evidence.revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(f)))),v=>v.toString(16).padStart(2,'0')).join('')
+  if(!current())return
+  const b=document.createElement('button')
+  b.textContent='Download check results'
+  b.onclick=()=>download('checks.json',new Blob([json(evidence)],{type:'application/json'}))
+  box.append(b)
+  msg(total+' / '+outcomes.length+' release checks passed. Your saved database is unchanged.')
+  log.textContent=alert.textContent
+ }
+
+ q('#qualityRunL').onclick=()=>run('quality')
  async function run(mode){
   if(busy)return
   lock(true);cancelled=false;msg('Running…');report.replaceChildren()
   try{
    const f=p.files,env=parse(f,'config.json'),src=backendSource(f)
+   if(mode==='quality'){await quality(src,env);return}
    if(mode==='test'){
     const suite=tests(p)
     const outputs=await evaluate(src,suite.map(t=>({req:t.req,seed:t.seed,env})))
@@ -443,7 +500,7 @@ git status · git diff · git commit -m title · git log</pre>
     if(!current())return
     output=String(view);preview();inspector(q('#traceX'),request,seed,result,output,f,mode==='api')
    }
-  }catch(e){if(current())fail(e)}
+  }catch(e){if(current()){fail(e);if(mode==='quality')q('#qualityL').textContent=e.message}}
   finally{if(session===revision)lock(false)}
  }
  q('#runX').onclick=()=>run('app');q('#sendX').onclick=()=>run('api');q('#testX').onclick=()=>run('test')
@@ -455,12 +512,24 @@ git status · git diff · git commit -m title · git log</pre>
  q('#saveX').onclick=guard(()=>download('project.json',new Blob([json(p)],{type:'application/json'})))
  q('#zipX').onclick=guard(()=>download('practice-app.zip',desk.archive(bundle(p))))
  q('#removeX').onclick=guard(()=>{if(confirm('Delete this project, its data and its local history?')){delete records[id];saveAll();location.hash='#/workspace'}})
+ const commands=[]
+ let cursor=0
+ q('#cmdX input').onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown'].includes(e.key))return
+  e.preventDefault();cursor=Math.max(0,Math.min(commands.length,cursor+(e.key==='ArrowUp'?-1:1)))
+  e.target.value=commands[cursor]||''
+ }
  q('#cmdX').onsubmit=e=>{
   e.preventDefault()
   guard(()=>{
    const line=q('#cmdX input'),cmd=line.value.trim(),last=p.history.at(-1)?.files||{}
    const changed=[...new Set([...Object.keys(last),...Object.keys(p.files)])].filter(k=>p.files[k]!==last[k])
+   if(cmd){commands.push(cmd);if(commands.length>30)commands.shift();cursor=commands.length}
    line.value=''
+   if(cmd==='check'){q('#reviewL').open=true;return run('quality')}
+   if(cmd==='open' ||cmd.startsWith('open ')){const name=cmd.slice(5);if(!Object.hasOwn(p.files,name))throw Error('Use open followed by an existing path.');choose(name);editor.focus();return}
+   if(cmd==='env'){log.textContent=json(parse(p.files,'config.json'));return}
+   if(cmd==='git help'){q('#operateL').open=true;q('#operateL').scrollIntoView();return}
    if(cmd==='run'||cmd==='test')return run(cmd==='run'?'app':'test')
    if(cmd==='ls')log.textContent=Object.keys(p.files).join('\n')||'No files.'
    else if(cmd==='db')log.textContent=json(p.db)
@@ -473,7 +542,7 @@ git status · git diff · git commit -m title · git log</pre>
     const title=cmd.slice(14).trim().slice(0,90)
     p.history.push({title,files:{...p.files},time:Date.now()});p.history=p.history.slice(-10)
     storeNow();history();log.textContent='Local snapshot · '+title
-   }else log.textContent='ls · cat api.js · test · run · db · git status · git diff · git commit -m title · git log'
+   }else log.textContent='ls · open api.js · cat api.js · test · run · check · db · env · git help · git status · git diff · git commit -m title · git log'
   })()
  }
  list('api.js');history();dbView();preview()
