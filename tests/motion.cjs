@@ -271,6 +271,7 @@ function probe(){
   for(const l of lessons)check('trace '+l.id,()=>{
    experiments.render(['trace',l.id])
    const root=document.querySelector('.traceX'),field=root.querySelector('label > *')
+   if(getComputedStyle(root.querySelector('.gridX')).display!=='grid')throw Error('experiment stylesheet missing')
    const r=experiments.cases[l.id]
    for(const v of [r[3],r[4]]){
     field.value=v;field.oninput()
