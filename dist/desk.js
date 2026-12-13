@@ -141,7 +141,7 @@ function render(value){
  const i=Math.max(0,pages.findIndex(p=>p[0]===value))
  const root=$('main')
  root.className='architect workshop desk'
- root.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>PROJECT STUDIO / '+(i+1)+' OF 6</small></div><h1>'+pages[i][1]+'</h1><nav class="navA" aria-label="Project studio">'+pages.map(([id,label],j)=>'<a href="'+route(id)+'" '+(i===j?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav><p>'+pages[i][2]+'</p><div class="workGrid"><section class="panel" id="leftD"></section><section class="panel" id="rightD"></section></div>'
+ root.innerHTML='<div class="lineA"><a href="#/studio">← Engineering labs</a><small>PROJECT STUDIO / '+(i+1)+' OF 6</small></div><h1>'+pages[i][1]+'</h1><nav class="navA" aria-label="Project studio">'+pages.map(([id,label],j)=>'<a href="'+route(id)+'" '+(i===j?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav><p>'+pages[i][2]+'</p><p><a href="#/workspace">Build a new app or choose one of 37 labs →</a></p><div class="workGrid"><section class="panel" id="leftD"></section><section class="panel" id="rightD"></section></div>'
  if(i<4)root.querySelector('.workGrid').insertAdjacentHTML('beforebegin','<div class="prepP">Before you start · '+['<a href="#/studio/workshop/editor">Try the code editor</a>','<a href="#/studio/desk/project">Pass your local project tests</a>','<a href="#/studio/workshop/monitor">Read a monitoring trace</a>','<a href="#/learn/32">Prepare your design evidence</a>'][i]+'</div>')
  ;[project,deploy,diagnose,review,devices,study][i]($('#leftD'),$('#rightD'))
 }
@@ -551,5 +551,5 @@ function study(a,b){
  consent.onchange=update
  saveButton.onclick=()=>exportFile('learner-session.json',JSON.stringify({format:'first-visit-1',input:b.querySelector('select').value,tasks:rows.map(r=>r.report()),feedback:b.querySelector('textarea').value},null,2),'application/json')
 }
-return {expected,mismatch,verifyLive,liveTarget,fresh,render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
+return {checkedMarkup,expected,mismatch,verifyLive,liveTarget,fresh,render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
 })()

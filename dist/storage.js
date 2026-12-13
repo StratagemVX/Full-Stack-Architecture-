@@ -1,5 +1,5 @@
 // Only resume known course routes. Treat browser storage as untrusted input.
-const courseKeys=['journal','historyList','placement','exams','savedLessons','lessonNotes','verifiedDrafts','milestones','device','projects','inventory','editor','checks','workshop','revisit','shopProof','deliveryProof','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
+const courseKeys=['workspaces','journal','historyList','placement','exams','savedLessons','lessonNotes','verifiedDrafts','milestones','device','projects','inventory','editor','checks','workshop','revisit','shopProof','deliveryProof','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
 function validState(key,value,fallback){
  if(key==='last'){
   const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)
@@ -15,6 +15,7 @@ function validState(key,value,fallback){
   return [...new Set(value.filter(id=>ids.has(id)))]
  }
  if(!value||typeof value!=='object'||Array.isArray(value))return fallback
+ if(key==='workspaces')return Object.fromEntries(Object.entries(value).filter(([k])=>/^(?:(?:demo|task)(?:[0-9]|[12][0-9]|3[0-6])|p[a-f0-9-]{36})$/.test(k)))
  if(key==='placement')return /^[0-6] \/ 6$/.test(value.result)&&typeof value.result==='string'&&Number.isInteger(value.lesson)&&value.lesson>=0&&value.lesson<32?value:fallback
  if(key==='exams')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^(?:[0-9]|[12][0-9]|3[0-8])$/.test(k)&&v&&Number.isInteger(v.score)&&v.score>=0&&v.score<=5&&v.passed===(v.score===5)))
  if(['lessonNotes','journal','savedLessons'].includes(key)){

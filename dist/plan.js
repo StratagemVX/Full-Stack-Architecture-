@@ -85,7 +85,7 @@ const terms={
 }
 const journal=read('journal',{}),exams=read('exams',{}),placement=read('placement',{}),marked=read('savedLessons',{}),notes=read('lessonNotes',{}),historyList=read('historyList',[])
 const link=(url,name)=>'<a href="'+url+'">'+esc(name)+'</a>'
-const menu='<nav class="navA" aria-label="Learning plan">'+[['','#My plan'],['/level','Starting check'],['/exams','Module exams'],['/saved','Notebook'],['/terms','Glossary']].map(([k,t])=>link('#/plan'+k,t.replace('#',''))).join('')+'</nav>'
+const menu='<nav class="navA" aria-label="Learning plan">'+[['','#My plan'],['/level','Starting check'],['/exams','Module exams'],['/saved','Notebook'],['/terms','Glossary'],['workspace','App workspace']].map(([k,t])=>link(k==='workspace'?'#/workspace':'#/plan'+k,t.replace('#',''))).join('')+'</nav>'
 const ref=(l,i=0)=>link(href(l,i),l.name)
 const stage=(m)=>pathway.orderedModules.indexOf(m)
 const examURL=m=>'#/plan/exam/'+(stage(m)+1)
@@ -195,7 +195,7 @@ function dashboard(root){
  '<h2>Eight-week plan</h2><p>Use one guided lesson each day for four days. On day five, try the lab. Finish the week with review and an exam. Move at your own pace.</p><div class="weeksP">'+units.map(([title,goal,url,task],w)=>{
   const group=pathway.orderedModules.filter(m=>Math.floor(pathway.byModule(modules.indexOf(m))/4)===w)
   return '<details '+(w===Math.floor((next<0?31:next)/4)?'open':'')+'><summary>Week '+(w+1)+' · '+title+' · '+chapters.slice(w*4,w*4+4).filter((_,j)=>passed[w*4+j]).length+'/4</summary><p>'+goal+'</p>'+chapters.slice(w*4,w*4+4).map((r,j)=>'<p>'+link(pathway.url(w*4+j),(passed[w*4+j]?'✓ ':'')+'Day '+(j+1)+' · '+r[0])+'</p>').join('')+'<p>'+link('#/'+url,'Day 5 · '+task)+'</p><p>Days 6–7 · '+group.map(m=>link(examURL(m),m.name)).join(' · ')+'</p></details>'
- }).join('')+'</div><h2>Apply what you learned</h2><div class="controlsA">'+[['practice','Practice'],['architect','Architect'],['build','Build'],['projects','Real projects'],['studio','Labs'],['studio/desk/project','Project Studio'],['studio/desk/deploy','Deploy'],['studio/desk/diagnose','Debug'],['studio/desk/review','Project review']].map(([url,t])=>link('#/'+url,t)).join('')+'</div>'
+ }).join('')+'</div><h2>Apply what you learned</h2><div class="controlsA">'+[['practice','Practice'],['architect','Architect'],['build','Build'],['projects','Real projects'],['studio','Labs'],['workspace','Build an app'],['studio/desk/project','Project Studio'],['studio/desk/deploy','Deploy'],['studio/desk/diagnose','Debug'],['studio/desk/review','Project review']].map(([url,t])=>link('#/'+url,t)).join('')+'</div>'
  if(placement.result)root.querySelector('.planHero').insertAdjacentHTML('afterend','<p>Starting check · '+esc(placement.result)+' · '+link(pathway.url(placement.lesson),'Recommended lesson '+pad(placement.lesson+1))+'</p>')
 }
 function notebook(root){

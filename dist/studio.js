@@ -75,6 +75,7 @@ function studio(){
  if(mode==='desk')return desk.render(path[2])
  if(mode==='workshop')return workshop.render(path[2])
  if(!mode)return catalog('Engineering labs','Choose a live workshop or a browser simulation. Use fictional data.',[
+ card('workspace','terminal','Build your own app','App workspace','Create files, save data and run tests. Choose a project or start empty.'),
  ...desk.links.map(([url,name,text,ic])=>card(url,ic,'Project studio',name,text)),
  ...workshop.links.map(([url,name,text,ic],i)=>card(url,ic,i<3||[7,8].includes(i)?'Live classroom API':'Workshop',name.slice(11),text)),
  ['fetch','Click to render','Trace a product lookup from a click to a screen update.','mouse-pointer-2'],['database','Search 10,00,000 records','Compare a scan, an index and a cache hit.','database'],['code','Code & trace','Edit an input and follow the executed JavaScript.','code-xml'],['terminal','Terminal','Practise Git, npm, Docker and Linux commands.','terminal'],['debug','Debug a system','Find a failure and restore service.','bug'],['play','Architecture playground','Arrange a path, then send a request.','network'],['scale','Traffic simulator','Grow a system from one user to ten million.','activity']].map(([a,b,c,d])=>card('studio/'+a+'/1',d,'Lab',b,c)))

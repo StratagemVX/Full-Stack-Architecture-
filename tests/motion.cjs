@@ -267,6 +267,22 @@ function probe(){
    plan.render(['plan','exam',n])
    if(document.querySelectorAll('.planP fieldset').length!==5||document.querySelectorAll('.sortP li').length!==5)throw Error('missing exam task')
   })
+  category='Experiments'
+  for(const l of lessons)check('trace '+l.id,()=>{
+   experiments.render(['trace',l.id])
+   const root=document.querySelector('.traceX'),field=root.querySelector('label > *')
+   const r=experiments.cases[l.id]
+   field.value=r[4];field.oninput()
+   if(!root.querySelector('.inspectX').textContent.includes(experiments.compute(l.id,r[4])))throw Error('Experiment result missing')
+   root.querySelector('.flowX button').click()
+   if(!root.querySelector('.inspectX').textContent.includes('Pending'))throw Error('Experiment rewind')
+  })
+  category='Workspace'
+  check('collection',()=>workspace.render(['workspace']))
+  for(let i=0;i<37;i++)for(const mode of ['demo','task'])check(mode+i,()=>{
+   workspace.render(['workspace',mode+i])
+   if(!document.querySelector('#runX')||document.querySelector('#filesX').options.length!==8)throw Error('workspace unavailable')
+  })
   category='Workshop'
   for(const link of workshop.links)check(link[0],()=>{
    go('#/'+link[0])
@@ -430,7 +446,7 @@ async function run(w,h){
   console.log('MOTION_TOTALS',JSON.stringify({...log,warnings:undefined,errors:undefined}))
   console.log('MOTION_ERRORS',JSON.stringify(log.errors))
   for(const row of Object.entries(log.warnings))console.log('MOTION_FLAG',JSON.stringify(row))
-  if(Object.keys(log.warnings).length||log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
+  if(Object.keys(log.warnings).length||log.width!==w||log.height!==h||log.fatal||log.errors.length||log.visited.Experiments!==252||log.visited.Workspace!==75||log.visited.References!==1662||log.visited.Projects!==525)process.exitCode=1
  }finally{server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
 run(1366,800).then(()=>run(390,844)).then(()=>run(320,700)).then(()=>run(768,1024)).catch(e=>{console.error(e);process.exitCode=1})

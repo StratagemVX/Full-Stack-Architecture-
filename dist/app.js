@@ -94,6 +94,7 @@ function lessonPage(l,i){
  ${s.quiz?question(l,[2,4,6].indexOf(i)):''}<div class="callout">${icon('sparkles',22)}<div><small>Key idea</small>${esc(s.tip)}</div></div>
  ${i?`<h3>What changed</h3><div class="change"><i>+</i>${esc(s.change)}</div>${!l.index?`<div class="change"><i>~</i>${esc(s.tag)}</div>`:''}`:''}</div>`
  if(last&&!l.labels)diagramChecks.mount(l)
+ $('.guide-copy .fresh h2').insertAdjacentHTML('afterend','<a class="launchX" href="'+experiments.url(l,i)+'">Change input &amp; inspect →</a>')
  $('.guide-copy').scrollTop=0
  $('.foot').innerHTML=`<div class="actions"><button data-action="back" ${!i&&!prev?'disabled':''}>${icon('arrow-left',13)} Back</button><button class="chosen" data-action="next">${last?(next?`Next: ${next.name}`:'Start practice'):`Next: ${l.steps[i+1].caption}`}${icon('arrow-right',14)}</button></div>
  <div class="hints">${icon('keyboard',13)} <kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`
@@ -206,7 +207,7 @@ function learnDestination(hash){
  return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
 function navigate(){
- desk.leave();workshop.leave();guidedPractice.dispose()
+ workspace.leave();experiments.leave();desk.leave();workshop.leave();guidedPractice.dispose()
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
  drawer.append($('#coursePanel'))
@@ -225,7 +226,9 @@ function navigate(){
  if(destination!==location.hash)history.replaceState(null,'',destination)
  path=location.hash.replace(/^#\/?/,'').split('/')
  const tab=tabs.find(t=>t.toLowerCase()==path[0])
- if(path[0]==='plan'){page='My plan';exercise=-1;plan.render(path)}
+ if(path[0]==='workspace'){page='App workspace';exercise=-1;workspace.render(path)}
+ else if(path[0]==='trace'){page='Experiment';exercise=-1;experiments.render(path)}
+ else if(path[0]==='plan'){page='My plan';exercise=-1;plan.render(path)}
  else if(path[0]==='roadmap'||path[0]==='learn'){page='Roadmap';exercise=-1;pathway.render(path[0]==='learn'?path[1]:null)}
  else if(path[0]==='architect'){page='Architect';exercise=-1;architecture.render(path[1],path[2])}
  else if(path[0]==='build'){page='Build';exercise=-1;academy.render(path[1])}
@@ -263,7 +266,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[['workspace','Build an app · new workspace'],...journeys.map(p=>['workspace/demo'+p.index,p.name+' · interactive app lab']),...lessons.map(l=>[experiments.url(l).slice(2),'Experiment · '+l.name]),['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){

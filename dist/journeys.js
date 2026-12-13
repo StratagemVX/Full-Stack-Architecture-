@@ -270,6 +270,7 @@ function viewStory(p,index){
  strip.scrollLeft=marker.offsetLeft-(strip.clientWidth-marker.offsetWidth)/2
  $('.topline').innerHTML=`Step ${index+1} / ${total}<span class="pill ${s.cap=='Failure'?'danger':'success'}">${s.group}</span>`
  $('.guide-copy').innerHTML=`<div class="fresh"><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p>${s.detail?`<div class="callout">${icon('lightbulb',22)}<div><small>${['Reply','Render'].includes(s.cap)?'Response':s.cap=='Send'||s.cap=='Route'?'Request data':'Key idea'}</small>${esc(s.detail)}</div></div>`:''}<h3>Trace this step</h3><ol class="hoplist">${s.route.split(' ').map(r=>`<li>${p.actors[r[0]][0]} → ${p.actors[r[2]][0]}</li>`).join('')}</ol></div>`
+ $('.guide-copy .fresh h2').insertAdjacentHTML('afterend','<a class="launchX" href="#/workspace/demo'+p.index+'">Run app lab →</a> <a class="launchX" href="#/workspace/task'+p.index+'">Build it yourself →</a>')
  if(p.index<2){
   const button=document.createElement('button')
   button.className='raised tryModel'

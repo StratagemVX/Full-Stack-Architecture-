@@ -161,6 +161,48 @@ async function probe(){
   q('#info').close()
   await route('#/plan/saved','.privateP')
   assert(q('.privateP').textContent==='<test>Private'&&read('savedLessons',{})[firstLesson.id],'escaped notebook and bookmark')
+  await route('#/trace/study-cpu-instructions/1','.traceX')
+  const reg=q('.traceX input');reg.value=13;reg.oninput()
+  assert(q('.inspectX').textContent.includes('18 in register'),'register input changes output')
+  q('.flowX button').click()
+  assert(q('.inspectX').textContent.includes('Pending'),'scrub to earlier state')
+  await route('#/workspace/demo0','#runX')
+  const runApp=async name=>{
+   const btn=q(name);btn.click();await until(()=>!btn.disabled)
+  }
+  await runApp('#runX')
+  assert(JSON.parse(q('#dbX').textContent).stock===5&&q('iframe[title="App preview"]').srcdoc.includes('200 · 5'),'client, service and saved data')
+  q('#valueX input').value=10
+  await runApp('#runX')
+  assert(q('#alertX').textContent.includes('409')&&JSON.parse(q('#dbX').textContent).stock===5,'insufficient stock rolls back')
+  q('#reqX').value=JSON.stringify({method:'POST',path:'/api/stock',body:{value:1},role:'guest'})
+  await runApp('#sendX')
+  assert(JSON.parse(q('#resX').textContent).status===403,'simulated guest access')
+  await runApp('#testX')
+  assert(q('#alertX').textContent.includes('12 / 12')&&JSON.parse(q('#dbX').textContent).stock===5,'test isolation')
+  q('#cmdX input').value='git commit -m check'
+  q('#cmdX').requestSubmit()
+  assert(read('workspaces',{}).demo0.history.length===1,'local commit retained')
+  await route('#/workspace/task0','#testX')
+  await runApp('#testX')
+  assert(q('#alertX').textContent.includes('0 / 10')&&JSON.parse(q('#dbX').textContent).stock===8,'blank assignment is separate')
+  await route('#/workspace','.createX')
+  q('.createX form input').value='Test from scratch'
+  q('.createX form').requestSubmit()
+  await until(()=>q('#initX'))
+  assert(q('#filesX').options.length===0,'empty workspace')
+  q('#initX').click()
+  q('#addX input').value='lib/math.js';q('#addX').requestSubmit()
+  const src=q('.sourceX textarea')
+  src.value='function double(n){return n*2}';src.oninput()
+  const write=(name,body)=>{
+   q('#filesX').value=name;q('#filesX').onchange();src.value=body;src.oninput()
+  }
+  write('dependencies.json','["lib/math.js"]')
+  write('api.js','function handle(req,db){db.total=double(req.body.value);return {status:200,body:db.total}}')
+  write('client.js','function request(value){return {body:{value}}} function display(reply){return reply.body}')
+  q('#valueX input').value=4;await runApp('#runX')
+  assert(JSON.parse(q('#dbX').textContent).total===8,'independent app with local helper')
   let inspected=0
   for(const l of lessons.filter(x=>x.visual&&visuals.picture(x).includes('workedD'))){
    q('#courseDrawer').append(q('#coursePanel'))
