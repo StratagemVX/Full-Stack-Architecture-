@@ -350,6 +350,9 @@ window.addEventListener('keydown',e=>{
  }
  return
  }
+ if(k==='Enter'&&e.target.matches('.quiz input[type=number]')){
+  e.preventDefault();e.target.closest('.quiz').querySelector('[data-pick]').click();return
+ }
  if($('#info').open||e.target.matches('input,textarea,select'))return
  if(k=='Escape'){document.body.classList.remove('drawer');if($('.expanded'))expand();return}
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'){e.preventDefault();search();return}

@@ -108,7 +108,7 @@ function block(label,symbol,color,k,filled){
  <path d="M-65 -36L-11 -63Q0 -68 11 -63L65 -36Q76 -30 65 -25L10 2Q0 7 -10 2L-65 -25Q-76 -30 -65 -36Z" stroke="#fff" stroke-opacity=".64" stroke-width="1.2" fill="url(#light)"/>
  </g>${icon(symbol,29,-14.5,-46)}
  <text text-anchor="middle" y="26" font-size="${label.length>9?13:label.length>8?16:18}" font-weight="800" fill="#28231e" stroke="none">${label}</text>
- ${k=='k'&&filled?'<rect x="-17" y="32" width="34" height="18" rx="5" fill="#f0ffe8" stroke-width="1.4"/><text font-size="14" text-anchor="middle" y="46" font-weight="800" stroke="none">42</text>':''}`}
+ ${k=='k'&&filled?'<rect x="-17" y="32" width="34" height="18" rx="5" fill="#f0ffe8" stroke-width="1.4"/><text font-size="16" text-anchor="middle" y="46" font-weight="800" stroke="none">42</text>':''}`}
  </g>${db?capsule(0,89,label,'var(--face)','database',16):''}`
 }
 const layouts={c:[[396,220,.97]],two:[[240,255,.96],[495,126,1]],three:[[134,237,.83],[383,113,.89],[625,237,.89]],four:[[101,225,.70],[290,126,.8],[473,224,.8],[660,123,.8]],five:[[97,218,.68],[278,124,.77],[456,216,.78],[645,108,.76],[645,309,.76]],fork:[[128,194,.82],[349,194,.88],[605,78,.82],[605,298,.82]],diamond:[[103,202,.74],[360,93,.78],[654,203,.77],[360,300,.78]],fan:[[124,237,.83],[367,113,.89],[623,237,.89],[369,302,.84]],pair:[[225,255,1],[522,111,1]],six:[[83,210,.64],[255,103,.7],[255,300,.7],[453,111,.7],[453,298,.7],[656,202,.7]]}
@@ -200,7 +200,7 @@ function draw(s,id,metrics,compare=''){
  if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','node enter');$('#nodes').append(el)}
  el.dataset.node=k;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',`Inspect ${label}`)
  el.style.transform=`translate(${x}px,${y}px) scale(${scale})`
- el.innerHTML=`<title>${label} · Select for details</title><g class="art">${k=='c'&&!id.startsWith('study-')?laptop(first&&s.values[1]=='200'||id=='journey'&&s.cap=='Render',first&&s.values[1]=='404'||id=='journey'&&s.cap=='Failure'&&s.code=='404')+capsule(0,103,first&&nodes.length>1?'Frontend':label,'var(--face)','user'):block(label,sym,color,k,first&&['Fill','Reply','Hit','Recap'].includes(s.caption)&&s.values[1]!='404')}</g>`
+ el.innerHTML=`<title>${label} · Select for details</title><g class="art">${k=='c'&&!id.startsWith('study-')?laptop(first&&s.values[1]=='200'||id=='journey'&&s.cap=='Render',first&&s.values[1]=='404'||id=='journey'&&s.cap=='Failure'&&s.code=='404')+capsule(0,103,first&&nodes.length>1?'Frontend':label,'var(--face)','user',first?18:14):block(label,sym,color,k,first&&['Fill','Reply','Hit','Recap'].includes(s.caption)&&s.values[1]!='404')}</g>`
  })
  let groups=s.route.trim()?s.route.trim().split(' ').map(g=>g.split('+')):[]
  let connections=new Map()
