@@ -45,21 +45,35 @@ async function probe(){
    q('#recoverF form').requestSubmit()
    return
   }
-  check(learner.id&&!read('exams',{})[1],'clean recovery target')
-  const file=q('#rightD input'),data=new DataTransfer()
-  data.items.add(new File([sessionStorage.getItem('test-backup')],'progress.json',{type:'application/json'}))
-  file.files=data.files
-  await file.onchange()
-  q('#rightD button:last-of-type').click()
-  check(read('exams',{})[1]?.score===2,'recover exam')
-  check(read('savedLessons',{})[firstLesson.id],'recover bookmark')
+  if(phase==='recover'){
+   check(learner.id&&!read('exams',{})[1],'clean recovery target')
+   const file=q('#rightD input'),data=new DataTransfer()
+   data.items.add(new File([sessionStorage.getItem('test-backup')],'progress.json',{type:'application/json'}))
+   file.files=data.files
+   await file.onchange()
+   q('#rightD button:last-of-type').click()
+   check(read('exams',{})[1]?.score===2,'recover exam')
+   check(read('savedLessons',{})[firstLesson.id],'recover bookmark')
+   const btn=q('.offlineF button')
+   await wait(()=>!btn.disabled,'offline button unavailable')
+   btn.click()
+   await wait(()=>btn.textContent.includes('Remove offline')&&navigator.serviceWorker.controller,'offline install '+q('.offlineF [role]').textContent)
+   await fetch('/simulate-outage',{method:'POST'})
+   check((await fetch('/experiments.js')).ok,'offline public asset')
+   check((await fetch('/api/probe')).status===503,'API must not be cached')
+   sessionStorage.setItem('test-phase','offline-entry')
+   location.replace('/#/studio/desk/sync')
+   return
+  }
+  check(location.pathname==='/'&&location.hash==='#/studio/desk/sync','offline deep link')
   const btn=q('.offlineF button')
-  await wait(()=>!btn.disabled,'offline button unavailable')
-  btn.click()
-  await wait(()=>btn.textContent.includes('Remove offline')&&navigator.serviceWorker.controller,'offline install '+q('.offlineF [role]').textContent)
-  await fetch('/simulate-outage',{method:'POST'})
-  check((await fetch('/experiments.js')).ok,'offline public asset')
-  check((await fetch('/api/probe')).status===503,'API must not be cached')
+  await wait(()=>btn?.textContent.includes('Remove offline'),'offline page did not start')
+  if(phase==='offline-entry'){
+   sessionStorage.setItem('test-phase','offline-reload')
+   location.reload()
+   return
+  }
+  check(phase==='offline-reload','reload state')
   await fetch('/restore',{method:'POST'})
   btn.click()
   await wait(()=>!btn.disabled,'offline removal')
@@ -94,13 +108,13 @@ async function run(bin,firefox){
    return
   }
   if(req.url==='/simulate-outage'||req.url==='/restore'){offline=req.url!=='/restore';res.end();return}
-  if(offline){res.writeHead(503);res.end();return}
+  if(offline&&req.url!=='/profile-probe.js'){res.writeHead(503);res.end();return}
   const name=req.url==='/'?'index.html':req.url.slice(1)
   const type={js:'text/javascript',html:'text/html',woff2:'font/woff2',css:'text/css',svg:'image/svg+xml',zip:'application/zip',txt:'text/plain'}[name.split('.').pop()]
   if(!type||!/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name)){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',type)
   if(name==='profile-probe.js')return res.end('('+probe.toString()+')()')
-  if(name==='test.html')return res.end(fs.readFileSync('dist/index.html','utf8').replace('</body>','<script src="profile-probe.js"></script></body>'))
+  if(name==='test.html'||req.url==='/')return res.end(fs.readFileSync('dist/index.html','utf8').replace('</body>','<script src="profile-probe.js"></script></body>'))
   if(!fs.existsSync('dist/'+name)){res.writeHead(404);res.end();return}
   res.end(fs.readFileSync('dist/'+name))
  })
