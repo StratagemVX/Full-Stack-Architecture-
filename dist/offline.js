@@ -4,7 +4,25 @@ const files=/*assets*/["/", "/JetBrains-LICENSE.txt", "/Lucide-LICENSE.txt", "/a
 const allowed=new Set(files.map(path=>new URL(path,self.location.origin).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
- await cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))
+ // Limit concurrent requests on mobile networks and retry a transient failure.
+ const pending=files.slice()
+ const download=async()=>{
+  while(pending.length){
+   const path=pending.shift()
+   try{await cache.add(new Request(path,{cache:'reload'}))}
+   catch(error){
+    if(error.name==='QuotaExceededError')throw error
+    await new Promise(resolve=>setTimeout(resolve,500))
+    await cache.add(new Request(path,{cache:'reload'}))
+   }
+  }
+ }
+ const results=await Promise.allSettled(Array.from({length:6},download))
+ const failure=results.find(result=>result.status==='rejected')
+ if(failure){
+  if(!self.registration.active)await caches.delete(cacheName)
+  throw failure.reason
+ }
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -13,15 +31,17 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
  const req=event.request
- if(req.method!=='GET'||!allowed.has(req.url)||req.headers.has('range'))return
+ // A browser can include the client-side lesson route on navigation requests.
+ const asset=req.url.split('#',1)[0]
+ if(req.method!=='GET'||!allowed.has(asset)||req.headers.has('range'))return
  event.respondWith((async()=>{
   try{
    const response=await fetch(req)
    if(response.ok)return response
    if(response.status<500)return response
-   return (await caches.match(req,{cacheName}))||response
+   return (await caches.match(asset,{cacheName}))||response
   }catch{
-   return (await caches.match(req,{cacheName}))||Response.error()
+   return (await caches.match(asset,{cacheName}))||Response.error()
   }
  })())
 })
