@@ -280,6 +280,49 @@ run('workshop.attempt(firstLesson,0,false);workshop.attempt(firstLesson,1,false)
 assert.equal(run('workshop.recommend().pending[0]===firstLesson'),true)
 run('workshop.attempt(firstLesson,0,true)')
 assert.equal(run('workshop.recommend().pending.length'),0)
+const desk=run('desk')
+assert.equal(desk.links.length,6)
+assert.equal(examples.filter(l=>visuals.picture(l).includes('workedD')).length,14)
+for(const row of examples)assert(!visuals.picture(row,true).includes('workedD'))
+const seed=desk.snapshot(),remote=JSON.parse(JSON.stringify(seed))
+remote.marks.completed.push('request-journey')
+remote.marks.builds[3]=true
+seed.marks.builds[3]='verified'
+remote.marks.scores['demo-result']=true
+const full=desk.merge(seed,desk.parseData(JSON.stringify(remote)))
+assert.equal(full.marks.builds[3],'verified')
+assert.deepEqual(desk.merge(full,remote),full)
+assert.throws(()=>desk.parseData('{}'))
+assert.throws(()=>desk.parseData(JSON.stringify({...seed,marks:{...seed.marks,completed:['invalid']}})))
+assert(!('editor' in full.marks||'projects' in full.marks||'portfolio' in full.marks))
+assert.equal(desk.proof([{release:'v1',requestId:'a'.repeat(36),qty:1,status:200,total:250},{release:'v1',requestId:'b'.repeat(36),qty:4,status:409}],JSON.parse(desk.initial(0)[4])),'')
+env.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
+memory.delete('stack-disabled')
+desk.accept(full)
+run("save('scores',{newer:true})")
+assert.deepEqual(JSON.parse(memory.get('stack-scores')),{'demo-result':true,newer:true})
+env.Blob=Blob;env.TextEncoder=TextEncoder;env.DataView=DataView
+const temp=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'studio-'))
+try{
+ for(let j=0;j<3;j++){
+  const fields=desk.initial(j)
+  fields[3]=fields[3].replace('// TODO:', 'if(n>catalog.limit)return {status:409,error:"Over limit"} //')
+  const files=desk.packageFiles(fields)
+  const pack=desk.archive(files)
+  assert(pack.size>2000)
+  const root=temp+'/'+j
+  fs.mkdirSync(root)
+  for(const [file,contents] of Object.entries(files)){
+   const target=root+'/'+file
+   fs.mkdirSync(require('node:path').dirname(target),{recursive:true})
+   fs.writeFileSync(target,contents)
+  }
+  require('node:child_process').execFileSync(process.execPath,['--test','test.mjs'],{cwd:root})
+  if(process.env.STUDIO_TEST_ZIPS)pack.arrayBuffer().then(data=>fs.writeFileSync('/tmp/course-archive-'+j+'.zip',Buffer.from(data)))
+ }
+}finally{fs.rmSync(temp,{recursive:true,force:true})}
+console.log('Passed: sync merge, file boundaries, release evidence, animations and three exported projects')
+
 if(Number(process.versions.node.split('.')[0])>=24){
  require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs'],{stdio:'inherit'})
 }

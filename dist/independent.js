@@ -294,5 +294,5 @@ function privacy(left,right,complete){
  }
  render()
 }
-return {editor,inventory,monitor,privacy,labs,metrics,policies,execute,leave(){stop();stop=()=>{}}}
+return {preview,editor,inventory,monitor,privacy,labs,metrics,policies,execute,leave(){stop();stop=()=>{}}}
 })()

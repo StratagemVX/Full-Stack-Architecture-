@@ -258,6 +258,8 @@ function probe(){
    document.querySelector('#product').value=product
    for(let j=0;j<8;j++)check('product '+product+' step '+j,()=>document.querySelector('#advance').click())
   }
+  category='Project studio'
+  for(const link of desk.links)visit('#/'+link[0])
   category='Workshop'
   for(const link of workshop.links)check(link[0],()=>{
    go('#/'+link[0])

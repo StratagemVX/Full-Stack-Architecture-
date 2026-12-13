@@ -125,7 +125,45 @@ function inventory(db,{rows,sql}){
 }
 
 
+// Bounded, reproducible incidents on isolated data only. Never change the deployed schema.
+function diagnostic(db,{incident,change}){
+ if(!['index','retry','contract'].includes(incident)||!['baseline','index','key','compat'].includes(change))return [422,{error:'Select an incident and a controlled change.'}]
+ const spans=[]
+ const measure=(name,op)=>{
+  const t=performance.now(),value=op()
+  spans.push({name,ms:+(performance.now()-t).toFixed(3)})
+  return value
+ }
+ if(incident==='index'){
+  measure('Seed 800 rows',()=>db.exec(`CREATE TABLE parcels(id INTEGER PRIMARY KEY, label TEXT); WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<800) INSERT INTO parcels SELECT i, printf('pkg-%d',i) FROM n;`))
+  if(change==='index')measure('Build index',()=>db.exec('CREATE INDEX parcel_label ON parcels(label)'))
+  const q='SELECT id FROM parcels WHERE label=?'
+  const plan=db.prepare('EXPLAIN QUERY PLAN '+q).all('pkg-712').map(r=>r.detail)
+  const result=measure('Lookup',()=>db.prepare(q).get('pkg-712'))
+  return [200,{incident,change,spans,plan,result,healthy:plan.some(x=>x.includes('SEARCH'))&&result?.id===712}]
+ }
+ if(incident==='retry'){
+  db.exec('CREATE TABLE jobs(ref TEXT, qty INTEGER)')
+  if(change==='key')db.exec('CREATE UNIQUE INDEX job_ref ON jobs(ref)')
+  const plan=[]
+  for(const attempt of ['Initial POST','Retry after lost reply']){
+   const count=measure(attempt,()=>db.prepare('INSERT OR IGNORE INTO jobs VALUES (?,?)').run('r-17',2).changes)
+   plan.push(attempt+' · r-17 · rows added '+count)
+  }
+  const result=db.prepare('SELECT count(*) AS orders,sum(qty) AS units FROM jobs').get()
+  return [200,{incident,change,spans,plan,result,healthy:result.orders===1&&result.units===2}]
+ }
+ const plan=[]
+ const result=measure('Render both response versions',()=>[{price:250},{unitPrice:250}].map((obj,i)=>{
+  const total=(change==='compat'?obj.unitPrice??obj.price:obj.unitPrice)*2
+  plan.push('Client v'+(i+1)+' · '+JSON.stringify(obj)+' × 2 → '+(Number.isFinite(total)?total:'missing price'))
+  return Number.isFinite(total)?total:null
+ }))
+ return [200,{incident,change,spans,plan,result,healthy:result.every(n=>n===500)}]
+}
+
 function execute(db,body){
+ if(body?.kind==='diagnostic')return diagnostic(db,body)
  if(body?.kind==='inventory')return inventory(db,body)
  if(body?.kind==='query'){
   let parsed

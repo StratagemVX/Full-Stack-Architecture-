@@ -98,3 +98,60 @@
  #seriesI details:first-child i{transform-origin:left;animation:measureI .5s ease-out}
  @keyframes measureI{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
+
+.syncD,.nextD{display:block;padding:10px 2px;text-decoration:underline;font-weight:700}
+.desk .panel{overflow-wrap:anywhere}
+.desk .panel h2{line-height:1.3}
+.desk .panel a{text-decoration:underline;text-underline-offset:3px}
+.desk li{margin:12px 0}
+.desk ol{padding-inline-start:22px}
+.desk .filesD{gap:6px;justify-content:flex-start}
+.desk .filesD button{min-height:34px;padding:5px 8px;font-size:12px}
+.desk .filesD [aria-pressed=true]{background:var(--green);box-shadow:var(--pressed)}
+.desk .workGrid textarea{font:500 14px/1.55 monospace;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px}
+.desk .workGrid :is(textarea,input,select){max-width:100%;min-width:0}
+.desk .workGrid .consentD input{display:inline-block;vertical-align:middle;width:20px;height:20px;margin:0 6px 0 0}
+.desk .workGrid [hidden]{display:none}
+.journeyD{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:14px}
+.journeyD span,.traceD{padding:12px;background:var(--board);border:1px solid var(--edge);border-radius:10px;font-size:14px}
+.journeyD span{background:var(--mint);font-weight:700;box-shadow:0 3px var(--edge);max-height:160px;overflow:auto}
+.journeyD span:before{counter-increment:stage;content:counter(stage) ' · '}
+.journeyD{counter-reset:stage}
+.journeyD span:nth-child(2){background:var(--gold)}
+.journeyD span:nth-child(3){background:var(--lav)}
+.traceD{margin:12px 0}
+.traceD i{display:block;height:10px;min-width:2px;background:var(--green);border-bottom:1px solid var(--edge);border-radius:4px;margin:4px 0 9px;transform-origin:left}
+.traceD:first-child i{background:var(--gold)}
+.workedD{margin:auto;max-width:440px}
+.workedD svg{width:100%;display:block;height:clamp(65px,19cqw,110px);margin:4px auto 10px;overflow:hidden}
+.workedD text{fill:currentColor;text-anchor:middle;font:700 12px monospace}
+.workedD .piece{margin:5px auto;padding:5px 7px;font-size:clamp(11px,2.05cqw,14px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+ .journeyD span{animation:unfoldVizMove .48s calc(var(--n)*.48s) both}
+ .traceD i{animation:measureI .5s both}
+ .fxD{animation:unfoldVizDown .5s var(--t) both;transform-box:fill-box;transform-origin:center}
+ .wideD{animation-name:unfoldVizGrow;transform-origin:left}
+ .copyD{animation-name:unfoldVizCopy;animation-duration:1s}
+ .offD{animation-name:unfoldVizOff;animation-duration:1.45s}
+ .pushD{animation-name:unfoldVizStack}
+ .pulseD{animation-name:unfoldVizValue}
+ .slideD{animation-name:unfoldVizMove}
+ .travelD{animation-name:unfoldVizTravel;animation-duration:1.2s}
+ .lostD{animation-name:unfoldVizGap;animation-duration:1.2s}
+ .undoD{animation-name:unfoldVizUndo;animation-duration:2.1s}
+ .upperD{animation-name:unfoldVizUpper;animation-duration:.85s}
+ .lowerD{animation-name:unfoldVizLower;animation-duration:.85s}
+ .revertD{animation-name:unfoldVizRevert;animation-duration:2s}
+}
+@media(prefers-reduced-motion:reduce){.offD,.undoD,.lostD,.copyD{opacity:0}.revertD{transform:translate(-94px,25px)}}
+@keyframes unfoldVizDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizGrow{from{transform:scaleX(.01)}to{transform:none}}
+@keyframes unfoldVizCopy{0%{transform:translateX(-80px);opacity:0}50%{opacity:1}100%{transform:translateX(92px);opacity:0}}
+@keyframes unfoldVizOff{0%,100%{opacity:0}20%,70%{opacity:1}}
+@keyframes unfoldVizTravel{from{transform:translateX(-241px)}to{transform:none}}
+@keyframes unfoldVizGap{0%{transform:translateX(-241px)}55%{transform:translateX(-135px);opacity:1}100%{transform:translate(-120px,10px);opacity:0}}
+@keyframes unfoldVizUndo{0%,100%{opacity:0;transform:translateY(-18px)}25%,68%{opacity:1;transform:none}}
+@keyframes unfoldVizUpper{from{opacity:0;transform:translate(-110px,28px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizLower{from{opacity:0;transform:translate(-110px,-28px)}to{opacity:1;transform:none}}
+@keyframes unfoldVizRevert{0%,100%{transform:translate(-94px,25px)}40%,60%{transform:translate(94px,25px)}}
+

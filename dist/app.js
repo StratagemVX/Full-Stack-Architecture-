@@ -61,7 +61,7 @@ function sidebar(){
  <a class="labs-link outlineLink" href="#/roadmap">${icon("book-open",14)} Roadmap · 32 lessons</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
- <div class="leaves" ${progressOpen?'':'inert'}><div>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
+ <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
  side.querySelector('.tree').scrollTop=reference&&lessonNow===firstLesson&&step===0?0:scroll
  revealLesson()
 }
@@ -205,7 +205,7 @@ function learnDestination(hash){
  return !hash||hash==='#content'||/^#\/?(?:learn\/?)?$/.test(hash)?startRoute:hash
 }
 function navigate(){
- workshop.leave();guidedPractice.dispose()
+ desk.leave();workshop.leave();guidedPractice.dispose()
  const drawer=$('#courseDrawer')
  if(drawer.open)drawer.close()
  drawer.append($('#coursePanel'))
@@ -246,7 +246,7 @@ function navigate(){
  placeCourse()
  revealLesson()
  header();if(!currentProject&&page!=='Roadmap')document.title=(page=='Learn'?lessonNow.name:page)+' · Full Stack Architecture'
- if(path[0]==='studio'&&path[1]==='workshop')document.title=$('main h1').textContent+' · Full Stack Architecture'
+ if(path[0]==='studio'&&['desk','workshop'].includes(path[1]))document.title=$('main h1').textContent+' · Full Stack Architecture'
  window.scrollTo(0,0)
 }
 function info(title,content){
@@ -260,7 +260,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){

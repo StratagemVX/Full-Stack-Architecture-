@@ -61,4 +61,19 @@ test('live classroom endpoint',async t=>{
   for(const sql of ['DELETE FROM inventory','UPDATE inventory SET stock=1 WHERE sku=12','INSERT INTO inventory(sku,stock) VALUES (42,3)','SELECT * FROM products'])assert.equal((await run(sql))[0],409)
   assert.equal((await run('SELECT * FROM inventory',[[1,-1]]))[0],422)
  })
+ for(const [incident,repair] of [['index','index'],['retry','key'],['contract','compat']]){
+  await t.test('incident '+incident+' requires a matching repair',async()=>{
+   for(const change of ['baseline','key','index','compat','baseline']){
+    const r=await post({kind:'diagnostic',incident,change})
+    assert.equal(r.status,200)
+    assert(r.headers.get('x-request-id'))
+    const result=await r.json()
+    assert.equal(result.healthy,change===repair)
+    assert(result.spans.every(s=>s.ms>=0))
+    if(incident==='index')assert.equal(result.result.id,712)
+    if(incident==='retry')assert.equal(result.result.orders,change==='key'?1:2)
+   }
+   assert.equal((await post({kind:'diagnostic',incident,change:'unknown'})).status,422)
+  })
+ }
 })

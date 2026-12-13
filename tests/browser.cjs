@@ -65,6 +65,61 @@ async function probe(){
   assert(q('#doneW').textContent==='4','four workshop passes')
   await visit('editor')
   assert(q('#codeI').value===code[0],'retained draft')
+  const openDesk=async id=>{
+   location.hash='/studio/desk/'+id
+   await until(()=>q('.desk .navA [aria-current]')?.hash===location.hash)
+  }
+  await openDesk('project')
+  const runDesk=async()=>{
+   const b=q('#rightD .goA')
+   b.click();await until(()=>!b.disabled)
+  }
+  await runDesk()
+  assert(document.querySelectorAll('#casesD .yesI').length===5,'project detects broken limit')
+  const source=q('#leftD textarea')
+  source.value=source.value.replace('// TODO:', 'if(n>catalog.limit)return {status:409,error:"Over limit"} //')
+  source.oninput();await runDesk()
+  assert(document.querySelectorAll('#casesD .yesI').length===6,'project repair')
+  await openDesk('review')
+  const note=q('#proofD textarea');note.value='A customer buys 2 books';note.oninput()
+  assert(q('#rightD [role]').textContent.includes('1 / 7'),'targeted project review')
+  await openDesk('diagnose')
+  const [scenario,repair]=document.querySelectorAll('#leftD select'),[fault,apply]=document.querySelectorAll('#leftD button')
+  for(const [i,k] of ['index','key','compat'].entries()){
+   scenario.selectedIndex=i;scenario.onchange()
+   fault.click();await until(()=>!fault.disabled)
+   assert(q('#tracesD').textContent.includes('Fault reproduced'),'reproduce '+k)
+   repair.value=k;apply.click();await until(()=>!apply.disabled)
+   assert(q('#tracesD').textContent.includes('Recovered'),'verify '+k)
+  }
+  await openDesk('study')
+  const consent=q('#leftD input')
+  assert(q('#tasksD button').disabled,'study starts private')
+  consent.click();q('#tasksD button').click()
+  const outcome=q('#tasksD select')
+  outcome.selectedIndex=3;outcome.onchange()
+  assert(!q('#rightD button').disabled,'voluntary study outcome')
+  await openDesk('sync')
+  const payload=desk.snapshot()
+  payload.marks.workshop.review=true
+  const input=q('#rightD input')
+  const transfer=new DataTransfer()
+  transfer.items.add(new File([JSON.stringify(payload)],'progress.json'))
+  input.files=transfer.files
+  await input.onchange()
+  q('#rightD button:last-of-type').click()
+  assert(read('workshop',{}).review&&read('workshop',{}).editor,'merge two devices')
+  // Two browser profiles use independent files. Exercise the same directory API via a temporary storage directory.
+  const dir=await navigator.storage.getDirectory()
+  const writer=await (await dir.getFileHandle('course-'+crypto.randomUUID()+'.json',{create:true})).createWritable()
+  payload.marks.workshop.release=true
+  await writer.write(JSON.stringify(payload));await writer.close()
+  window.showDirectoryPicker=async()=>dir
+  const [connect,,off]=q('#leftD').querySelectorAll('button')
+  connect.disabled=false
+  await connect.onclick()
+  assert(read('workshop',{}).release&&q('#syncStatus').textContent.includes('Synced at'),'connected folder merge')
+  off.click()
  }catch(e){failure=String(e.stack).slice(0,340)+' '+q('main').innerText.slice(-420)}
  await fetch('/result',{method:'POST',body:JSON.stringify({checks,failure})})
 }

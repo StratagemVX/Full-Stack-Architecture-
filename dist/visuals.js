@@ -264,8 +264,37 @@ for(const section of script.trim().split('#').filter(Boolean)){
 function boardHTML(){
  return '<div class="board studyViz"><div class="grid"></div><div class="vizTools"><button data-action="replay">↻ Replay</button><button data-action="pause"></button><select class="speed" aria-label="Animation speed">'+[.25,.5,1,1.5,2].map(v=>'<option value="'+v+'" '+(v===playbackRate?'selected':'')+'>'+v+'×</option>').join('')+'</select><button data-action="expand" aria-label="Expand diagram">'+icon('maximize-2',15)+'</button></div><div class="vizFrame"></div><div class="vizFoot"></div></div>'
 }
+// Compact worked examples use the same transport controls as the rest of the course.
+function concrete(l,values){
+ const key=l.m+'-'+modules[l.m].items.indexOf(l)
+ const block=(inside,description)=>'<div class="workedD"><svg role="img" aria-label="'+esc(description)+'" viewBox="0 0 300 84">'+inside+'</svg>'+values.map((v,i)=>'<div class="piece" style="--order:'+i+'">'+esc(v)+'</div>').join('')+'</div>'
+ const tag=(x,y,label)=>'<text x="'+x+'" y="'+y+'">'+esc(label)+'</text>'
+ const rect=(x,y,w,h,color='mint')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="var(--'+color+')" stroke="currentColor"/>'
+ const item=(x,y,w,label,color)=>rect(x,y,w,24,color)+tag(x+w/2,y+16,label)
+ const fx=(name,html,delay=0)=>'<g class="fxD '+name+'D" style="--t:'+delay+'s">'+html+'</g>'
+ const line=(x,y,u,v)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>'
+ const row=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+ switch(key){
+  case '1-1':return block(item(12,22,88,'Drive 4 KB')+line(100,34,200,34)+fx('copy',item(111,22,78,'4 KB','gold'))+fx('off',item(200,22,88,'RAM 4 KB','lav'),.7)+tag(240,74,'Power off'),'Four kilobytes are copied from disk to RAM. Only the disk copy survives power loss.')
+  case '2-3':return block(tag(60,16,'Received')+tag(240,16,'Delivered')+line(93,48,207,48)+fx('down',item(24,32,32,2,'gold'))+fx('down',item(63,32,32,1),.5)+fx('slide',item(204,32,32,1),1.15)+fx('slide',item(242,32,32,2,'gold'),1.6),'Packet 2 waits for packet 1. The receiver delivers 1 followed by 2.')
+  case '2-4':return block(row(3,i=>line(34,16+i*26,267,16+i*26)+fx(i===1?'lost':'travel',item(249,4+i*26,34,i+1,i===1?'rose':'mint'),i*.38))+tag(150,46,'×'),'Datagrams 1 and 3 arrive. Datagram 2 is lost.')
+  case '5-1':return block(line(58,79,242,79)+values.map((v,i)=>fx('push',item(83,53-26*i,134,v,['mint','gold','lav'][i]),i*.65)).join(''),'Call frames stack from bottom to top.')
+  case '16-5':return block(row(10,i=>fx('down',item(4+29*i,8,26,i+1),i*.105))+fx('pulse',item(87,51,126,'11 · waiting','gold'),1.1),'Ten occupied connections and one waiting request.')
+  case '16-6':return block(row(21,i=>fx('down',rect(5+14*i,7,10,20,'gold'),i*.055))+fx('wide',rect(7,46,138,20)+rect(152,46,138,20),1.3),'Twenty-one round trips compared with two batched reads.')
+  case '27-4':return block(row(8,i=>rect(12+i*31,22,26,32))+fx('undo',item(262,26,30,9,'rose'))+tag(150,76,'Rollback'),'The ninth row is inserted for the test and removed on rollback.')
+  case '30-7':return block(row(4,i=>fx('down',item(6+i*73,27,66,'Pod '+(i+1),i<2?'mint':'gold'),i<2?0:i*.5)),'Two existing pods joined by two newly requested pods.')
+  case '31-6':return block(item(3,30,60,'Router','lav')+line(63,42,168,14)+line(63,42,168,69)+tag(150,15,'A')+tag(150,74,'B')+row(6,i=>fx(i%2?'lower':'upper',item(171+Math.floor(i/2)*41,i%2?56:2,36,i+1,i%2?'gold':'mint'),i*.37)),'Odd requests route to server A. Even requests route to B.')
+  case '32-5':return block(row(3,i=>row(3,j=>fx('push',item(25+j*86,2+i*27,78,'ABC'[j]+(j<=i?'2':'1'),j<=i?'mint':'gold'),i*.65))),'One instance changes version per wave.')
+  case '34-3':return block(item(4,26,86,'Stock')+item(209,26,86,'Held','gold')+line(90,38,209,38)+fx('revert',item(97,26,50,'1','lav'))+tag(150,75,'Payment failed'),'The held unit returns to available stock after the payment failure.')
+  case '35-1':return block(['Gateway','Service','SQL'].map((v,i)=>fx('wide',item(4+i*43,2+i*27,292-i*86,v+' · R7',['mint','gold','lav'][i]),i*.6)).join(''),'A gateway span encloses service and query spans with one shared request ID. Widths are illustrative.')
+  case '38-2':return block(row(5,i=>fx('down',item(5+33*i,12,28,i+1),.17*i))+fx('wide',rect(8,50,162,9,'gold'),1.1)+fx('slide',item(196,30,97,'1 search','lav'),1.9),'Five keystrokes share a quiet period before a single search.')
+  case '38-4':return block(row(20,i=>fx('down',rect(4+14*i,4,10,10),i*.03)+line(9+14*i,15,150,48))+fx('down',item(87,48,126,'1 lookup','lav'),.85),'Twenty requests converge on one backend lookup.')
+ }
+ return ''
+}
 function picture(l,conceal=false){
  const {mode,values}=l.visual
+ if(!conceal){const detail=concrete(l,values);if(detail)return detail}
  const hide=(i)=>conceal&&i>0
  const numeric=['time','bars','box'].includes(mode)
  const nums=numeric?values.map(v=>Number(v.split(':').at(-1))):[]
