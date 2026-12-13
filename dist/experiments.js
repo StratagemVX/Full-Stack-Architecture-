@@ -44,7 +44,7 @@ const cases={
 "study-web-workers":["q",["Post data","Run worker","Receive result"],"Worker response","ready","pending","Update view","Keep UI interactive"],
 "study-javascript-engine":["m",["Parse expression","Multiply 3 by 4","Add first term"],"First term",2,5,x=>x+3*4,"result"],
 "study-call-stack":["m",["Enter main","Call load","Inspect top"],"parse frame","running","returned","parse on top","load on top"],
-"study-event-loop":["q",["Finish script","Drain microtasks","Run timer"],"Promise before timer","already resolved","pending until later","Promise runs first","Timer runs first"],
+"study-event-loop":["q",["Finish script","Check ready callbacks","Compare execution order"],"Promise before timer","already resolved","pending until later","Promise runs first","Timer runs first"],
 "study-promises":["q",["Pending","Settle once","Schedule handler"],"First settlement","resolve","reject","Fulfilment handler","Rejection handler"],
 "study-async-and-await":["q",["Start request","Suspend async fn","Resume"],"Awaited promise","fulfilled","rejected","Continue after await","Throw into handler"],
 "study-closures":["m",["Capture count","Call closure","Read count"],"Calls since zero",2,5,x=>x,"increments retained"],
@@ -275,6 +275,10 @@ function chip(l){
 let timer
 function leave(){clearTimeout(timer)}
 function illustration(id,x,k){
+ const view=picture(id,x,k)
+ return k===2?view+'<div class="summaryF"><b>'+esc(cases[id][1][2])+'</b> · '+esc(compute(id,x))+'</div>':view
+}
+function picture(id,x,k){
  const [kind,,,a,b]=cases[id],end=k===2,on=k>0
  const row=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
  const tile=(v,active=false)=>'<b class="'+(active?'litX':'')+'">'+esc(String(v))+'</b>'
@@ -285,23 +289,62 @@ function illustration(id,x,k){
  if(id==='study-ram-and-storage')return lane('Disk',tile('v1',end))+lane('RAM',tile(end?'Empty after power loss':on&&first?'v2 · unsaved':'v1',on&&!end))
  if(id==='study-processes')return stack(row(on?x:1,i=>tile('PID '+(101+i)+' · private RAM',end)))
  if(id==='study-memory-allocation')return lane('Reachability',tile('Root')+tile(!on||first?'→ object':'× no path',on))+lane('Heap',tile(end&&!first?'Reclaimable':'Allocated',end))
- if(id==='study-tcp-delivery')return lane('Receive buffer',tile(on&&first?'1':'Missing 1',on&&first)+tile('2',!on))+lane('App reads',tile(end&&first?'1 → 2':'Waiting',end&&first))
+ if(id==='study-tcp-delivery')return lane('Receive buffer',tile(end&&first?'1':'Missing 1',end&&first)+tile(on?'2':'In transit',on))+lane('App reads',tile(end&&first?'1 → 2':'Waiting',end&&first))
  if(id==='study-udp-datagrams')return stack(row(10,j=>tile(on&&j>=10-x?'×':j+1,end&&j<10-x)))
  if(id==='study-call-stack')return '<div class="stackX">'+(on&&(!end||first)?tile('parse',true):'')+(on?tile('load',end&&!first):'')+tile('main',!on)+'</div>'
  if(id==='study-javascript-engine')return stack(tile(x)+tile('+')+tile(on?'12':'3 × 4',on)+tile(end?'= '+(x+12):'?',end))
  if(id==='study-state-hooks')return stack(row(3,i=>tile(i<=k?x+i:'Queued +1',i===k)))
  if(id==='study-dom-updates')return lane('DOM node',tile('h1')+tile(on?x:'Home',on))+'<div class="windowX"><strong>'+esc(end?x:'Home')+'</strong></div>'
- if(id==='study-media-queries')return '<div class="windowX" style="width:'+(x<=600?'50':'100')+'%"><small>'+x+' px</small><div class="cellsX" style="flex-direction:'+(on&&x<=600?'column':'row')+'">'+tile('Menu')+tile('Books',end)+'</div></div>'
+ if(id==='study-media-queries')return '<div class="windowX" style="width:'+(x<=600?'50':'100')+'%"><small>'+x+' px</small><div class="cellsX" style="flex-direction:'+(on&&x<=600?'column':'row')+'">'+tile('Menu',k===1)+tile('Books',end)+'</div></div>'
  if(id==='study-reconciliation')return lane('Before',tile('Row A · red')+tile('Row B · blue'))+lane('After',!on?tile('Waiting'):tile(first?'Row B · blue':'Row B · red',end)+tile(first?'Row A · red':'Row A · blue',end))
  if(id==='study-concurrency'||id==='fanout'){
   const parallel=id==='fanout'||first,d1=id==='fanout'?40:30,d2=id==='fanout'?x:30,total=parallel?Math.max(d1,d2):60
   return '<div class="laneX"><small>Start at 0 ms</small>'+meter('Read A · '+d1+' ms',d1/total)+(on?'<div style="width:'+(parallel?100:50)+'%;margin-left:'+(parallel?0:50)+'%">'+meter('B · '+d2+' ms',parallel?d2/total:1)+'</div>':'')+'</div>'+tile(end?total+' ms':'Waiting for both',end)
  }
- if(id==='transactions'||id==='study-acid-properties'){
-  const persisted=on&&(!end||first)
-  return lane('Before',tile('A · 50')+tile('B · 10'))+lane(end?(first?'Committed':'Rolled back'):'Inside transaction',tile('A · '+(persisted?40:50),on)+tile('B · '+(end&&first?20:10),end))
+ // Keep values, arrows and captions on the same frame when stepping backwards.
+ const scene=(title,body,caption)=>'<div class="modelF"><small>'+esc(title)+'</small>'+body+'<p>'+esc(caption)+'</p></div>'
+ const item=(name,value,state='')=>'<div class="blockF '+state+'"><small>'+esc(name)+'</small><strong>'+esc(value)+'</strong></div>'
+ const path=(left,right,direction='forward')=>'<div class="pathF">'+left+'<span class="wireF '+direction+'" aria-hidden="true">'+(direction==='return'?'←':direction==='stop'?'×':direction==='wait'?'…':'→')+'</span>'+right+'</div>'
+ if(id==='transactions'){
+  const failed=end&&!first
+  return scene('One transfer · 10 credits',
+   path(item('Account A',failed?50:40,'outF'),item('Account B',on&&first?20:10,failed?'failF':'inF'),failed?'return':on&&!first?'stop':end?'wait':'forward'),
+   !on?'A starts at 50. A debit of 10 is pending. Other readers still see 50 and 10.':!end?(first?'B receives 10 in the same transaction. Neither write has committed.':'The credit fails. The debit is still pending.'):(first?'Commit publishes both balances. 40 + 20 = 60.':'Rollback discards the debit. 50 + 10 = 60.'))
  }
- if(id==='study-replication'||id==='study-cqrs')return lane('Writer',tile('v2',!on))+lane('Reader',tile(on&&first?'v2':'v1',end))
+ if(id==='study-acid-properties'){
+  return scene('Recovery log · transfer 10',
+   lane('Persistent log',tile('A −10')+tile('B +10')+tile(!on?'Writing…':first?'COMMIT ✓':'No commit record',on&&first))+
+   item(end?'After restart':on?'Power lost':'Working memory',end?(first?'A 40 · B 20':'A 50 · B 10'):on?'Offline':'A 40 · B 20',end?'inF':on?'failF':'outF'),
+   !on?'Start with 50 and 10. Stage both changes.':!end?'The process stops. Only the persistent log survives in this example.':first?'Durability means the committed result survives a crash. Replay restores it.':'Atomicity means no partial transfer survives. Recovery restores the old balances.')
+ }
+ if(id==='study-replication'){
+  return scene('Two copies of one record',
+   path(item('Primary','v2 · 5 left','outF'),item('Replica',on&&first?'v2 · 5 left':'v1 · 8 left',end&&!first?'failF':'inF'),!on?'forward':first?'wait':'stop'),
+   !on?'Order saved on the primary. The replica still has the earlier value.':!end?(first?'The replica has applied revision 2.':'Revision 2 is still queued for delivery.'):first?'Read returns 5. Both copies agree.':'Read returns 8. A successful write can be followed by a stale read.')
+ }
+ if(id==='study-cqrs'){
+  return scene('Command and query use different models',
+   lane('Command · Place order',tile('Order 42 accepted',!on)+tile('OrderPlaced',k===1))+
+   item('Query · Order history',!on?'0 orders':first?'1 order · #42':'0 orders · update pending',end&&!first?'failF':'inF'),
+   !on?'The write side accepts order 42. The list is built separately.':!end?(first?'The projector adds a summary to the list.':'The projector has not processed the event yet.'):first?'A query reads the new summary without replaying the command.':'Refresh the list later. Sending the command again risks a duplicate order.')
+ }
+ if(['request-journey','rest','status','auth','graphql','http','routing','study-nginx-reverse-proxy','study-error-handling','study-private-apis'].includes(id)){
+  const [steps,label]=cases[id].slice(1,3)
+  const target=id==='routing'||id==='study-nginx-reverse-proxy'?'Proxy':'Service'
+  const response=compute(id,x)
+  const stops=/^(404|403|400|502|504|Deny)/.test(response)
+  return scene(steps[k],path(item('Client',end?response:!on?x:'Waiting','outF'),item(target,!on?'Ready':end?'Decision made':steps[1],end&&stops?'failF':'inF'),end?'return':on?'wait':'forward'),
+   [label+' · '+x,'Processing · '+steps[1],(stops?'Failure path · ':'Result · ')+response][k])
+ }
+ if(id==='layers'||id==='validation'){
+  const inventory=id==='layers'
+  return scene('Before the write',lane('Input',tile(inventory?'Order 3':x,!on)+tile(inventory?x:'Required field',on))+
+   item(inventory?'Stock':'Validation',!on?'Unchecked':!end?(first?'Allowed':'Rejected'):inventory?(first?'4 − 3 = 1':'1 · no change'):(first?'Ready to save':'No write'),on&&!first?'failF':'inF'),cases[id][1][k])
+ }
+ if(id==='study-client-and-server')return lane('One request per client',row(x,j=>tile('C'+(j+1),on)))+item('Server',end?x+' requests':'Waiting for requests','inF')
+ if(id==='dns')return scene('Before HTTP',lane('Connection',tile('IP found',!on)+tile(on?'TCP open':'TCP waiting',k===1)+tile(end?(first?'TLS verified':'TLS rejected'):'TLS pending',end)),
+  end?compute(id,x):'Check the host certificate after establishing a connection.')
+
  if(id==='study-redis')return meter('Time · '+(on?x:0)+' s',on?x/60:0)+stack(tile('TTL · '+(on?Math.max(0,60-x):60)+' s')+tile(end&&x>=60?'Evicted':'Cached',end))
  if(id==='study-orm')return lane('List authors',tile('1 query',!on))+lane('Related reads',on?row(x,i=>tile(i+1,end)):tile('Pending'))
  if(id==='study-partitioning')return stack(row(12,i=>tile('M'+(i+1),on&&i<x)))
@@ -318,7 +361,7 @@ function illustration(id,x,k){
  if(id==='study-tokens-and-context')return meter('Input · '+x,x/1200)+(on?meter('Available · '+(1200-x),(1200-x)/1200):'')
  if(id==='study-chunking')return stack(row(on?Math.ceil(x/500):1,i=>tile((on?Math.min(500,x-i*500):x)+' tokens',on)))
 
- if(id==='study-binary-and-bytes')return stack(row(8,j=>tile(on&&j>=8-x?1:0,on&&j>=8-x)))
+ if(id==='study-binary-and-bytes')return stack(row(8,j=>tile(j>=8-x?(on?2**(7-j):1):0,on&&j>=8-x)))
  if(id==='study-cpu-instructions')return stack(tile('A = '+x)+tile('+ 5',on)+tile(end?'A = '+(x+5):'A = ?',end))
  if(id==='study-threads')return stack(tile(on?'Thread A · 0 → 1':'A reads 0',on)+tile(!end?(first?'B reads 0':'B waits for lock'):first?'B · 0 → 1':'B · 1 → 2',end))
  if(id==='study-sharding')return stack(row(4,j=>tile('Shard '+j,on&&j===x%4)))
@@ -331,14 +374,36 @@ function illustration(id,x,k){
  if(id==='study-load-balancing')return stack(row(3,j=>tile('Host '+(j+1)+' · '+(on?Math.ceil((x-j)/3):0),on)))
  if(id==='study-git-staging')return stack(row(5,j=>tile('File '+(j+1)+(on&&j<x?(end?' ✓':' +'):''),on&&j<x)))
  if(id==='study-connection-pools')return stack(tile('Busy · '+(on?10:0),on)+tile('Wait · '+(on?x-10:x),end))
- if(kind==='t'&&typeof x==='number')return '<div class="measureX">'+[a,x].map((v,j)=>'<div><span style="width:'+((!j||on)?v/Math.max(a,b)*100:0)+'%"></span><b>'+(!j?'Baseline ':'Current ')+v+'</b></div>').join('')+'</div>'
+ const formulas={
+  retries:()=>[x+' ms timeout','Wait another 100 ms',x+' + 100'],
+  rollout:()=>['1,000 requests',x+'% to the canary','1,000 × '+x+' / 100'],
+  'study-vitest-mocking':()=>['Lifetime 60 seconds','Advance '+x+' s',x+(x>=60?' ≥ ':' < ')+'60'],
+  'study-load-testing-with-k6':()=>['Limit 250 ms','p95 = '+x+' ms',x+(x<=250?' ≤ ':' > ')+'250'],
+  'study-endurance-testing':()=>['60 minutes',x+' MB/min',x+' × 60'],
+  'study-prometheus':()=>['Counter 40','Next reading '+x,x+' − 40'],
+  'study-percentiles':()=>[x+' sorted items','95% of '+x,'Round up '+describe(x*.95)],
+  'study-throughput':()=>[x+' requests','30 seconds',x+' / 30'],
+  'study-network-latency':()=>['First trip '+x+' ms','Second trip '+x+' ms',x+' + '+x],
+  'study-sli-and-slo':()=>['1,000 requests',x+' failures',(1000-x)+' / 1,000 × 100'],
+  'study-sla-and-error-budgets':()=>['10 permitted',x+' used','10 − '+x],
+  'study-cloud-cost':()=>[x+' hours','0.10 per hour',x+' × 0.10'],
+  'study-critical-rendering-path':()=>['HTML · 50 ms','CSS · '+x+' ms','50 + '+x],
+  'study-disaster-recovery':()=>['Snapshot saved','Next copy in '+x+' min','Worst case · just before the next copy']
+ }
+ if(formulas[id]){
+  const parts=formulas[id]()
+  return scene(cases[id][1][k],lane(cases[id][2],parts.slice(0,k+1).map((text,j)=>tile(text,j===k)).join('')),end?compute(id,x):'Input · '+x)
+ }
+ if(id==='study-props')return scene('Pass a value to the child',path(item('Parent',x,'outF'),item('Child',end?x:on?'Received prop':'Waiting','inF'),k===1?'forward':'wait'),cases[id][1][k])
+
  const [,,label]=cases[id],result=compute(id,x)
- if(kind==='d')return '<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>'+esc(label)+'</td><td>'+esc(String(x))+'</td></tr><tr><td>'+esc(cases[id][1][2])+'</td><td>'+esc(end?result:'Pending')+'</td></tr></tbody></table>'
+ if(kind==='d')return '<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>'+esc(label)+'</td><td>'+esc(String(x))+'</td></tr><tr><td>'+esc(cases[id][1][2])+'</td><td>'+esc(end?result:on?cases[id][1][1]:'Pending')+'</td></tr></tbody></table>'
  if(kind==='u')return '<div class="windowX"><small>● ● ● &nbsp; Browser</small><p>'+esc(end?result:on?cases[id][1][1]:String(x))+'</p></div>'
- if(kind==='m')return stack(tile('x = '+JSON.stringify(x),true)+tile('result = '+(end?result:'?'),end))
- if(kind==='c')return stack(tile(String(x),!on)+tile('Cache',on)+tile(end?result:'Waiting',end))
- if(kind==='q')return stack(cases[id][1].map((s,i)=>tile((i<k?'✓ ':i===k?'▶ ':'… ')+s,i===k)).join(''))
- return '<div class="packetX"><div>'+icon('monitor',26)+'</div><div><span style="left:'+k*45+'%"></span></div><div>'+icon('server',26)+'</div></div><p>'+esc(on?end?result:cases[id][1][1]:String(x))+'</p>'
+ if(kind==='m')return lane(cases[id][1][k],tile(label+' · '+x,!on)+tile(on?(end?result:cases[id][1][1]):'Waiting',on))
+ if(kind==='c')return stack(tile(String(x),!on)+tile(cases[id][1][1],on)+tile(end?result:'Waiting',end))
+ if(kind==='q')return lane(label+' · '+x,cases[id][1].map((s,i)=>tile((i<k?'✓ ':i===k?'▶ ':'… ')+s,i===k)).join(''))+(end?stack(tile(result,true)):'')
+ return scene(cases[id][1][k],lane(label,tile(x,!on)+tile(cases[id][1][1],k===1))+item('Outcome',end?result:'Pending',end?'inF':''),on?cases[id][1][k]:'Inspect the input before advancing.')
+
 }
 function render(path){
  const l=lessons.find(z=>z.id===path[1])||firstLesson,r=cases[l.id],root=$('main')
@@ -347,7 +412,7 @@ function render(path){
  root.className='architect traceX'
  const keys=pathway.referenceOrder
  const next=keys[keys.indexOf(l)+1]
- root.innerHTML='<div class="lineA"><a href="'+back+'">← Back to lesson</a><a href="#/plan">My plan</a></div><small>EXPERIMENT · '+modes[kind][0].toUpperCase()+'</small><h1>'+esc(l.name)+'</h1><p>'+esc(l.meaning)+'</p><div class="gridX"><section class="panel"><label>'+esc(label)+(num?'<input type="range" min="'+Math.min(a,b)+'" max="'+Math.max(a,b)+'" value="'+a+'">':'<select>'+[a,b].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>')+'</label><output></output><div class="flowX">'+steps.map((s,j)=>'<button>'+icon(modes[kind][j+1],24)+esc(s)+'</button>').join('')+'</div><div class="drawX"></div><div class="controlsA"><button>Back</button><button class="goA">Play</button><button>Next</button><button>Reset</button><select aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select></div><label>Timeline<input id="seekX" type="range" min="0" max="2" value="0"></label></section><section class="panel"><small>STEP INSPECTOR</small><h2></h2><div class="inspectX" role="status"></div><h3>Compare outcomes</h3><div class="compareX"></div><p>Choose a case to replay it. Explain which part of the rule changes the result.</p></section></div><p><a href="'+back+'">Resume '+esc(l.name)+'</a>'+(next?' · <a href="'+url(next)+'">Next experiment → '+esc(next.name)+'</a>':'')+'</p>'
+ root.innerHTML='<div class="lineA"><a href="'+back+'">← Back to lesson</a><a href="#/plan">My plan</a></div><small>EXPERIMENT · '+modes[kind][0].toUpperCase()+'</small><h1>'+esc(l.name)+'</h1><p>'+esc(l.meaning)+'</p><div class="gridX"><section class="panel"><label>'+esc(label)+(num?'<input type="range" min="'+Math.min(a,b)+'" max="'+Math.max(a,b)+'" value="'+a+'">':'<select>'+[a,b].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>')+'</label><output></output><div class="flowX">'+steps.map((s,j)=>'<button>'+icon(modes[kind][j+1],24)+esc(s)+'</button>').join('')+'</div><div class="drawX" role="group" aria-label="Current system state"></div><button type="button" id="inspectF">Enlarge and inspect</button><div class="controlsA"><button>Back</button><button class="goA">Play</button><button>Next</button><button>Reset</button><select aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select></div><label>Timeline<input id="seekX" type="range" min="0" max="2" value="0"></label></section><section class="panel"><small>STEP INSPECTOR</small><h2></h2><div class="inspectX" role="status"></div><details class="helpF"><summary>Explain this more simply</summary>'+plan.simple(l)+'</details><h3>Compare outcomes</h3><div class="compareX"></div><p>Choose a case to replay it. Explain which part of the rule changes the result.</p></section></div><p><a href="'+back+'">Resume '+esc(l.name)+'</a>'+(next?' · <a href="'+url(next)+'">Next experiment → '+esc(next.name)+'</a>':'')+'</p>'
  const input=root.querySelector('label > *'),seek=root.querySelector('#seekX')
  const speed=root.querySelector('.controlsA select'),[prev,play,nextBtn,reset]=root.querySelectorAll('.controlsA button'),nodes=[...root.querySelectorAll('.flowX button')]
  let k=0,x=a,playing=false
@@ -356,11 +421,18 @@ function render(path){
  const stop=()=>{leave();playing=false;play.textContent=k===2?'Replay':'Play'}
  function show(j){
   k=j;seek.value=k
+  seek.setAttribute('aria-valuetext','Step '+(k+1)+' of 3, '+steps[k])
   root.querySelector('output').textContent=String(x)
   prev.disabled=!k;nextBtn.disabled=k===2
   nodes.forEach((n,i)=>n.setAttribute('aria-pressed',k===i))
   root.querySelector('h2').textContent=(k+1)+' / 3 · '+steps[k]
   root.querySelector('.drawX').innerHTML=illustration(l.id,x,k)
+  if($('#info')?.open&&$('#focusF')){
+   $('#focusF .drawX').innerHTML=root.querySelector('.drawX').innerHTML
+   $('#focusF [role=status]').textContent=(k+1)+' / 3 · '+steps[k]+' · '+(k===2?compute(l.id,x):label+' = '+x)
+   $('#rewindF').disabled=k===0
+   $('#advanceF').disabled=k===2
+  }
   const lines=['const x = '+JSON.stringify(x),'const result = '+rule(r),'return result']
   root.querySelector('.inspectX').innerHTML='<p>'+esc([label+' → '+x,steps[1]+' · '+(l.rule||l.question||l.meaning),compute(l.id,x)][k])+'</p><small>JavaScript model</small><pre>'+lines.map((v,i)=>'<code class="'+(i===k?'litX':'')+'">'+esc(v)+'</code>').join('')+'</pre><p>Result · '+esc(k===2?compute(l.id,x):'Pending')+'</p>'
   ;[...compare.children].forEach((el,i)=>el.setAttribute('aria-pressed',x===[a,b][i]))
@@ -375,6 +447,24 @@ function render(path){
  prev.onclick=()=>{stop();show(k-1)}
  nextBtn.onclick=()=>{stop();show(k+1)}
  reset.onclick=()=>{set(a);show(0)}
+ $('#inspectF').onclick=()=>{
+  stop()
+  info(l.name,'<div id="focusF" class="architect"><p role="status"></p><div class="drawX"></div><div class="controlsA"><button id="rewindF">← Back</button><button id="advanceF">Next →</button><button id="smallerF" aria-label="Zoom out">−</button><button id="largerF" aria-label="Zoom in">+</button><output>100%</output></div></div>')
+  let zoom=100
+  function scale(delta){
+   zoom=Math.min(200,Math.max(75,zoom+delta))
+   $('#focusF .drawX').style.fontSize=zoom*0.15+'px'
+   $('#focusF output').textContent=zoom+'%'
+   $('#smallerF').disabled=zoom===75
+   $('#largerF').disabled=zoom===200
+  }
+  $('#rewindF').onclick=()=>show(k-1)
+  $('#advanceF').onclick=()=>show(k+1)
+  $('#smallerF').onclick=()=>scale(-25)
+  $('#largerF').onclick=()=>scale(25)
+  $('#info').onclose=()=>{$('#focusF')?.remove();$('#info').onclose=null}
+  scale(0);show(k)
+ }
  play.onclick=()=>{if(playing)return stop();playing=true;play.textContent='Pause';show(k===2?0:k)}
  show(0)
 }

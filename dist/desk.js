@@ -25,8 +25,42 @@ const combine=(key,a,b)=>{
  if(key==='builds')for(const k of Object.keys(a))if(a[k]==='verified')merged[k]='verified'
  return merged
 }
+// Bookmarks may be removed. Exam scores describe the latest attempt, not the highest.
+function mergeStudy(a={},b={}){
+ const result={...a}
+ for(const [k,v] of Object.entries(b)){
+  const old=result[k]
+  // At a timestamp tie prefer removal or the lower score. Both orders converge.
+  if(!old||old[0]<v[0]||(old[0]===v[0]&&+v[1]<+old[1]))result[k]=v
+ }
+ return Object.fromEntries(Object.entries(result).sort(([a],[b])=>a<b?-1:a>b?1:0))
+}
+function studyData(){
+ const entries=read('studyUpdates',{})
+ for(const id of Object.keys(read('savedLessons',{})))entries['pin-'+id]??=[0,true]
+ for(const [id,result] of Object.entries(read('exams',{})))entries['exam-'+id]??=[0,result.score]
+ return mergeStudy({},entries)
+}
+function projectStudy(study){
+ const savedLessons={},exams={}
+ for(const [k,[,v]] of Object.entries(study)){
+  if(k.startsWith('pin-')){if(v)savedLessons[k.slice(4)]=true}
+  else exams[k.slice(5)]={score:v,passed:v===5}
+ }
+ return {savedLessons,exams,studyUpdates:study}
+}
+function track(k,value){
+ if(!enabled()){storageWarning();return}
+ try{
+  const study=studyData()
+  study[k]=[Math.max(Date.now(),(study[k]?.[0]||0)+1),value]
+  const state=projectStudy(study)
+  learner.batch(Object.entries(state).map(([key,v])=>[learner.key(key),JSON.stringify(v)]))
+  plan.restore(state)
+ }catch{storageWarning()}
+}
 function snapshot(){
- return {format:'stack-marks-1',marks:Object.fromEntries(milestoneKeys.map(k=>[k,read(k,k==='completed'?[]:{})]))}
+ return {format:'stack-marks-1',marks:Object.fromEntries(milestoneKeys.map(k=>[k,read(k,k==='completed'?[]:{})])),study:studyData()}
 }
 function parseData(text){
  if(text.length>450000)throw Error('File exceeds the 450 KB limit.')
@@ -38,11 +72,14 @@ function parseData(text){
   if(!checked||JSON.stringify(raw)!==JSON.stringify(checked)||Object.keys(checked).length>4200)throw Error('Invalid progress entries in '+k+'.')
   marks[k]=checked
  }
- return {format:doc.format,marks}
+ const study=doc.study===undefined?{}:validState('studyUpdates',doc.study,null)
+ if(!study||JSON.stringify(study)!==JSON.stringify(doc.study??{}))throw Error('Invalid study information')
+ return {format:doc.format,marks,study}
 }
 function merge(a,b){
- return {format:a.format,marks:Object.fromEntries(milestoneKeys.map(k=>[k,combine(k,a.marks[k],b.marks[k])]))}
+ return {format:a.format,marks:Object.fromEntries(milestoneKeys.map(k=>[k,combine(k,a.marks[k],b.marks[k])])),study:mergeStudy(a.study,b.study)}
 }
+
 function enabled(){
  try{return localStorage.getItem('stack-disabled')!=='1'}catch{return false}
 }
@@ -59,16 +96,20 @@ function accept(doc){
  if(!enabled())throw Error('Enable saving in Privacy & use first.')
  const prior=snapshot(),combined=merge(prior,doc)
  const incoming=milestoneKeys.filter(k=>JSON.stringify(prior.marks[k])!==JSON.stringify(combined.marks[k]))
- for(const k of incoming){
-  localStorage.setItem('stack-'+k,JSON.stringify(combined.marks[k]))
-  refresh=true
- }
+ const state=projectStudy(combined.study)
+ const writes=incoming.map(k=>[learner.key(k),JSON.stringify(combined.marks[k])])
+ const changed=JSON.stringify(prior.study)!==JSON.stringify(combined.study)
+ if(changed)for(const [k,v] of Object.entries(state))writes.push([learner.key(k),JSON.stringify(v)])
+ learner.batch(writes)
+ if(changed)plan.restore(state)
+ if(incoming.length)refresh=true
  return combined
 }
+function prefix(){return learner.id?'learner-'+learner.id+'-':'course-'}
 async function readFile(handle){
  const f=await handle.getFile()
- if(f.size>450000)throw Error('Oversized file')
- return parseData(await f.text())
+ if(f.size>950000)throw Error('Oversized file')
+ return parseData(await learner.open(await f.text()))
 }
 async function sync(){
  if(!folder||busy)return
@@ -78,30 +119,128 @@ async function sync(){
   if(!enabled())throw Error('Saving disabled')
   let doc=snapshot(),n=0
   for await(const item of active.values()){
-   if(item.kind!=='file'||!/^course-[a-f0-9-]{36}\.json$/.test(item.name))continue
+   if(item.kind!=='file'||!item.name.startsWith(prefix())||!/^([a-f0-9-]{36})\.json$/.test(item.name.slice(prefix().length)))continue
    if(++n>24)throw Error('Too many devices')
-   if(item.name==='course-'+localStorage.getItem('stack-device')+'.json'&&(await item.getFile()).size===0)continue
+   if(item.name===prefix()+localStorage.getItem(learner.key('device'))+'.json'&&(await item.getFile()).size===0)continue
    doc=merge(doc,await readFile(item))
   }
   if(folder!==active)return
   const outgoing=JSON.stringify(accept(doc))
-  const device=localStorage.getItem('stack-device')||crypto.randomUUID()
+  const device=localStorage.getItem(learner.key('device'))||crypto.randomUUID()
   if(!/^[a-f0-9-]{36}$/.test(device))throw Error('Invalid device')
-  localStorage.setItem('stack-device',device)
+  localStorage.setItem(learner.key('device'),device)
   if(!enabled()||active!==folder)return
-  const target=await active.getFileHandle('course-'+device+'.json',{create:true})
-  if((await (await target.getFile()).text())!==outgoing&&active===folder&&enabled()){
+  const target=await active.getFileHandle(prefix()+device+'.json',{create:true})
+  const raw=await (await target.getFile()).text()
+  if((!raw||await learner.open(raw)!==outgoing)&&active===folder&&enabled()){
+   const payload=await learner.seal(JSON.parse(outgoing))
+   if(active!==folder||!enabled())return
    const writer=await target.createWritable()
-   await writer.write(outgoing);await writer.close()
+   try{await writer.write(payload);await writer.close()}catch(error){await writer.abort().catch(()=>{});throw error}
   }
   notice='Synced at '+new Date().toLocaleTimeString()+'. '+(refresh?'Reload to display incoming achievements.':'Your achievements are up to date.')
  }catch{notice='Sync paused. Check folder access, progress files and browser storage. Reconnect to try again.';disconnect()}
  finally{busy=false;updateStatus()}
 }
+if(typeof window!=='undefined')window.addEventListener('online',()=>{if(folder)sync()})
 function disconnect(){clearInterval(interval);folder=null;updateStatus()}
+function offline(panel){
+ panel.insertAdjacentHTML('beforeend','<div class="offlineF"><h3>Offline lessons</h3><p>Keep the public course files in this browser for offline use. Live labs and hosted deployments still require an internet connection. Reconnect to sync progress.</p><button type="button" disabled>Save lessons offline</button><p role="status"></p></div>')
+ const area=panel.querySelector('.offlineF'),button=area.querySelector('button'),status=area.querySelector('[role]')
+ if(!('serviceWorker' in navigator)||!globalThis.caches){status.textContent='Offline installation is unavailable here.';return}
+ let active=false
+ function display(ready){
+  active=ready;button.disabled=false
+  button.textContent=ready?'Remove offline files':'Save lessons offline'
+  status.textContent=ready?'Offline copy installed. Browser storage limits apply.':'No offline copy installed.'
+ }
+ const fail=()=>{button.disabled=false;status.textContent='Could not change offline files. Check connectivity and storage, then retry.'}
+ navigator.serviceWorker.getRegistration('/').then(r=>display(!!r?.active?.scriptURL.endsWith('/offline.js'))).catch(fail)
+ button.onclick=async()=>{
+  button.disabled=true
+  try{
+   if(active){
+    const r=await navigator.serviceWorker.getRegistration('/')
+    if(r?.active?.scriptURL.endsWith('/offline.js'))await r.unregister()
+    for(const k of await caches.keys())if(k.startsWith('course-static-'))await caches.delete(k)
+    display(false)
+    return
+   }
+   status.textContent='Downloading the course…'
+   const registration=await navigator.serviceWorker.register('/offline.js',{updateViaCache:'none'})
+   const worker=registration.installing||registration.waiting||registration.active
+   if(!worker)throw Error()
+   const change=()=>{
+    if(worker.state==='activated')display(true)
+    if(worker.state==='redundant')fail()
+   }
+   worker.addEventListener('statechange',change)
+   change()
+  }catch{fail()}
+ }
+}
+
+
+function account(root){
+ const panel=document.createElement('section')
+ panel.className='profileF panel'
+ root.querySelector('.workGrid').before(panel)
+ const logged=!!learner.id
+ panel.innerHTML='<small>OPTIONAL / LEARNER PROFILES</small><h2>'+(logged?'Profile '+learner.id.slice(0,8):'Learning as a guest')+'</h2>'+
+ '<p>'+(logged?'Your transfers below use encrypted files. On a new device, open the same profile with your recovery code, then connect the same folder or merge your backup.':'Keep guest progress separate or start a profile for encrypted transfers. To move progress, use a private synced folder or transfer a file. No email account is required.')+'</p>'+
+ '<details><summary>What is saved?</summary><p>Profiles are separate on this browser. Local course data remains readable on this device. The recovery code unlocks encrypted transfers and stays in this tab’s session until sign-out. Keep the code separate from the files. You need both to recover your progress. There is no central reset service.</p></details>'+
+ (logged?'<button id="signoutF">Return to guest</button>':'<div class="controlsA"><button id="createF">Create profile</button><button id="loginF">Open existing profile</button></div><div id="recoverF"></div>')+
+ '<p id="profileStateF" role="status"></p>'
+ const status=panel.querySelector('[role]')
+ offline(panel)
+ if(logged){
+  $('#signoutF').onclick=()=>{
+   disconnect()
+   sessionStorage.removeItem('course-profile')
+   location.reload()
+  }
+  return
+ }
+ if(!enabled()||!globalThis.crypto?.subtle){
+  status.textContent='Profiles need a secure browser with saving enabled.'
+  panel.querySelectorAll('.controlsA button').forEach(b=>b.disabled=true)
+  return
+ }
+ const container=$('#recoverF')
+ async function prompt(create){
+  const code=create?await learner.generate():''
+  container.innerHTML='<form><label>'+(create?'Save this private recovery code':'Enter your recovery code')+'<input type="'+(create?'text':'password')+'" autocomplete="off" spellcheck="false" maxlength="80" required '+(create?'readonly':'')+'></label>'+
+   (create?'<button type="button" id="copyF">Copy recovery code</button><label><input required type="checkbox"> I saved the code somewhere private.</label><label><input type="checkbox" id="guestF" checked> Copy guest milestones, bookmarks and exam results. Guest work stays here.</label>':'')+
+   '<button class="goA">'+(create?'Start profile':'Open profile')+'</button></form>'
+  const input=container.querySelector('input')
+  input.value=code;input.focus()
+  if(create)$('#copyF').onclick=async()=>{
+   try{await navigator.clipboard.writeText(code);status.textContent='Copied. Save the code in a password manager.'}
+   catch{input.select();status.textContent='Copy the selected code manually.'}
+  }
+  container.querySelector('form').onsubmit=async e=>{
+   e.preventDefault()
+   try{
+    if(!enabled())throw Error()
+    const profile=await learner.verify(input.value)
+    disconnect()
+    if(create&&container.querySelector('#guestF').checked){
+     const doc=snapshot()
+     learner.batch(Object.entries({...doc.marks,...projectStudy(doc.study)}).map(([k,v])=>[learner.key(k,profile.id),JSON.stringify(v)]))
+    }
+    sessionStorage.setItem('course-profile',JSON.stringify(profile))
+    location.reload()
+   }catch{status.textContent='Check your full code and available browser storage. No sign-in completed.'}
+  }
+ }
+ $('#createF').onclick=()=>prompt(true)
+ $('#loginF').onclick=()=>prompt(false)
+}
+
 function devices(a,b){
+ account($('main'))
  a.innerHTML='<small>01 / AUTOMATIC · DESKTOP</small><h2>Use a synced folder</h2><p>Choose the same dedicated private folder in your cloud drive on each computer. Your drive app must already sync that folder. Each browser writes its own progress file and merges the others every 20 seconds while this tab stays open.</p><p>Connect once per visit. Finish syncing before you close the tab. Only connect your own devices. Disconnect both devices before deleting synced files. Resetting local data does not erase cloud copies.</p><div class="controlsA"><button class="goA">Connect folder</button><button>Sync now</button><button>Disconnect</button></div><p id="syncState"></p><p id="syncStatus" role="status"></p><button hidden id="applySync">Reload merged progress</button>'
- b.innerHTML='<small>02 / ANY DEVICE</small><h2>Transfer a progress file</h2><p>Download the file, transfer it privately, then open it here on the other device. Repeat in reverse to bring back new progress.</p><button>Download progress</button><label>Choose progress file<input type="file" accept=".json,application/json"></label><p role="status"></p><button disabled>Merge achievements</button><h3>What travels?</h3><p>Lesson completion, visited steps, quiz milestones, achievements and challenge passes are combined. Your drafts, inventory, theme, comments and current position stay on this device. Files contain readable progress. A merge cannot undo a pass.</p><a href="guide.html">Privacy &amp; use ↗</a>'
+ b.innerHTML='<small>02 / ANY DEVICE</small><h2>Transfer a progress file</h2><p>Download the file, transfer it privately, then open it here on the other device. Repeat in reverse to bring back new progress.</p><button>Download progress</button><label>Choose progress file<input type="file" accept=".json,application/json"></label><p role="status"></p><button disabled>Merge achievements</button><h3>What travels?</h3><p>Lesson completion, visited steps, quiz milestones, achievements and challenge passes are combined. Your drafts, inventory, theme, comments and current position stay on this device. Bookmarks and the latest module exam results also sync. Most recent edits win, including bookmark removals. Keep device clocks accurate. '+(learner.id?'Transfers are encrypted for this profile.':'Guest files contain readable progress.')+' A merge keeps earlier achievements.</p><a href="guide.html">Privacy &amp; use ↗</a>'
  const [connect,now,off]=a.querySelectorAll('button')
  const [download,combineButton]=b.querySelectorAll('button'),file=b.querySelector('input'),msg=b.querySelector('[role]')
  let pending
@@ -116,21 +255,24 @@ function devices(a,b){
  off.onclick=()=>{notice='Disconnected. Files stay in your folder.';disconnect()}
  now.onclick=()=>{if(!folder){notice='Connect a folder first.';updateStatus()}else sync()}
  $('#applySync').onclick=()=>location.reload()
- download.onclick=()=>exportFile('full-stack-progress.json',JSON.stringify(snapshot()),'application/json')
+ download.onclick=async()=>{
+  try{exportFile(learner.id?'progress-'+learner.id.slice(0,8)+'.json':'full-stack-progress.json',await learner.seal(snapshot()),'application/json')}
+  catch{msg.textContent='Could not create the backup.'}
+ }
  file.onchange=async()=>{
   pending=null;combineButton.disabled=true
   const chosen=file.files[0]
   if(!chosen)return
   try{
-   if(chosen.size>450000)throw Error()
-   const doc=parseData(await chosen.text())
+   if(chosen.size>950000)throw Error()
+   const doc=parseData(await learner.open(await chosen.text()))
    if(chosen!==file.files[0])return
    pending=doc;combineButton.disabled=false
-   msg.textContent=doc.marks.completed.length+' completed lessons · '+Object.keys(doc.marks.workshop).length+' workshop passes. Merge with this device?'
-  }catch{msg.textContent='Invalid progress file. Nothing changed.'}
+   msg.textContent=doc.marks.completed.length+' completed lessons · '+Object.keys(doc.marks.workshop).length+' workshop passes · '+Object.keys(projectStudy(doc.study).savedLessons).length+' bookmarks · '+Object.keys(projectStudy(doc.study).exams).length+' exam results. Merge with this device?'
+  }catch{msg.textContent='Invalid file or wrong learner profile. Nothing changed.'}
  }
  combineButton.onclick=()=>{
-  try{accept(pending);combineButton.disabled=true;msg.textContent=refresh?'Merged. Reload to display your progress.':'No new achievements.';updateStatus()}
+  try{accept(pending);combineButton.disabled=true;msg.textContent=refresh?'Merged. Reload to display your progress.':'Merged. Bookmarks and exams are up to date.';updateStatus()}
   catch{msg.textContent='Could not finish saving. Check storage and retry.'}
  }
  updateStatus()
@@ -551,5 +693,5 @@ function study(a,b){
  consent.onchange=update
  saveButton.onclick=()=>exportFile('learner-session.json',JSON.stringify({format:'first-visit-1',input:b.querySelector('select').value,tasks:rows.map(r=>r.report()),feedback:b.querySelector('textarea').value},null,2),'application/json')
 }
-return {checkedMarkup,expected,mismatch,verifyLive,liveTarget,fresh,render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
+return {track,mergeStudy,projectStudy,checkedMarkup,expected,mismatch,verifyLive,liveTarget,fresh,render,leave,links,additive:k=>milestoneKeys.includes(k),combine,snapshot,merge,parseData,accept,archive,initial,packageFiles,proof,suite,criteria}
 })()

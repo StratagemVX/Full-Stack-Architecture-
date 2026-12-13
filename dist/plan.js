@@ -49,6 +49,54 @@ const shuffle=items=>{
 }
 
 const terms={
+ program:'A set of instructions that tells a computer what to do.',
+ instruction:'One small operation a processor can carry out, such as adding two numbers.',
+ register:'A tiny storage slot inside the processor for a value it is using right now.',
+ bit:'A single choice between 0 and 1.',
+ byte:'A group of eight bits. A file of 100 bytes contains 800 bits.',
+ process:'A running instance of a program, with its own memory.',
+ thread:'A sequence of work inside a running program. Several threads can share data.',
+ variable:'A name that lets a program refer to a value.',
+ function:'A reusable group of instructions that can take inputs and return a result.',
+ array:'An ordered collection of values, like a row of numbered boxes.',
+ object:'A group of named values, such as a book with a title and a price.',
+ event:'A signal that something happened, such as a click or a completed order.',
+ callback:'A function handed to other code to run when something happens.',
+ promise:'A JavaScript object representing a result that may arrive later or fail.',
+ component:'A reusable part of an interface, like a search box.',
+ pixel:'One unit used to measure screen layouts. A CSS pixel may cover several physical dots.',
+ IP:'An address used to deliver data across a network.',
+ TCP:'A transport protocol that delivers a stream of bytes in order or reports a connection failure.',
+ TLS:'The protocol that protects data travelling over a connection and helps verify the site.',
+ UDP:'A way to send individual messages without built-in delivery or ordering guarantees.',
+ port:'A number used to route network traffic to the right service on a machine.',
+ packet:'A unit of data sent over a network.',
+ GET:'An HTTP method for asking to read a resource.',
+ POST:'An HTTP method for sending data for a service to process.',
+ endpoint:'An address where a service accepts a particular kind of request.',
+ record:'One stored item, like a single order.',
+ schema:'A description of data fields, their types and the rules they must follow.',
+ commit:'Making a transaction permanent. In Git it means recording a snapshot of changes.',
+ replica:'A separate copy of data or a running service.',
+ replication:'Keeping copies of data on different machines, sometimes with a delay.',
+ ACID:'Atomicity, consistency, isolation and durability. Four properties of database transactions.',
+ CQRS:'Command Query Responsibility Segregation. Writes and reads use separate models.',
+ projection:'A view prepared from source data, such as a list of orders built from events.',
+ idempotency:'Repeating the same operation has the same intended effect as doing it once.',
+ token:'A small unit whose meaning depends on the context, such as an access credential or a piece of text for an AI model.',
+ CDN:'A network that can serve copies of content near visitors.',
+ SLO:'A measurable service goal, like 99.9% successful requests this month.',
+ CI:'Continuous integration. Automatically build and test changes together.',
+ CD:'Continuous delivery or deployment. Prepare or release tested changes repeatedly.',
+ branch:'An independent line of changes in Git.',
+ Docker:'Software for packaging and running applications in containers.',
+ Kubernetes:'A system that schedules containers and keeps the desired number running.',
+ middleware:'A step that handles requests on the way to an application or responses on the way back.',
+ JWT:'A compact format for carrying claims, often signed so a service can check their origin.',
+ OAuth:'A way to grant an application limited access without sharing a password.',
+ CORS:'Browser rules governing whether a web page can read a response from another origin.',
+ webhook:'An HTTP message one service sends to another when an event happens.',
+
  CPU:'The processor follows instructions, like a cook following a recipe.',
  RAM:'The computer’s temporary workbench. Unsaved work here disappears when power is lost.',
  frontend:'The part a person sees and uses, like a shop counter.',
@@ -85,7 +133,7 @@ const terms={
 }
 const journal=read('journal',{}),exams=read('exams',{}),placement=read('placement',{}),marked=read('savedLessons',{}),notes=read('lessonNotes',{}),historyList=read('historyList',[])
 const link=(url,name)=>'<a href="'+url+'">'+esc(name)+'</a>'
-const menu='<nav class="navA" aria-label="Learning plan">'+[['','#My plan'],['/level','Starting check'],['/exams','Module exams'],['/saved','Notebook'],['/terms','Glossary'],['workspace','App workspace']].map(([k,t])=>link(k==='workspace'?'#/workspace':'#/plan'+k,t.replace('#',''))).join('')+'</nav>'
+const menu='<nav class="navA" aria-label="Learning plan">'+[['','#My plan'],['/level','Starting check'],['/exams','Module exams'],['/saved','Notebook'],['/terms','Glossary'],['/profiles','Profiles & offline'],['workspace','App workspace']].map(([k,t])=>link(k==='workspace'?'#/workspace':k==='/profiles'?'#/studio/desk/sync':'#/plan'+k,t.replace('#',''))).join('')+'</nav>'
 const ref=(l,i=0)=>link(href(l,i),l.name)
 const stage=(m)=>pathway.orderedModules.indexOf(m)
 const examURL=m=>'#/plan/exam/'+(stage(m)+1)
@@ -99,16 +147,58 @@ function remember(l,i){
   save('historyList',historyList)
  }
 }
-function attempt(l,ok){
- journal[l.id]={when:Date.now(),ok}
+const spacing=[1,3,7,14,30]
+function interval(entry){return spacing[Math.min(4,Math.max(0,(entry?.round||1)-1))]}
+function reviewDate(l){
+ const entry=journal[l.id]
+ return !entry||!entry.ok||workshop.misses[l.id]?0:entry.when+day*interval(entry)
+}
+function attempt(l,ok,now=Date.now()){
+ const old=journal[l.id]
+ const dueNow=!old||!old.ok||now>=old.when+day*interval(old)
+ const round=ok?Math.min(5,(old?.round||0)+(dueNow?1:0))||1:0
+ journal[l.id]={when:dueNow||!ok?now:old.when,ok,round}
  save('journal',journal)
 }
+function schedule(){
+ const list=pathway.referenceOrder.filter(l=>journal[l.id]?.ok&&!workshop.misses[l.id]&&reviewDate(l)>Date.now()).sort((a,b)=>reviewDate(a)-reviewDate(b))
+ return list.length?'<h2>Coming up</h2>'+list.slice(0,8).map(l=>'<p>'+ref(l,reviewStep(l))+' · '+new Date(reviewDate(l)).toLocaleDateString()+'</p>').join(''):''
+}
+function simple(l){
+ const [,steps,label,a,b]=experiments.cases[l.id]
+ const termList=words([l.name,l.meaning,label,...steps].join(' ')).slice(0,5)
+ return '<p><b>Start with</b> · '+esc(label)+' = '+esc(a)+'</p><p>'+esc(steps[0])+' → '+esc(steps[1])+' → '+esc(steps[2])+'.</p>'+
+ '<p><b>Change one thing</b> · With “'+esc(a)+'” the result is “'+esc(experiments.compute(l.id,a))+'”. Switch to “'+esc(b)+'” and the result becomes “'+esc(experiments.compute(l.id,b))+'”.</p>'+
+ (termList.length?dictionary(termList):'')+'<p>'+link('#/plan/terms','Find a term')+'</p>'
+}
+function prepare(l){
+ const prior=pathway.reference(l,-1)
+ const keys=words(l.name+' '+l.meaning).slice(0,4)
+ const ready=prior?'<p>Can you explain '+esc(prior.name)+'?</p><details><summary>Check your explanation</summary><p>'+esc(prior.meaning)+' '+ref(prior)+' · Review this concept</p></details>':'<p>No previous lesson needed.</p>'
+ return '<details class="helpF"><summary>Before you start · words and prerequisites</summary>'+ready+(keys.length?dictionary(keys):'')+'<p>Try explaining the starting value and one change in your own words.</p>'+link('#/plan/terms','Glossary')+'</details>'
+}
+function coaching(l,ok){
+ const q=$('.guide-copy .quiz p')
+ if(!q)return
+ q.parentElement.querySelector('.coachF')?.remove()
+ const reminder=reviewDate(l)
+ if(ok){
+  const next=pathway.reference(l,1)
+  const missing=l.labels?[0,1,2].find(j=>!scores[l.id+j]||workshop.misses[l.id+'-q'+j]):undefined
+  const remaining=l.steps.findIndex((_,j)=>!visitedSteps[l.id+'-'+j])
+  const guide=missing!==undefined?link(href(l,[2,4,6][missing]),'Try the next check'):!l.labels&&remaining>=0?link(href(l,remaining),'Visit the missing step'):next&&next.m===l.m?link(href(next,0),'Next · '+next.name):link(examURL(modules[l.m]),'Review this module')
+  q.insertAdjacentHTML('afterend','<div class="coachF">'+guide+(reminder?'<p>Next review · '+new Date(reminder).toLocaleDateString()+'</p>':'')+'</div>')
+ }else{
+  q.insertAdjacentHTML('afterend','<details class="coachF helpF" open><summary>Walk through another example</summary>'+simple(l)+link(experiments.url(l,step),'Try it step by step')+'</details>')
+ }
+}
+
 function reviewStep(l){
  const n=[0,1,2].find(j=>workshop.misses[l.id+'-q'+j])
  return l.labels&&n!==undefined?[2,4,6][n]:l.steps.length-1
 }
 function due(){
- return pathway.referenceOrder.filter(l=>workshop.misses[l.id]||journal[l.id]&&(!journal[l.id].ok||Date.now()-journal[l.id].when>=day*(done.has(l.id)?7:1)))
+ return pathway.referenceOrder.filter(l=>workshop.misses[l.id]||journal[l.id]&&(!journal[l.id].ok||Date.now()>=reviewDate(l)))
 }
 function mastered(m){
  return exams[modules.indexOf(m)]?.passed&&m.items.every(l=>done.has(l.id)&&!workshop.misses[l.id]&&journal[l.id]?.ok!==false)
@@ -127,7 +217,7 @@ function tools(l){
  const pin=$('#pinP'),box=$('.supportP textarea'),msg=$('.supportP [role]')
  const label=()=>{pin.textContent=marked[l.id]?'Remove bookmark':'Bookmark lesson';pin.setAttribute('aria-pressed',!!marked[l.id])}
  label()
- pin.onclick=()=>{if(marked[l.id])delete marked[l.id];else marked[l.id]=true;save('savedLessons',marked);label()}
+ pin.onclick=()=>{if(marked[l.id])delete marked[l.id];else marked[l.id]=true;desk.track('pin-'+l.id,!!marked[l.id]);label()}
  box.value=notes[l.id]||''
  box.oninput=()=>{if(box.value)notes[l.id]=box.value;else delete notes[l.id];msg.textContent=save('lessonNotes',notes)?'Saved on this device.':'In this tab only. Copy before leaving.'}
 }
@@ -190,7 +280,7 @@ function dashboard(root){
  const nextTitle=weak?'Review '+weak.name:next>=0?pad(next+1)+' · '+chapters[next][0]:more?'Practise '+more.name:incomplete?'Exam · '+incomplete.name:'Build your own service'
  const started=list.filter(l=>journal[l.id]||done.has(l.id)||l.steps.some((_,i)=>visitedSteps[l.id+'-'+i])).length
  const stats=[['References opened',started,252],['References completed',done.size,252],['Modules mastered',modules.filter(mastered).length,39],['Guided decisions',finished,32],['Workshops',workshop.progress(),10],['Current projects verified',[0,1,2].filter(desk.fresh).length,3],['Guided builds',Object.keys(academy.wins).length,20],['Project challenges',Object.values(builds).filter(v=>v==='verified').length,37]]
- root.innerHTML='<div class="planHero"><div><small>MY LEARNING PLAN</small><h1>Start from Zero</h1><p>Begin with 32 guided lessons about a library app. The 252 shorter references explain individual concepts. Open them when you need more detail.</p><div class="controlsA"><a class="goA" href="'+nextURL+'">'+esc(nextTitle)+' →</a>'+link('#/plan/level','Check my starting point')+'</div><p>'+link('#/learn/1','Start at lesson 01')+' · '+link('#/roadmap','Browse all 32 lessons')+'</p></div><div><h2>Today · 25 minutes</h2><p>5 min · Recall yesterday’s example.</p><p>10 min · Predict the next step, then play it.</p><p>10 min · Try a different input and explain the result.</p><p>'+link('#/plan/saved',review.length+' due for review')+' · '+link('#/studio/desk/sync','Sync progress')+'</p></div></div>'+menu+
+ root.innerHTML='<div class="planHero"><div><small>MY LEARNING PLAN</small><h1>Start from Zero</h1><p>Begin with 32 guided lessons about a library app. The 252 shorter references explain individual concepts. Open them when you need more detail.</p><div class="controlsA"><a class="goA" href="'+nextURL+'">'+esc(nextTitle)+' →</a>'+link('#/plan/level','Check my starting point')+'</div><p>'+link('#/learn/1','Start at lesson 01')+' · '+link('#/roadmap','Browse all 32 lessons')+'</p></div><div><h2>Today · 25 minutes</h2><p>5 min · Recall yesterday’s example.</p><p>10 min · Predict the next step, then play it.</p><p>10 min · Try a different input and explain the result.</p><p>'+link('#/plan/saved',review.length+' due for review')+' · '+link('#/studio/desk/sync','Sync & offline lessons')+'</p></div></div>'+menu+
  '<section><h2>Progress</h2><div class="metersP">'+stats.map(([title,n,d])=>'<div><strong>'+n+' / '+d+'</strong>'+title+'<progress aria-label="'+title+'" value="'+n+'" max="'+d+'"></progress></div>').join('')+'</div><p>Opening a reference starts it. Complete its checks, then pass the module exam after completing every reference in that module to show mastery. A missed question brings it back for review.</p></section>'+
  '<h2>Eight-week plan</h2><p>Use one guided lesson each day for four days. On day five, try the lab. Finish the week with review and an exam. Move at your own pace.</p><div class="weeksP">'+units.map(([title,goal,url,task],w)=>{
   const group=pathway.orderedModules.filter(m=>Math.floor(pathway.byModule(modules.indexOf(m))/4)===w)
@@ -200,7 +290,7 @@ function dashboard(root){
 }
 function notebook(root){
  const reminders=due()
- root.innerHTML=menu+'<h1>Notebook</h1><p>Notes, bookmarks and recent steps stay on this device. Review a miss immediately, unfinished work after one day and completed work after seven days.</p><h2>Review reminders</h2>'+ (reminders.map(l=>'<p>'+ref(l,reviewStep(l))+'</p>').join('')||'<p>Nothing due yet.</p>')+'<h2>Saved lessons</h2>'+(pathway.referenceOrder.filter(l=>marked[l.id]||notes[l.id]).map(l=>'<article>'+ref(l)+'<p class="privateP">'+esc(notes[l.id]||'')+'</p></article>').join('')||'<p>Open “Notes & terms” in a reference to add a note or bookmark.</p>')+'<h2>Recently opened</h2>'+historyList.map(r=>'<p>'+ref(lessonIndex(r.id),r.i)+' · Step '+(r.i+1)+'</p>').join('')
+ root.innerHTML=menu+'<h1>Notebook</h1><p>Missed checks return immediately. A successful review moves your next check to 1, 3, 7, 14 or 30 days. Repeating it early does not postpone the reminder. Notes and recent steps stay local.</p><h2>Review reminders</h2>'+ (reminders.map(l=>'<p>'+ref(l,reviewStep(l))+'</p>').join('')||'<p>Nothing due yet.</p>')+schedule()+'<h2>Saved lessons</h2>'+(pathway.referenceOrder.filter(l=>marked[l.id]||notes[l.id]).map(l=>'<article>'+ref(l)+'<p class="privateP">'+esc(notes[l.id]||'')+'</p></article>').join('')||'<p>Open “Notes & terms” in a reference to add a note or bookmark.</p>')+'<h2>Recently opened</h2>'+historyList.map(r=>'<p>'+ref(lessonIndex(r.id),r.i)+' · Step '+(r.i+1)+'</p>').join('')
 }
 
 const diagnostic=[
@@ -313,7 +403,7 @@ function exam(root,m){
   checks.forEach(([ok,why],i)=>{feedback(sets[i],ok,why);sets[i].disabled=true})
   const score=checks.filter(row=>row[0]).length
   exams[k]={passed:score===5,score}
-  save('exams',exams)
+  desk.track('exam-'+k,score)
   form.querySelector('.goA').disabled=true
   for(const node of form.querySelectorAll('li')){node.draggable=false;node.ondrop=null}
   box.innerHTML='<h2>'+score+' / 5 correct</h2><p>'+(mastered(m)?'Module mastered.':score===5?'Exam passed. Finish all reference checks and review misses for mastery.':'Read the feedback under each answer, then try again.')+'</p><button type="button">New attempt</button> · '+link('#/plan','My plan')
@@ -326,7 +416,16 @@ function render(path){
  root.className='architect planP'
  const id=path[1],m=pathway.orderedModules[Number(path[2])-1]
  if(id==='saved')notebook(root)
- else if(id==='terms')root.innerHTML=menu+'<h1>Glossary</h1>'+dictionary(Object.keys(terms).sort())
+ else if(id==='terms'){
+  root.innerHTML=menu+'<h1>Glossary</h1><label>Find a word or meaning<input type="search" id="wordF" autocomplete="off"></label><p role="status"></p><div id="resultsF"></div>'
+  const field=$('#wordF')
+  field.oninput=()=>{
+   const list=Object.keys(terms).sort().filter(k=>(k+' '+terms[k]).toLowerCase().includes(field.value.trim().toLowerCase()))
+   root.querySelector('[role=status]').textContent=list.length?list.length+' terms':'No match. Try a shorter word.'
+   $('#resultsF').innerHTML=dictionary(list)
+  }
+  field.oninput()
+ }
  else if(id==='level')place(root)
  else if(id==='exam'&&m)exam(root,m)
  else if(id==='exams')root.innerHTML=menu+'<h1>Module exams</h1><p>Complete the references and pass the exam to master each module. Select a module to try five tasks.</p><div class="weeksP">'+pathway.orderedModules.map((m,i)=>{
@@ -335,5 +434,11 @@ function render(path){
  }).join('')+'</div>'
  else dashboard(root)
 }
-return {intro,render,remember,tools,attempt,mastered,examURL,words,dictionary,shuffle,cases,math,orders,due}
+function restore(state){
+ for(const [current,fresh] of [[marked,state.savedLessons],[exams,state.exams]]){
+  for(const k of Object.keys(current))delete current[k]
+  Object.assign(current,fresh)
+ }
+}
+return {restore,simple,prepare,coaching,reviewDate,intro,render,remember,tools,attempt,mastered,examURL,words,dictionary,shuffle,cases,math,orders,due}
 })()

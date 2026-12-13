@@ -160,7 +160,7 @@ async function probe(){
   assert(read('exams',{})[1]?.passed&&!plan.mastered(modules[1]),'exam alone cannot confer mastery')
   await route(href(firstLesson,2),'.quiz input')
   q('.quiz input').value='17';q('.quiz button').click()
-  assert(plan.due().includes(firstLesson),'incorrect answer scheduled')
+  assert(plan.due().includes(firstLesson)&&q('.coachF[open]'),'incorrect answer scheduled and simpler example shown')
   q('.quiz input').value='12';q('.quiz button').click()
   assert(!plan.due().includes(firstLesson),'retry cleared')
   await route(href(firstLesson,4),'.quiz .pickP')

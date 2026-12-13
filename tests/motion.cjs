@@ -272,7 +272,16 @@ function probe(){
    experiments.render(['trace',l.id])
    const root=document.querySelector('.traceX'),field=root.querySelector('label > *')
    const r=experiments.cases[l.id]
-   field.value=r[4];field.oninput()
+   for(const v of [r[3],r[4]]){
+    field.value=v;field.oninput()
+    for(const j of [0,1,2]){
+     root.querySelectorAll('.flowX button')[j].click()
+     const diagram=root.querySelector('.drawX')
+     if(diagram.scrollWidth>diagram.clientWidth+2)warn('experiment clipped',l.id+' '+j)
+     if(!root.querySelector('.inspectX code.litX')||!root.querySelector('h2').textContent.includes(r[1][j]))throw Error('inspector frame mismatch')
+     count('experiment frames')
+    }
+   }
    if(!root.querySelector('.inspectX').textContent.includes(experiments.compute(l.id,r[4])))throw Error('Experiment result missing')
    root.querySelector('.flowX button').click()
    if(!root.querySelector('.inspectX').textContent.includes('Pending'))throw Error('Experiment rewind')

@@ -1,5 +1,62 @@
+// The active learner belongs to this tab. The recovery secret is never put in a URL or sync file.
+const learner=(()=>{
+ let session=null
+ try{
+  const parsed=JSON.parse(sessionStorage.getItem('course-profile'))
+  if(/^[a-f0-9]{24}$/.test(parsed?.id)&&/^[a-f0-9]{48}$/.test(parsed?.secret))session=parsed
+ }catch{}
+ const prefix=id=>id?'stack-user-'+id+'-':'stack-'
+ const key=(name,id=session?.id)=>prefix(id)+name
+ const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')
+ const unhex=value=>Uint8Array.from(value.match(/../g),part=>parseInt(part,16))
+ async function identify(secret){
+  if(!/^[a-f0-9]{48}$/.test(secret))throw Error('Invalid recovery code')
+  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',unhex(secret))))
+ }
+ async function generate(){
+  const secret=hex(crypto.getRandomValues(new Uint8Array(24)))
+  return (secret+(await identify(secret)).slice(24,32)).match(/.{8}/g).join('-')
+ }
+ async function verify(code){
+  const value=code.trim().toLowerCase().replace(/[\s-]/g,'')
+  const secret=value.slice(0,48),digest=await identify(secret)
+  if(value.slice(48)!==digest.slice(24,32))throw Error('Invalid recovery code')
+  return {secret,id:digest.slice(0,24)}
+ }
+ async function crypt(profile){
+  return crypto.subtle.importKey('raw',unhex(profile.secret),'AES-GCM',false,['encrypt','decrypt'])
+ }
+ async function seal(doc,profile=session){
+  if(!profile)return JSON.stringify(doc)
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},await crypt(profile),new TextEncoder().encode(JSON.stringify(doc)))
+  return JSON.stringify({format:'stack-private-1',id:profile.id,iv:hex(iv),body:hex(new Uint8Array(bytes))})
+ }
+ async function open(text,profile=session){
+  if(!profile)return text
+  const data=JSON.parse(text)
+  if(data?.format!=='stack-private-1'||data.id!==profile.id||!(/^[a-f0-9]{24}$/.test(data.iv))||typeof data.body!=='string'||data.body.length>950000||data.body.length%2||!/^[a-f0-9]+$/.test(data.body))throw Error('Invalid profile file')
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unhex(data.iv)},await crypt(profile),unhex(data.body))
+  return new TextDecoder().decode(plain)
+ }
+ function batch(entries){
+  const prior=entries.map(([k])=>[k,localStorage.getItem(k)])
+  let written=0
+  try{
+   for(const [k,value] of entries){localStorage.setItem(k,value);written++}
+  }catch(error){
+   for(const [k,value] of prior.slice(0,written).reverse()){
+    if(value===null)localStorage.removeItem(k)
+    else localStorage.setItem(k,value)
+   }
+   throw error
+  }
+ }
+ return {key,id:session?.id||'',batch,generate,verify,open,seal}
+})()
+
 // Only resume known course routes. Treat browser storage as untrusted input.
-const courseKeys=['industryNotes','workspaces','journal','historyList','placement','exams','savedLessons','lessonNotes','verifiedDrafts','milestones','device','projects','inventory','editor','checks','workshop','revisit','shopProof','deliveryProof','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
+const courseKeys=['studyUpdates','industryNotes','workspaces','journal','historyList','placement','exams','savedLessons','lessonNotes','verifiedDrafts','milestones','device','projects','inventory','editor','checks','workshop','revisit','shopProof','deliveryProof','portfolio','last','transfer','tries','assisted','completed','practice','scores','builds','dark','shop','shopWins','levels','pathChecks','visitedSteps','design0','design1','design2']
 function validState(key,value,fallback){
  if(key==='last'){
   const match=typeof value==='string' && /^#\/([a-z0-9-]+)\/([1-9]\d*)$/.exec(value)
@@ -15,6 +72,14 @@ function validState(key,value,fallback){
   return [...new Set(value.filter(id=>ids.has(id)))]
  }
  if(!value||typeof value!=='object'||Array.isArray(value))return fallback
+ if(key==='studyUpdates'){
+  const refs=new Set(lessons.map(l=>l.id))
+  return Object.fromEntries(Object.entries(value).filter(([k,v])=>{
+   if(!Array.isArray(v)||v.length!==2||!Number.isSafeInteger(v[0])||v[0]<0||v[0]>Date.now()+86400000)return false
+   if(k.startsWith('pin-'))return refs.has(k.slice(4))&&typeof v[1]==='boolean'
+   return /^exam-(?:[0-9]|[12][0-9]|3[0-8])$/.test(k)&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=5
+  }))
+ }
  if(key==='industryNotes')return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^[a-z][a-z0-9-]{0,63}$/.test(k)&&typeof v==='string'&&v.length<=1200))
  if(key==='workspaces')return Object.fromEntries(Object.entries(value).filter(([k])=>/^(?:(?:demo|task)(?:[0-9]|[12][0-9]|3[0-6])|p[a-f0-9-]{36})$/.test(k)))
  if(key==='placement')return /^[0-6] \/ 6$/.test(value.result)&&typeof value.result==='string'&&Number.isInteger(value.lesson)&&value.lesson>=0&&value.lesson<32?value:fallback
@@ -35,7 +100,7 @@ function validState(key,value,fallback){
 function read(key,fallback){
  try{
   if(localStorage.getItem('stack-disabled')==='1')return fallback
-  return validState(key,JSON.parse(localStorage.getItem('stack-'+key)),fallback)
+  return validState(key,JSON.parse(localStorage.getItem(learner.key(key))),fallback)
  }catch{return fallback}
 }
 let storageWarned=false
@@ -54,7 +119,7 @@ function save(key,value){
   if(courseKeys.includes(key)&&localStorage.getItem('stack-disabled')!=='1')
    {
     if(typeof desk!=='undefined'&&desk.additive(key))value=desk.combine(key,read(key,key==='completed'?[]:{}),value)
-    localStorage.setItem('stack-'+key,JSON.stringify(value))
+    localStorage.setItem(learner.key(key),JSON.stringify(value))
     return true
    }
  }catch{}
@@ -62,5 +127,6 @@ function save(key,value){
  return false
 }
 function forgetCourse(storage){
- for(const key of courseKeys)storage.removeItem('stack-'+key)
+ for(const key of courseKeys)storage.removeItem(learner.key(key))
+ try{sessionStorage.removeItem('course-profile')}catch{}
 }

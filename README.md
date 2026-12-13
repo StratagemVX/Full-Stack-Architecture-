@@ -74,9 +74,9 @@ To import an exported history into an empty Git repository, run `git fast-import
 **My plan** breaks the 32 lessons into eight flexible weeks with four lessons, a practical lab and review time each week. The optional six-question check suggests a starting lesson. You can always start with lesson 01. The Course button opens the plan from any page.
 
 - Use **Notes & terms** inside a reference to see prerequisites, look up vocabulary, bookmark the reference or write a note.
-- Missed checks return immediately. Revisit attempted references after one day if unfinished or seven days if complete. Reminders appear in the notebook when you open it.
+- Missed checks return immediately. After successful reviews the interval grows from one to three, seven, fourteen and thirty days. Reviewing early leaves the due date intact. Reminders appear in the notebook when you open it.
 - A module counts as mastered after you complete all its references, correct outstanding misses and score 5/5 on its latest exam. Each attempt combines two transfer questions, a scenario with two correct choices, a calculation and an ordering task. Drag steps or use their arrow buttons. This is a practice indicator.
-- Notes, bookmarks, recent steps, exam scores, review times and placement remain local to the browser. Use **Privacy & use** to control saving or clear stored data. Folder sync covers selected milestones only.
+- Private notes, recent steps, review times and placement stay local. Bookmarks, exam results and selected milestones can travel with a progress export or folder sync.
 
 
 [Begin with data and instructions](https://full-stack-architecture.vercel.app/#/learn/1) · [Read the curriculum audit](docs/CURRICULUM-AUDIT.md) · [Browse the lesson inventory](docs/CURRICULUM.csv)
@@ -99,11 +99,21 @@ Find **Project Studio** in Engineering labs. For a first visit, start with the r
 4. Reproduce a slow parcel lookup, a repeated order after a lost response, and an incompatible response change. Compare request IDs, measured operations and the SQLite plan or client output. Change one factor, verify the result and replay the baseline. Each classroom request starts with fresh fixtures.
 5. In Project review, inspect the suggested practice plan, fill in the seven evidence sections shared with roadmap lesson 32 and download the review packet. Local rules highlight possible gaps. Ask a peer to test a new case and record their observations. No automated score certifies competence.
 
+### Learner profiles and offline study
+
+[Profiles, sync and offline lessons](https://full-stack-architecture.vercel.app/#/studio/desk/sync) · [Glossary](https://full-stack-architecture.vercel.app/#/plan/terms)
+
+Keep learning as a guest or choose **Create profile** for a separate local workspace with encrypted transfers. Save the generated recovery code in a password manager before continuing. The code is a bearer secret held in this tab’s session. Local browser data remains readable on that device. Use your own browser profile. Select **Return to guest** before leaving a shared computer.
+
+On another device, select **Open existing profile**, provide the same code, then connect the folder or import your encrypted progress file. Recovery requires both the code and a backup. The code identifies a profile without contacting a central account server. Keep separate copies of project exports and notes. Guest exports remain readable and older progress files still work in guest mode.
+
+Use **Save lessons offline** while connected to install the public course pages and assets in a compatible browser. Reopen the root URL for local practice. Live requests, hosted previews and external links need a connection. The browser may evict its offline copy. Choose **Remove offline files** to unregister the worker and delete cached files. The worker ignores APIs, uploads, URLs with query parameters and non-course assets.
+
 ### Moving between devices
 
 Choose **Course → Progress → Sync progress** or open the sync page. Use a new, private folder already synchronized by your own cloud drive. Connect it on both computers in a desktop browser with directory access. Each browser writes a separate readable progress file. Sync runs on connection, on demand and every 20 seconds while the course is open. Use **Sync now** before closing, allow your drive to finish, then sync on the other device. Reload to refresh incoming achievements. Browser permissions and file access are requested again on the next visit.
 
-For other browsers, download the progress JSON, transfer it privately and merge it on the receiving device. The operation combines achievements. It excludes project code, private notes, position, theme and inventory. Turn off syncing and disconnect every device before deleting shared files. Clearing browser storage alone leaves external copies untouched.
+For other browsers, download the progress JSON, transfer it privately and merge it on the receiving device. The operation combines achievements, bookmarks and exam results. The latest timestamp wins for each bookmark and exam. A tie keeps a removal or the lower score. Keep device clocks accurate. It excludes project code, private notes, position, theme and inventory. Turn off syncing and disconnect every device before deleting shared files. Clearing browser storage alone leaves external copies untouched.
 
 ### Independent learner sessions
 
@@ -549,7 +559,7 @@ App workspace files, project databases, local history, project source drafts, st
 ### Privacy and limitations
 
 - Use fictional inputs. The simulated terminal supports selected exercises and cannot administer a machine.
-- Progress has no course account recovery. Use folder sync or transfer a backup between devices. Clearing site storage also removes completed challenges.
+- There is no hosted password reset. Save your recovery code and progress backup separately. Clearing all site storage removes local records for every learner.
 - The lab cost models simplify hardware, contention and network behavior. Use real measurements before choosing an architecture for production.
 - The course includes reduced-motion handling. Use the step controls to review the explanation at your own pace.
 

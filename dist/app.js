@@ -80,7 +80,7 @@ function sidebar(){
  <a class="labs-link outlineLink" href="#/plan">${icon("book-open",14)} My plan · Start from Zero</a><a class="labs-link" href="#/studio">${icon("terminal",14)} Engineering labs</a><a class="labs-link project-link" href="#/projects">${icon("layers",14)} Real-world projects</a><div class="tree" tabindex="0" role="region" aria-label="Course lessons"> ${pathway.orderedModules.map((m,position)=>{const i=modules.indexOf(m);return `<div class="branch tint${i%12}"><button data-folder="${i}" aria-expanded="${openFolders.has(i)}">${icon('chevron-right',12)}${icon('folder',16)}<span>${pad(position+1)}. ${m.name}</span><small>${count(m)}</small></button>
  <div class="leaves" ${openFolders.has(i)?'':'inert'}><div>${m.items.map(l=>`<a href="${href(l,0)}" ${reference&&l===lessonNow?'class="chosen" aria-current="page"':''}>${icon(done.has(l.id)?'circle-check':'file',13)}${l.name}</a>`).join('')}</div></div></div>`}).join('')}</div>
  <div class="progress panel"><button data-action="progress" aria-expanded="${progressOpen}">Progress<span>${done.size} / ${lessons.length}</span>${icon('chevron-right',13)}</button>
- <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/industry">Level 3 · Production →</a><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">Sync progress ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
+ <div class="leaves" ${progressOpen?'':'inert'}><div><a class="syncD" href="#/industry">Level 3 · Production →</a><a class="syncD" href="#/plan">View my plan →</a><a class="syncD" href="#/studio/desk/sync">${learner.id?"Profile "+learner.id.slice(0,8):"Sync progress"} ↗</a>${modules.map(m=>`<div class="summary">${m.name}<b>${count(m)}</b></div>`).join('')}<progress max="${lessons.length}" value="${done.size}"></progress></div></div></div>`
  side.querySelector('.tree').onscroll=rememberCourse
  side.querySelector('.progress .leaves>div').onscroll=rememberCourse
  revealLesson()
@@ -120,6 +120,7 @@ function lessonPage(l,i){
  ${i?`<h3>What changed</h3><div class="change"><i>+</i>${esc(s.change)}</div>${!l.index?`<div class="change"><i>~</i>${esc(s.tag)}</div>`:''}`:''}</div>`
  if(last&&!l.labels)diagramChecks.mount(l)
  $('.guide-copy .fresh h2').insertAdjacentHTML('afterend','<a class="launchX" href="'+experiments.url(l,i)+'">Change input &amp; inspect →</a>')
+ if(i===0)$('.guide-copy .fresh h2').insertAdjacentHTML('afterend',plan.prepare(l))
  $('.guide-copy').scrollTop=0
  $('.foot').innerHTML=`<div class="actions"><button data-action="back" ${!i&&!prev?'disabled':''}>${icon('arrow-left',13)} Back</button><button class="chosen" data-action="next">${last?(next?`Next: ${next.name}`:'Start practice'):`Next: ${l.steps[i+1].caption}`}${icon('arrow-right',14)}</button></div>
  <div class="hints">${icon('keyboard',13)} <kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`
@@ -315,7 +316,7 @@ function search(){
  $('#search input').oninput=results;results()
 }
 function results(){
- let q=$('#search input').value.trim().toLowerCase(),html=[...industry.names,['workspace','Build an app · new workspace'],...journeys.map(p=>['workspace/demo'+p.index,p.name+' · interactive app lab']),...lessons.map(l=>[experiments.url(l).slice(2),'Experiment · '+l.name]),['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
+ let q=$('#search input').value.trim().toLowerCase(),html=[['studio/desk/sync','Learner profiles · backup, sync and offline lessons'],...industry.names,['workspace','Build an app · new workspace'],...journeys.map(p=>['workspace/demo'+p.index,p.name+' · interactive app lab']),...lessons.map(l=>[experiments.url(l).slice(2),'Experiment · '+l.name]),['plan','My plan · Start from Zero'],['plan/saved','Notebook · notes and bookmarks'],['plan/level','Starting check'],['plan/terms','Glossary'],['plan/exams','Module exams'],...pathway.orderedModules.map(m=>[plan.examURL(m).slice(2),m.name+' exam']),...desk.links,...workshop.links,...pathway.search,...architecture.search,...academy.search,...toolsList,...projects.map((p,i)=>['projects/'+(i+1),p[0]]),...['code','terminal','debug','play','scale'].map((v,i)=>['studio/'+v+'/1',['Code labs','Terminal','Debug','Playground','Scale'][i]])].filter(t=>t[1].toLowerCase().includes(q)).map(t=>'<a href="#/'+t[0]+'">'+t[1]+'</a>').join('')
  for(let m of modules){
  let links=''
  for(let l of m.items){
@@ -405,12 +406,12 @@ window.addEventListener('keydown',e=>{
  if(k==='Enter'&&e.target.matches('.quiz input[type=number]')){
   e.preventDefault();e.target.closest('.quiz').querySelector('[data-pick]').click();return
  }
- if($('#info').open||e.target.matches('input,textarea,select'))return
+ if(document.querySelector('dialog[open]')||e.target.matches('input,textarea,select'))return
  if(k=='Escape'){document.body.classList.remove('drawer');if($('.expanded'))expand();return}
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()=='k'){e.preventDefault();search();return}
  if(e.target.closest('.trial,.caseLab,.walk,.focusView')||e.ctrlKey||e.altKey||e.metaKey||!$('.board'))return
  if(e.target.closest('[data-node]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
- if(e.target.closest('button,a,summary,[contenteditable]')||(k===' '&&e.target.closest('.guide-copy,.tree')))return
+ if(e.target.closest('button,a,summary,[contenteditable],#coursePanel')||(k===' '&&e.target.closest('.guide-copy,.tree')))return
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();stepBy(k=='ArrowRight'?1:-1)}
  if((k=='r'||k=='R')&&$('.board'))replay()
  if(k==' '&&!e.target.closest('a')&&(!e.target.closest('button')||e.target.closest('.transport,.actions,.markers'))){e.preventDefault();actions.pause()}

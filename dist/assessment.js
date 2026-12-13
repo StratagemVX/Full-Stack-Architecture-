@@ -313,6 +313,7 @@ tracing|Two services log different local request numbers. How can you follow the
       done.add(l.id);save('completed',[...done]);sidebar()
      }else feedback.textContent+=' Visit the remaining steps for completion.'
     }
+    plan.coaching(l,ok)
    }
    root.querySelector('.choices').append(b)
   }

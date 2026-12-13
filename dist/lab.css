@@ -1,70 +1,58 @@
-.launchX{display:inline-block;margin:6px 0 9px;padding:7px 10px;border:1px solid var(--edge);border-radius:7px;background:var(--green);font-weight:750;color:var(--ink);font-size:12px;box-shadow:var(--offset)}
-.miniX,.flowX{display:flex;gap:14px;align-items:stretch;margin:16px auto;max-width:100%}
-.miniX{width:min(100%,485px);font-size:12px}
-.miniX span,.architect .flowX button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;border:1px solid var(--edge);border-radius:10px;padding:12px 7px;background:var(--mint);box-shadow:var(--offset);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
-.miniX span:nth-child(2),.architect .flowX button:nth-child(2){background:var(--gold)}
-.miniX span:last-child,.architect .flowX button:last-child{background:var(--lav)}
-.miniX span:not(:last-child):after,.flowX button:not(:last-child):after{content:'→';position:absolute;right:-14px;top:calc(50% - 10px);width:13px;color:var(--ink)}
-.miniX:hover span,.architect .flowX button[aria-pressed=true]{background:var(--green);box-shadow:var(--pressed);border-color:var(--ink)}
-.gridX{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin:16px 0}
-.gridX>section,.workspaceX .createX,.workspaceX article{padding:clamp(12px,1.65vw,22px);min-width:0;border-radius:14px;background:var(--sheet);border:1px solid var(--edge);box-shadow:var(--lift)}
-.gridX>section:first-child{border-top:4px solid var(--success)}
-.gridX>section+section{border-top:4px solid var(--gold)}
-.gridX pre{font:500 13px/1.65 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;padding:12px;background:var(--page);max-height:360px;overflow:auto}
-.gridX .inspectX code{display:block;padding:8px;border-radius:7px}
-.gridX .litX,.gridX .cellsX .litX,.gridX .layoutX .litX{background:var(--green);box-shadow:var(--offset)}
-.gridX label,.workspaceX .createX label{font-weight:650;display:grid;gap:7px;margin:8px 0;min-width:0}
-.gridX input[type=range]{width:100%;padding:0;min-height:32px;cursor:pointer}
-.gridX output{display:block;font-size:16px;color:var(--focus);font-weight:750}
-.drawX{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;min-height:175px;padding:12px;margin:18px 0;border-radius:12px;border:1px solid var(--edge);background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px,var(--face)}
-.cellsX,.layoutX,.packetX{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
-.cellsX b,.layoutX b,.windowX,.drawX table{border-radius:8px;padding:10px;background:var(--sheet);border:1px solid var(--edge);overflow-wrap:anywhere}
-.layoutX{flex-wrap:nowrap;border:1px dashed var(--ink);gap:0;min-height:64px;background:var(--gold)}
-.layoutX b{flex:1;text-align:center;min-width:0;padding:8px 2px}
-.windowX{width:90%;box-shadow:var(--lift)}
-.packetX>div:nth-child(2){height:2px;background:var(--edge);position:relative;flex:1}
-.packetX span{position:absolute;width:16px;height:16px;top:-7px;border-radius:50%;background:var(--success);border:2px solid var(--ink)}
-.measureX{width:95%;display:grid;gap:14px}
-.measureX div{position:relative;padding:8px}
-.measureX span{position:absolute;inset:0;background:var(--lav);border-radius:6px}
-.measureX b{position:relative}
-.drawX table{width:100%;text-align:left;table-layout:fixed}
-.drawX th,.drawX td{padding:5px;border-bottom:1px solid var(--edge)}
-.compareX{display:grid;gap:8px}
-.compareX button{text-align:left;overflow-wrap:anywhere}
-.workspaceX .controlsA,.workspaceX details,.traceX .controlsA{margin:12px 0}
-.workspaceX .controlsA>input,.workspaceX .controlsA>label,.workspaceX .controlsA>select{flex:1;min-width:min(150px,100%);max-width:100%}
-.workspaceX .controlsA label input,.workspaceX textarea{width:100%}
-.workspaceX .controlsA{align-items:end}
-.workspaceX .controlsA button,.workspaceX #historyX button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.workspaceX button:disabled,.traceX button:disabled{opacity:.55;cursor:default}
-.workspaceX iframe{width:100%;height:148px;border:1px solid var(--edge);border-radius:10px;background:#fff}
-.workspaceX #alertX:not(:empty){padding:12px;background:var(--gold);border-radius:8px}
-.workspaceX #suggestX{min-height:38px;gap:3px;margin:4px 0}
-.workspaceX #suggestX button{padding:3px 6px;font-size:11px}
-.workspaceX .sourceX{display:grid;position:relative;border:1px solid var(--edge);border-radius:9px;background:var(--page);height:clamp(240px,38vh,430px);overflow:hidden}
-.workspaceX .sourceX :is(textarea,pre){position:absolute;inset:0;width:100%;height:100%;max-height:none;padding:14px;margin:0;resize:none;tab-size:2;font:500 13px/1.7 "JetBrains Mono",monospace;font-variant-ligatures:none;letter-spacing:normal;white-space:pre;overflow-wrap:normal;word-break:normal;background:transparent;border:none;border-radius:0;overflow:auto}
-.workspaceX .sourceX pre{pointer-events:none;scrollbar-width:none}
-.workspaceX .sourceX textarea{color:transparent;caret-color:var(--ink);outline-offset:-3px}
-.workspaceX .sourceX textarea::selection{background:#8582c455}
-.tok0{color:var(--muted)}.tok1{color:var(--focus)}.tok2{color:#734097}.dark .tok2{color:#dbb5fc}
-.workspaceX .flowX{gap:12px;font-size:11px}
-.workspaceX .flowX button{padding:10px 3px}
-.workspaceX #traceX,.workspaceX #reportX{overflow-wrap:anywhere}
-.workspaceX #historyX{display:grid;gap:5px}
-@media(forced-colors:active){.workspaceX .sourceX pre{visibility:hidden}.workspaceX .sourceX textarea{color:CanvasText}}
-@media(max-width:920px){.gridX{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:540px){.gridX .flowX{flex-direction:column;gap:15px}.gridX .flowX button{flex-direction:row}.flowX button:not(:last-child):after{content:'↓';left:50%;top:auto;bottom:-16px}.miniX{font-size:11px;margin:10px auto}.miniX span{padding:6px 3px}.workspaceX .controlsA button{min-height:42px}}
+
+/* Readable controls, state changes and a reversible inspection view. */
+.modelF{width:100%;text-align:center;overflow-wrap:anywhere}
+.modelF>small{font-weight:800;letter-spacing:.04em;color:var(--focus)}
+.modelF p{margin:14px auto 0;max-width:56ch}
+.pathF{display:grid;grid-template-columns:minmax(0,1fr) clamp(30px,12%,68px) minmax(0,1fr);align-items:center;gap:4px}
+.blockF{min-width:0;padding:12px 6px;margin:12px 0;border:1px solid var(--heavy);border-radius:12px;background:var(--gold);box-shadow:0 4px 0 var(--edge),0 5px 0 var(--heavy)}
+.blockF small,.blockF strong{display:block;line-height:1.45;font-size:1em}
+.blockF small{font-weight:500;color:var(--ink);font-size:.86em}
+.blockF.outF{background:var(--lav)}
+.blockF.inF{background:var(--mint)}
+.blockF.failF{background:var(--rose)}
+.wireF{position:relative;font-weight:800;font-size:1.3em}
+.wireF.forward:before,.wireF.return:before{content:'';position:absolute;top:-2px;width:9px;height:9px;background:var(--success);border:1px solid var(--heavy);border-radius:50%;left:calc(100% - 10px)}
+.wireF.return:before{left:0;background:var(--gold)}
 @media(prefers-reduced-motion:no-preference){
- .flowX button[aria-pressed=true]{transform:translateY(-3px);transition:transform .22s}
- .drawX .litX,.drawX td,.drawX .windowX p{animation:riseX .38s ease-out both}
- .measureX span{animation:fillX .6s ease-out;transform-origin:left}
- .packetX span{animation:travelX .5s ease-out}
- .flowX button[aria-pressed=true]:not(:last-child):after{animation:passX 1.1s ease-out forwards}
- @keyframes passX{0%{opacity:.25}55%{opacity:1;color:var(--focus)}100%{opacity:.75}}
- @keyframes riseX{from{transform:translateY(8px);opacity:.15}}
- @keyframes fillX{from{transform:scaleX(0)}}
- @keyframes travelX{from{transform:translateX(-16px)}}
+ .wireF.forward:before{animation:forwardF .75s ease-in-out}
+ .wireF.return:before{animation:forwardF .75s ease-in-out reverse}
+ .modelF .blockF{animation:populateF .25s ease-out}
+ @keyframes forwardF{from{left:0}to{left:calc(100% - 10px)}}
+ @keyframes populateF{from{transform:translateY(-4px);opacity:.6}to{transform:none;opacity:1}}
 }
-.laneX{width:100%;text-align:center}.laneX small{display:block;margin-bottom:6px}.laneX .measureX{text-align:left;width:100%}.stackX{display:grid;gap:4px;text-align:center;min-width:min(90%,200px)}.stackX b{border:1px solid var(--edge);border-radius:6px;padding:7px}
-@media(prefers-reduced-motion:no-preference){.stackX b,.drawX .laneX .litX{animation:riseX .4s ease-out both}.drawX .cellsX b:nth-child(2){animation-delay:.08s}.drawX .cellsX b:nth-child(3){animation-delay:.16s}}
+.summaryF{padding:8px 10px;width:100%;background:var(--mint);border-radius:7px;text-align:center;overflow-wrap:anywhere}
+.helpF,.coachF{margin:8px 0;padding:9px 11px;background:var(--mint);border-radius:8px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.helpF summary,.profileF summary{cursor:pointer;font-weight:750}
+.helpF a,.coachF a,.profileF a{text-decoration:underline;font-weight:700}
+.helpF .termsP{margin:0;font-size:inherit}
+.helpF dd{margin:0 0 7px}
+#info:has(#focusF){width:min(900px,96vw);max-height:92dvh;overflow:auto}
+#info:has(#focusF)>button{position:sticky;top:0;z-index:3;background:var(--face);min-width:36px;min-height:36px}
+#focusF{padding:0}
+#focusF .drawX{overflow:auto;align-items:safe center;max-height:58dvh;justify-content:safe center}
+#focusF .drawX :is(b,small,td,th,p){font-size:inherit}
+#focusF .controlsA{position:sticky;bottom:0;background:var(--sheet);padding:6px 0}
+#focusF .litX{background:var(--green)}
+#inspectF,.traceX button,.traceX select,.profileF button,#focusF button{min-height:40px}
+#inspectF{width:100%;margin-bottom:8px}
+.traceX .gridX .drawX{overflow-wrap:anywhere}
+.traceX .gridX :is(label,select,button){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.traceX .flowX button{padding-inline:4px}
+.profileF{padding:16px;margin:16px 0;overflow-wrap:anywhere}
+.profileF label,.profileF form,.profileF p{display:block;margin:10px 0}
+.profileF input:not([type=checkbox]),#wordF{width:100%;max-width:100%;display:block;padding:10px;margin:8px 0;background:var(--face);color:var(--ink);border:1px solid var(--edge);border-radius:7px;font:inherit}
+.profileF input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.profileF #recoverF input[readonly]{font-size:14px}
+.profileF details{margin-block:14px}
+.offlineF{margin:12px 0}
+.offlineF p{margin:4px 0}
+@media(max-width:480px){
+ #info:has(#focusF){padding:12px}
+ .gridX .modelF .pathF{gap:2px}
+ .traceX .gridX .drawX{padding:9px}
+ .traceX .flowX button{font-size:12px}
+ .traceX :is(select,input),#wordF{font-size:16px}
+ .profileF{padding:12px}
+ header nav a{min-height:29px}
+}
+

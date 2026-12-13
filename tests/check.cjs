@@ -337,9 +337,11 @@ if(Number(process.versions.node.split('.')[0])>=24){
  require('node:child_process').execFileSync(process.execPath,['--test','tests/live.mjs','capstone/test.mjs','delivery/test.mjs','shopnest/test.mjs','examples/bookshop/test.mjs'],{stdio:'inherit'})
 }
 require('./industry.cjs')
+require('node:child_process').execFileSync(process.execPath,['tests/foundation.cjs'],{stdio:'inherit'})
 require('node:child_process').execFileSync(process.execPath,['tests/workspace.cjs'],{stdio:'inherit'})
 if(process.env.GITHUB_ACTIONS==='true'||process.env.CHROME_BIN){
  require('node:child_process').execFileSync(process.execPath,['tests/browser.cjs'],{stdio:'inherit'})
+ require('node:child_process').execFileSync(process.execPath,['tests/profiles.cjs'],{stdio:'inherit'})
  require('./motion.cjs')
 }
 

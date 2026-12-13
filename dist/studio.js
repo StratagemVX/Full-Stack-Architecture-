@@ -63,6 +63,7 @@ function testAnswer(i){
  if($('.vizFoot span'))$('.vizFoot span').textContent=[0,1,2].filter(k=>scores[l.id+k]).length+' / 3 checks'
   const feedback=n===2?good+' · '+l.rule+'.':l.why
  $('.quiz p').innerText=ok?'Correct. '+feedback+(n===2?' · '+assessments.status(l):''):'Try again. '+(n===0?l.meaning:n===2?l.rule:l.why)
+ if(page==='Learn')plan.coaching(l,ok)
  if(ok&&page==='Learn'){
   const goal=document.querySelectorAll('.goals>div')[n]
   if(goal){goal.classList.add('checked');goal.querySelector('i').innerHTML=icon('check',11)}
