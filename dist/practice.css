@@ -38,3 +38,11 @@
  #tabsL button,.phaseL button,#stepsL button{min-height:42px}
  .phaseL button{flex-basis:95px}
 }
+#routeL:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,22%) minmax(0,1fr);align-items:center;margin:18px 0 24px}
+#routeL b{background:var(--mint);border:1px solid var(--heavy);border-radius:10px;box-shadow:0 4px 0 var(--edge),0 5px 0 var(--heavy);padding:12px 6px;text-align:center;font-size:13px}
+#routeL b:last-child{background:var(--lav)}
+#routeL span{position:relative;height:2px;background:var(--heavy)}
+#routeL span:after{content:'';position:absolute;right:2px;top:-4px;width:8px;height:8px;border-top:2px solid var(--ink);border-right:2px solid var(--ink);transform:rotate(45deg)}
+#routeL i{position:absolute;left:calc(100% - 17px);top:-6px;width:14px;height:14px;background:var(--gold);border:2px solid var(--ink);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){#routeL i{animation:sendL .85s ease-in-out}@keyframes sendL{from{left:0}to{left:calc(100% - 17px)}}}
+#ticketL{border-left:3px solid var(--edge);padding:10px 14px;background:var(--page);border-radius:8px;margin:8px 0}

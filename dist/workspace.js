@@ -142,6 +142,7 @@ function bundle(p){
  const f=p.files
  for(const name of baseFiles)if(!Object.hasOwn(f,name))throw Error('Add '+name+' to export a runnable app.')
  const suite=tests(p),api=code(f),client=code(f,true),env=parse(f,'config.json')
+ if(p.lab>=0&&p.practice?.ticket)suite.push(...projectPractice.change(p.lab,p.practice.ticket).cases)
  const card=desk.checkedMarkup(f['card.html'])
  const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(p.name)+'</title><link rel="stylesheet" href="/style.css"><main><h1>'+esc(p.name)+'</h1><form><label>Value <input type="number" name="value" required value="'+(domains[p.lab]?.[3]??1)+'"></label><select aria-label="Practice role" name="role"><option>member</option><option>guest</option></select><button>Run</button></form>'+card.replace('{{result}}','<span id="reply" role="status">Ready</span>')+'</main><script type="module" src="/client.mjs"></script></html>'
  const files=Object.fromEntries(Object.entries(f).map(([name,body])=>['src/'+name,body]))
@@ -276,7 +277,7 @@ git status · git diff · git commit -m title · git log</pre>
  <h3>Saved database</h3><pre id="dbX"></pre><button id="resetX">Reset data from seed</button>
  <details id="checkpointL"><summary>Data checkpoint</summary><p>Save one copy of the current record before an experiment. A new checkpoint replaces the previous one. Included in project.json.</p><pre id="snapshotL"></pre><div class="controlsA"><button id="saveDataL">Save checkpoint</button><button id="restoreDataL">Restore checkpoint</button></div></details>
  <details id="reviewL"><summary>Release checks · client to database</summary><p>Use at least two tests of your own. Check your client, handler, data and rendered text together on isolated records. New cases are generated locally and can be inspected after a run. These are practice checks.</p>
- <button class="goA" id="qualityRunL">Check this revision</button><div id="qualityL" aria-live="polite"></div></details>
+ <div id="ticketL"><button>Reveal a change request</button><p>Try this after passing the first release. It adds five checks to this project.</p></div><button class="goA" id="qualityRunL">Check this revision</button><div id="qualityL" aria-live="polite"></div></details>
  <details id="operateL"><summary>Run locally · SQLite, Git and GitHub</summary><pre></pre></details>
  <div id="traceX"></div><div id="reportX" aria-live="polite"></div></section></div>`
  const select=q('#filesX'),editor=q('.sourceX textarea'),mirror=q('.sourceX pre'),value=q('#valueX input'),role=q('#roleX'),alert=q('#alertX'),log=q('#consoleX'),req=q('#reqX'),report=q('#reportX')
@@ -372,7 +373,7 @@ git status · git diff · git commit -m title · git log</pre>
  }
  function lock(flag){
   busy=flag
-  for(const el of root.querySelectorAll('#tabsL button,#manageL button,#checkpointL button,#useL,#qualityRunL,form input,form button,#runX,#testX,#sendX,#initX,#resetX,#valueX input,#roleX,#reqX,#filesX,#delX,#depsX button,#suggestX button,#historyX button,#zipX,#removeX'))el.disabled=flag
+  for(const el of root.querySelectorAll('#tabsL button,#manageL button, #checkpointL button,#ticketL button,#useL,#qualityRunL,form input,form button,#runX,#testX,#sendX,#initX,#resetX,#valueX input,#roleX,#reqX,#filesX,#delX,#depsX button,#suggestX button,#historyX button,#zipX,#removeX'))el.disabled=flag
   editor.disabled=flag||!active;q('#cancelX').disabled=!flag
   if(!flag)tools.backupView()
   if(!flag&&!active)select.disabled=q('#delX').disabled=true
@@ -394,6 +395,15 @@ git status · git diff · git commit -m title · git log</pre>
   if(!current())return
   const passed=results.filter((v,n)=>matches(rows[n],v)).length
   mark('Regression tests',passed===rows.length,passed+' / '+rows.length+' passed. Run tests to inspect individual differences.')
+  const change=lab&&p.practice.ticket?projectPractice.change(p.lab,p.practice.ticket):null
+  if(change){
+   const updated=await evaluate(src,change.cases.map(t=>({req:t.req,seed:t.seed,env})))
+   if(!current())return
+   const first=change.cases.findIndex((t,n)=>!matches(t,updated[n]))
+   const field=['preview','paused','expected'][p.practice.ticket-1]
+   const own=custom.some(t=>Object.hasOwn(t.req.body||{},field))
+   mark(change.title,first===-1&&own,first!==-1?'Check this change request.\n'+json({expected:change.cases[first],actual:updated[first]}):own?'All five change cases passed.':'Add a test that uses '+field+' in req.body.')
+  }
   const sample=lab?projectPractice.holdouts(p.lab,crypto.getRandomValues(new Uint8Array(1))[0]%9):[]
   const extra=lab?await evaluate(src,sample.map(t=>({req:t.req,seed:t.seed,env}))):[]
   if(!current())return
@@ -434,7 +444,7 @@ git status · git diff · git commit -m title · git log</pre>
   mark('Markup precheck',!!template.content.querySelector('h1,h2,h3')&&controls.every(b=>b.textContent.trim()),'Use a heading and name every button. Check contrast, keyboard order and announcements manually.')
   const elapsed=Math.round(performance.now()-started),total=outcomes.filter(o=>o[1]).length
   box.innerHTML='<h3>'+total+' / '+outcomes.length+' checks passed</h3><p>'+covered+' / '+distinct.size+' expected statuses represented in your tests · '+elapsed+' ms including worker startup. This measures exercise coverage and elapsed time, not source coverage or server latency.</p>'+outcomes.map(([title,ok,hint])=>'<details '+(ok?'':'open')+'><summary>'+(ok?'✓ ':'Retry · ')+title+'</summary><pre>'+esc(hint)+'</pre></details>').join('')
-  const evidence={project:p.name,mode:p.goal?'Assignment':lab?'Demo':'Independent',checks:outcomes,elapsed,coverage:{covered,total:distinct.size},timestamp:new Date().toISOString()}
+  const evidence={project:p.name,requirements:lab?.[7],change:change?.task,projectNotes:lab?projectPractice.stages(p.lab).map(([stage],n)=>({stage,note:p.practice.notes[n]||''})):[], mode:p.goal?'Assignment':lab?'Demo':'Independent',checks:outcomes,elapsed,coverage:{covered,total:distinct.size},timestamp:new Date().toISOString()}
   if(crypto.subtle)evidence.revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(f)))),v=>v.toString(16).padStart(2,'0')).join('')
   if(!current())return
   const b=document.createElement('button')

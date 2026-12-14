@@ -60,7 +60,9 @@ async function serve(){
  let query,stream
  const server=createServer(async(req,res)=>{
   const send=(code,payload)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(payload))}
-  const url=new URL(req.url,'http://127.0.0.1'),path=url.pathname,get=req.method==='GET'
+  let url
+  try{url=new URL(req.url,'http://127.0.0.1')}catch{return send(400,{error:'Invalid path'})}
+  const path=url.pathname,get=req.method==='GET'
   if(get&&assets.has(path)){
    const [file,type]=assets.get(path)
    res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"})
@@ -184,6 +186,119 @@ async function hookDrill(){
  }finally{server.close()}
 }
 
+// Use only throwaway repositories and a filesystem remote for the collaboration drill.
+// Optional real-browser test of the exported app. Use a separate working directory and database.
+async function browserTest(){
+ const root=mkdtempSync(join(tmpdir(),'classroom-ui-'))
+ for(const file of ['src/seed.json','client.mjs','index.html','src/style.css']){
+  const dest=join(root,file)
+  mkdirSync(dirname(dest),{recursive:true})
+  copyFileSync(file,dest)
+ }
+ const app=spawn(process.execPath,[join(process.cwd(),'server.mjs')],{cwd:root,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
+ let driver,session
+ try{
+  // Only fixture files are needed by the server, which must not touch the learner database.
+  const event=await Promise.race([once(app.stdout,'data'),once(app,'exit').then(()=>{throw Error('Local server stopped')})])
+  const url=String(event[0]).trim().split(' ')[1]
+  const port=await new Promise(resolve=>{
+   const probe=createServer()
+   probe.listen(0,'127.0.0.1',()=>{const port=probe.address().port;probe.close(()=>resolve(port))})
+  })
+  driver=spawn('chromedriver',['--port='+port],{stdio:'ignore'})
+  driver.on('error',()=>{})
+  const api='http://127.0.0.1:'+port+'/'
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  const send=async(path,data,method='POST')=>{
+   const result=await fetch(api+path,{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
+   const {value}=await result.json()
+   if(!result.ok)throw Error(value.message)
+   return value
+  }
+  let started=false
+  for(let n=0;n<40;n++){
+   try{if((await send('status',undefined,'GET')).ready){started=true;break}}catch{}
+   await wait(100)
+  }
+  if(!started)throw Error('Install matching Chrome and chromedriver on PATH first.')
+  session=(await send('session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{args:['--headless','--disable-gpu']}}}})).sessionId
+  const act=(path,args)=>send('session/'+session+'/'+path,args)
+  const run=script=>act('execute/sync',{script,args:[]})
+  await act('window/rect',{width:520,height:800})
+  await act('url',{url})
+  const controls=await run(`return [...document.querySelectorAll('form input,form select,form button')].map(c=>Boolean(c.labels?.length || c.getAttribute('aria-label') || c.innerText.trim()))`)
+  assert.deepEqual(controls,[true,true,true])
+  assert.equal(await run('return document.documentElement.scrollWidth<=innerWidth'),true,'Page overflows this screen')
+  assert.equal(await run('return document.querySelector("#reply").getAttribute("role")'),'status')
+  const before=await (await fetch(url+'v1/state')).json()
+  const t=performance.now()
+  await run('document.querySelector("form button").click()')
+  let response
+  for(let n=0;n<60;n++){
+   response=await run('return document.querySelector("#reply").textContent')
+   if(response!=='Ready')break
+   await wait(100)
+  }
+  const elapsed=Math.round(performance.now()-t)
+  assert(response&&response!=='Ready'&&response!=='Check the client and API.','No user-visible reply')
+  const after=await (await fetch(url+'v1/state')).json()
+  assert.equal(after.revision,before.revision+1,'Choose a successful default form input for this smoke test.')
+  console.log('Browser form, names, width, status region and persisted write passed',response,elapsed+' ms including WebDriver polling')
+  await send('session/'+session,undefined,'DELETE')
+ }finally{
+  driver?.kill()
+  if(app.exitCode===null){const closed=once(app,'exit');app.kill();await closed}
+  rmSync(root,{recursive:true,force:true,maxRetries:3})
+ }
+}
+
+function gitDrill(){
+ const root=mkdtempSync(join(tmpdir(),'practice-git-'))
+ const remote=join(root,'team.git'),author=join(root,'author'),reviewer=join(root,'reviewer')
+ const git=(cwd,...args)=>{
+  console.log('git',args.join(' '))
+  const result=spawnSync('git',['-c','user.name=Practice learner','-c','user.email=learner@localhost','-c','commit.gpgsign=false','-c','tag.gpgSign=false','-c','core.hooksPath='+join(root,'no-hooks'),...args],{cwd,encoding:'utf8',env:{...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(root,'empty-config'),GIT_ALLOW_PROTOCOL:'file'}})
+  if(result.status!==0)throw Error(result.stderr||result.stdout||'Git unavailable')
+  if(result.stdout)console.log(result.stdout.trim())
+  return result.stdout.trim()
+ }
+ try{
+  git(root,'init','--bare','-b','main',remote)
+  git(root,'clone',remote,author)
+  const save=(where,text,title)=>{
+   writeFileSync(join(where,'request.txt'),text+'\n')
+   git(where,'add','request.txt');git(where,'commit','-m',title)
+  }
+  save(author,'Save a request','Define the first request')
+  git(author,'push','-u','origin','main')
+  git(root,'clone',remote,reviewer)
+  git(author,'switch','-c','feature')
+  save(author,'Save a request with a receipt','Add a receipt')
+  git(author,'push','-u','origin','feature')
+  save(reviewer,'Save a request with a revision','Require a revision')
+  git(reviewer,'push','origin','main')
+  const before=git(author,'rev-parse','HEAD')
+  git(author,'fetch','origin')
+  assert.equal(git(author,'rev-parse','HEAD'),before)
+  console.log('Fetch moved the tracking reference. The working file did not change.')
+  try{git(author,'merge','origin/main')}catch(e){
+   if(!git(author,'ls-files','-u'))throw e
+   console.log(readFileSync(join(author,'request.txt'),'utf8'))
+  }
+  assert.match(readFileSync(join(author,'request.txt'),'utf8'),/<<<<<<< HEAD/)
+  save(author,'Save a request with a revision and a receipt','Preserve both requirements')
+  git(author,'push','origin','feature')
+  git(reviewer,'fetch','origin')
+  git(reviewer,'diff','main..origin/feature')
+  git(reviewer,'merge','--ff-only','origin/feature')
+  git(reviewer,'push','origin','main')
+  git(author,'switch','main');git(author,'pull','--ff-only','origin','main')
+  git(author,'tag','v0.1.0');git(author,'log','--graph','--oneline','--all')
+  assert.match(git(author,'show','v0.1.0:request.txt'),/revision and a receipt/)
+  console.log('Both clones agree. Removing the disposable practice repositories.')
+ }finally{rmSync(root,{recursive:true,force:true})}
+}
+
 function openapi(name,example){
  const response=description=>({description})
  const read=summary=>({get:{summary,responses:{200:response('JSON result'),429:response('Wait and retry')}}})
@@ -219,7 +334,7 @@ Use Node 24 and a disposable folder. Review files, helpers and configuration fir
 ## Start with evidence
 
 1. Run **node --test test.mjs database.test.mjs**. The first file exercises your handler. The second checks the storage adapter using an isolated counter with two competing writes. Exactly one commits. A failure inside the event insert must roll back the update.
-2. Run **node server.mjs** and open http://127.0.0.1:3142/ . Submit a value. Look in the browser Network panel for POST /rpc. This transports the method and path chosen by your client. Compare /v1/state and /v2/state. Only the second wraps the record in data.
+2. For source coverage, run **node --experimental-test-coverage --test test.mjs database.test.mjs**. Inspect missed branches in service.mjs. A covered line may still have the wrong result. Run **node server.mjs** and open http://127.0.0.1:3142/ . Submit a value. Look in the browser Network panel for POST /rpc. This transports the method and path chosen by your client. Compare /v1/state and /v2/state. Only the second wraps the record in data.
 3. Use the example in openapi.json with a client of your choice. Send a successful request with Idempotency-Key set to trial-1. Repeat it unchanged. Check replayed and confirm there is one event. Change the body with the same key and expect 409. With a new key and an old X-Revision expect 412. The key is scoped to this single local store and the exact serialized request.
 4. Compare /v1/events?after=0&sort=desc&limit=2 with the same URL plus &offset=2. The window allows 30 API requests per local address every 10 seconds and resets on restart. Respect Retry-After. Offset pages can shift with new writes. For ascending order advance after to the last seen ID.
 5. Stop the service, restart and check that the revision survived. Stop again before maintenance. Run **node database.mjs**. Trace the store primary key through events.owner and receipts.event. Migration 1 adds revisions and tables to the original database. Compare the forced scan and index plans. A plan alone does not measure speed.
@@ -228,11 +343,17 @@ Use Node 24 and a disposable folder. Review files, helpers and configuration fir
 8. Optional on a disposable local Redis instance with redis-cli on PATH, run **node database.mjs redis**. Read the revision with a 15 second expiry, invalidate only the generated key and fall back to SQLite. Never point this exercise at a shared database.
 9. Optional network install after reviewing packages, run **npm install --ignore-scripts graphql@16 ws@8**. Start **node server.mjs --protocols**. Run **node protocols.mjs** in a second terminal. It sends a real GraphQL selection and reads the first WebSocket message. Keep it open and submit an accepted change in the app within 60 seconds to receive the next revision. Reconnect by reading /v1/state. Events are hints and can be missed.
 
+## Browser check
+
+With Chrome and a matching chromedriver on PATH, run **node browser.test.mjs**. It launches the local server on a temporary database, submits the default input and checks one persisted write. Choose a valid default value in index.html first. The check also inspects layout, control names and a status region. Test keyboard and screen reader behavior separately. The timing includes browser automation. Run several times for a baseline before drawing conclusions.
+
 ## Git and GitHub lab
+
+First run **node git-lab.mjs** with Git installed. Watch two temporary clones exchange commits through a local remote. Compare fetch and pull, inspect a conflict and see both requirements survive the merge. Temporary repositories are removed when the exercise finishes. No GitHub connection is needed.
 
 Work only in a new practice repository you own. No commands below run automatically. Check the staged diff for personal data before publishing. Do not store secrets. Keep project.json, databases and local history private. Use a private, empty GitHub repository and review Actions usage limits first.
 
-1. Initialize with **git init -b main**. Stage reviewed source and generated files with **git add src index.html service.mjs server.mjs client.mjs store.mjs test.mjs database.test.mjs database.mjs webhook.mjs protocols.mjs openapi.json README.md OPERATE.md .gitignore**. Inspect **git diff --cached** and **git status**. Run **git commit -m "Build first working slice"**.
+1. Initialize with **git init -b main**. Stage reviewed source and generated files with **git add src index.html service.mjs server.mjs client.mjs store.mjs test.mjs database.test.mjs database.mjs browser.test.mjs git-lab.mjs webhook.mjs protocols.mjs openapi.json README.md OPERATE.md .gitignore**. Inspect **git diff --cached** and **git status**. Run **git commit -m "Build first working slice"**.
 2. Add your own remote using **git remote add origin YOUR_REPOSITORY_URL**. Check **git remote -v**, then **git push -u origin main**. Compare the commit ID on both sides. If history.fi exists, practice importing it in a separate empty repository as described in README.md.
 3. Open a GitHub issue describing a failing case and the expected result. Use **git switch -c fix/edge**. Add a regression test in test.mjs. Watch it fail. Fix service.mjs and its source in src/api.js. Rerun the suite. Re-exporting from the browser regenerates modules, so preserve source changes there too.
 4. Inspect ci.yml.example before copying it to .github/workflows/check.yml. Stage only reviewed paths, commit, push the branch and open a pull request referencing the issue. Ask a peer to challenge a boundary. Inspect the Actions log and fix failures before merging.
@@ -255,6 +376,8 @@ socket.onmessage=e=>console.log('Received',e.data)
 const timeout=setTimeout(()=>socket.close(),60000)
 socket.onclose=()=>clearTimeout(timeout)
 `,
+ 'browser.test.mjs':"import {spawn} from 'node:child_process'\nimport {mkdtempSync,rmSync,mkdirSync,copyFileSync} from 'node:fs'\nimport {join,dirname} from 'node:path'\nimport {tmpdir} from 'node:os'\nimport {once} from 'node:events'\nimport {createServer} from 'node:http'\nimport assert from 'node:assert/strict'\nawait ("+browserTest.toString()+")()\n",
+ 'git-lab.mjs':"import {spawnSync} from 'node:child_process'\nimport {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs'\nimport {join} from 'node:path'\nimport {tmpdir} from 'node:os'\nimport assert from 'node:assert/strict'\n("+gitDrill.toString()+")()\n",
  'openapi.json':JSON.stringify(openapi(name,example),null,2),
  'ci.yml.example':workflow,'OPERATE.md':guide,'.gitignore':'*.sqlite*\nproject.json\nhistory.fi\nnode_modules/\n.env*\n'}
 }

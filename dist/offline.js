@@ -1,5 +1,5 @@
 // Only the public course assets are eligible. Never cache API calls or learner data.
-const cacheName='course-static-23d89b92a889'
+const cacheName='course-static-e6947dff2654'
 const files=/*assets*/["/", "/JetBrains-LICENSE.txt", "/Lucide-LICENSE.txt", "/app.js", "/architecture.css", "/architecture.js", "/assessment.js", "/atlas.js", "/build.css", "/build.js", "/course.js", "/desk.js", "/experiments.js", "/fieldwork.js", "/guide.html", "/icons.js", "/independent.js", "/index.html", "/industry.css", "/industry.js", "/journeys.js", "/lab.css", "/models.js", "/mono.woff2", "/oncall.js", "/pathway.js", "/plan.css", "/plan.js", "/practice.css", "/practice.js", "/preferences.js", "/primer.css", "/primer.js", "/repair.css", "/repair.js", "/runner.js", "/service-kit.js", "/shopnest.zip", "/simulations.js", "/site.css", "/stack.svg", "/stage.js", "/storage.js", "/studio.js", "/visuals.js", "/workshop.css", "/workshop.js", "/workspace.js"]/*end*/
 const allowed=new Set(files.map(path=>new URL(path,self.location.origin).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{

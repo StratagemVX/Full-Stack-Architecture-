@@ -3,6 +3,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const {once}=require('node:events')
 const {pathToFileURL}=require('node:url')
 async function check(){
+ const protocols=process.env.TEST_PROTOCOLS==='1'||process.env.GITHUB_ACTIONS==='true'
  const ctx=vm.createContext({TextEncoder,URLSearchParams,document:{addEventListener(){}},window:{addEventListener(){}},matchMedia:()=>({matches:false})})
  for(const [,name] of fs.readFileSync('dist/index.html','utf8').matchAll(/<script src="(.+?)"/g))vm.runInContext(fs.readFileSync('dist/'+name,'utf8').replace(/^navigate\(\)$/m,''),ctx,{filename:name})
  const {workspace:w,projectPractice:l,journeys}=vm.runInContext('({workspace,projectPractice,journeys})',ctx)
@@ -18,6 +19,14 @@ async function check(){
    for(const [title,why,task,action] of stages){
     assert(title&&why&&task&&action&&!/undefined|NaN/.test(why+task))
     if(action.startsWith('#'))assert(journeys[i].steps[Number(action.split('/').pop())-1],action)
+   }
+   for(const n of [1,2,3]){
+    const change=l.change(i,n)
+    assert.equal(change.cases.length,5)
+    assert.equal(change.cases[2].status,403)
+    assert.equal(change.cases[3].status,404)
+    assert.equal(change.cases[0].status,[200,503,412][n-1])
+    assert.deepEqual(change.cases[0].seed,change.cases[0].after)
    }
    const cases=l.scenarios(w.domains[i])
    assert.equal(cases.length,9)
@@ -35,8 +44,11 @@ async function check(){
   console.log('Passed 740 project stages, 333 scenario defaults, 1,332 extra handler cases and 37 API specifications')
   if(+process.versions.node.split('.')[0]<24)return
   for(const file of fs.readdirSync(temp).filter(n=>n.endsWith('.mjs')))node('--check',file)
+  assert.match(node('git-lab.mjs'),/Both clones agree/)
   assert.match(node('database.test.mjs'),/Verified concurrent/)
   assert.match(node('webhook.mjs'),/attempt 2 200 unique effects 1/)
+  if(process.env.GITHUB_ACTIONS==='true'||process.env.TEST_EXPORT_UI)assert.match(node('browser.test.mjs'),/persisted write passed/)
+  if(protocols)cp.execFileSync('npm',['install','--prefix',temp,'--ignore-scripts','--no-fund','--no-audit','graphql@16','ws@8'],{cwd:temp,timeout:45000})
   const {DatabaseSync}=require('node:sqlite')
   const original=new DatabaseSync(path.join(temp,'practice.sqlite'))
   original.exec(`CREATE TABLE store(id INTEGER PRIMARY KEY,value TEXT NOT NULL);INSERT INTO store VALUES(1,'{"stock":8}')`)
@@ -45,7 +57,7 @@ async function check(){
   const store=lab.openStore(path.join(temp,'practice.sqlite'),{stock:0})
   assert.equal(store.current().state.stock,8);store.db.close()
   const start=async()=>{
-   child=cp.spawn(process.execPath,['server.mjs',...(process.env.TEST_PROTOCOLS?['--protocols']:[])],{cwd:temp,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
+   child=cp.spawn(process.execPath,['server.mjs',...(protocols?['--protocols']:[])],{cwd:temp,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
    const data=await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Server closed')})])
    return String(data[0]).trim().split(' ')[1]
   }
@@ -54,7 +66,7 @@ async function check(){
   const get=async path=>(await fetch(url+path)).json()
   const post=(key,value,rev)=>fetch(url+'rpc',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key,...(rev===undefined?{}:{'X-Revision':String(rev)})},body:JSON.stringify(w.compute(0,value).req)})
   let stream
-  if(process.env.TEST_PROTOCOLS){
+  if(protocols){
    const data=await (await fetch(url+'graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'{ revision events { id status } }'})})).json()
    assert.equal(data.data.revision,0)
    stream=new WebSocket(url.replace('http','ws')+'events')
@@ -62,7 +74,7 @@ async function check(){
   }
   const event=stream&&once(stream,'message')
   assert.equal((await (await post('A',3)).json()).body,5)
-  if(event){assert.equal(JSON.parse((await event)[0].data).revision,1);stream.close()}
+  if(event){assert.equal(JSON.parse((await event)[0].data).revision,1);stream.close();console.log('GraphQL and WebSocket delivery verified')}
   assert.equal((await (await post('A',3)).json()).replayed,true)
   assert.equal((await post('A',2)).status,409)
   assert.equal((await post('B',1,0)).status,412)

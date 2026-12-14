@@ -8,6 +8,34 @@ Follow a browser click through a frontend, a gateway, application services and s
 
 Maintained by **@the.suryaputraa**. This repository contains the browser application, course content, interactive exercises, local assets and tests. Open the [live course](https://full-stack-architecture.vercel.app) to play the animations.
 
+## Level 2 · Build and maintain a project
+
+[Choose a project](https://full-stack-architecture.vercel.app/#/workspace) · [Follow an order](https://full-stack-architecture.vercel.app/#/workspace/demo0) · [Implement delivery updates](https://full-stack-architecture.vercel.app/#/workspace/task1)
+
+Choose **Explore app** for a working example, **Independent brief** for a missing handler or **Start from zero** for the same assignment with no source files. Each of the 37 projects gives you a 20-stage guide. The walkthrough shows the larger product. The code exercise implements one operation from it.
+
+| Stages | Practice | What to keep |
+|---|---|---|
+| 01–04 · Define | Describe the user, compare two outcomes, draw the boundary and identify records | Acceptance test and data constraints |
+| 05–08 · Build | Design the card, create a request, check the simulated role and implement the write | Working client and handler |
+| 09–12 · Verify | Test a boundary, follow both responses, compare concurrent writes and diagnose a failure | Original input, observed state and a regression case |
+| 13–16 · Ship | Check the revision, review a diff and run the exported server | Check report, reviewed source and release notes |
+| 17–20 · Maintain | Monitor, restore data, evolve the contract and explain a change | Project notes and an independent demonstration |
+
+### First independent run
+
+1. Open **Level 2** in the workspace. Choose a stage for its action and evidence prompt. Notes count written responses only. Download them before switching devices.
+2. Select **Create missing files** to get the expected paths. Implement the signatures in **How to build and run an app**. Set your seed and reset data. Search across files, switch tabs, rename helpers and edit fictional settings. Renaming a listed helper also updates `dependencies.json`.
+3. Run the app. Inspect the request timeline and compare a write with a refusal. Save a **Data checkpoint** before changing records. Use the practice terminal to save source snapshots separately. Arrow keys revisit commands. Type `help` for the supported commands.
+4. Use **API lab** for local, editable exercises in paging, versions, GraphQL selection, WebSocket sequence gaps, webhook retries, idempotency, competing writes, rate limits and cache invalidation. Play or step through the states. Inspect the OpenAPI contract for the exported service.
+5. Open **Release checks** and add two distinct tests. This runs the test suite, additional cases, client contracts, the card rendering path and a basic markup check. The cases vary locally and are inspectable. The coverage count measures represented HTTP statuses. For source coverage follow `OPERATE.md`. Check keyboard use and screen readers manually.
+6. Select **Reveal a change request** after the first release. This adds five cases to the release checks and the ZIP suite. Preserve existing behavior, add your own regression test and rerun. The report includes a source digest when available, self-reported notes and case output. Review it before sharing. Automated checks cannot verify authorship or judge design decisions.
+7. Export the ZIP. Read `OPERATE.md` before running anything. Use `node git-lab.mjs` for real commits, a local remote, conflicting changes and a merge in disposable repositories. Follow the separate steps for issues, pull requests, Actions and releases on a practice repository you control. The course does not connect your GitHub account. The workflow example stays inactive until you review and install it.
+
+The editor and browser scenarios store work locally. Source, snapshots, notes, data and configuration travel in project exports. Use fake inputs. No workspace runs a public production database or a general shell. The exported app uses a loopback HTTP server, a persistent SQLite file and simulated roles. Optional Redis, GraphQL and WebSocket exercises require the local services or packages listed in the operating guide.
+
+
+
 ## Level 3 · Production engineering
 
 [Open the track](https://full-stack-architecture.vercel.app/#/industry) · [Local operating guide](examples/bookshop/OPERATE.md) · [Prepare a capstone](https://full-stack-architecture.vercel.app/#/industry/portfolio)
@@ -57,11 +85,11 @@ Every project has a working demo and a separate assignment with a stub handler. 
 Extract the ZIP and use Node.js 24 in its directory.
 
 ```sh
-node --test test.mjs
+node --test test.mjs database.test.mjs
 node server.mjs
 ```
 
-Open [the local app](http://127.0.0.1:3142/). The HTTP server accepts JSON at `POST /rpc` and uses SQLite on disk. The initial document comes from the seed. The saved browser state stays in project.json for reimport. Test one write, restart the server, then confirm the next request sees the saved record. These teaching projects use simulated access control, one JSON document and local-only hosting. Keep real credentials and personal data out of projects and exports.
+Open [the local app](http://127.0.0.1:3142/). The server accepts JSON at `POST /rpc` and persists records in SQLite. The `store`, `events` and `receipts` tables link writes to revisions and retry keys. Inspect `/v1/state`, `/v2/state` and `/v1/events?sort=desc&limit=2`. See `openapi.json` for the API description. The initial document comes from the seed. The saved browser state stays in project.json for reimport. Test one write, restart the server, then confirm the next request sees the saved record. These teaching projects use simulated access control, a JSON business record with a relational journal and local-only hosting. Keep real credentials and personal data out of projects and exports.
 
 To import an exported history into an empty Git repository, run `git fast-import < history.fi` followed by `git switch course` in a compatible shell. History contains only explicit snapshots, with a local learner identity.
 

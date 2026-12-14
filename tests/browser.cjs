@@ -204,11 +204,25 @@ async function probe(){
   assert(q('#practiceL textarea').value==='Test the stock rule','stage notes retained')
   q('#protocolL').open=true;q('#sendL').click();q('#forwardL').click()
   assert(q('#resultL').textContent.includes('Filter'),'API playback')
+  const scenarios=q('#protocolL select')
+  for(let i=0;i<9;i++){
+   scenarios.selectedIndex=i;scenarios.onchange()
+   q('#sendL').click()
+   const n=q('#stepsL').children.length
+   assert(n>=3&&n<=10,'scenario '+i)
+   for(let j=1;j<n;j++)q('#forwardL').click()
+   if(!q('#forwardL').disabled||q('#routeL').hidden||q('#routeL').textContent.includes('undefined'))throw Error('Incorrect final frame '+i)
+   q('#backL').click()
+  }
   q('#checkpointL').open=true;q('#saveDataL').click()
   assert(JSON.parse(q('#snapshotL').textContent).stock===5,'data checkpoint saved')
   q('#reviewL').open=true
   await runApp('#qualityRunL')
   assert(q('#qualityL h3')?.textContent.includes('8 / 8'),'release checks '+q('#qualityL').textContent.slice(0,500))
+  q('#ticketL button').click()
+  assert(q('#ticketL h3')&&!q('#qualityL h3'),'change invalidates old results')
+  await runApp('#qualityRunL')
+  assert(q('#qualityL h3')?.textContent.includes('8 / 9'),'unchanged handler fails change request')
   q('#cmdX input').value='git commit -m check'
   q('#cmdX').requestSubmit()
   assert(read('workspaces',{}).demo0.history.length===1,'local commit retained')

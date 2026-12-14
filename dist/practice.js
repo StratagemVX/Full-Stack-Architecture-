@@ -34,7 +34,7 @@ function stages(i){
 }
 function valid(v){
  if(v===undefined)return true
- return v&&typeof v==='object'&&!Array.isArray(v)&&Number.isInteger(v.at)&&v.at>=0&&v.at<20&&Array.isArray(v.notes)&&v.notes.length<=20&&v.notes.every(x=>typeof x==='string'&&x.length<=600)&&(!v.snapshot||typeof v.snapshot==='object'&&!Array.isArray(v.snapshot)&&JSON.stringify(v.snapshot,null,2).length<8000)
+ return v&&(!Object.hasOwn(v,'ticket')||[1,2,3].includes(v.ticket))&&typeof v==='object'&&!Array.isArray(v)&&Number.isInteger(v.at)&&v.at>=0&&v.at<20&&Array.isArray(v.notes)&&v.notes.length<=20&&v.notes.every(x=>typeof x==='string'&&x.length<=600)&&(!v.snapshot||typeof v.snapshot==='object'&&!Array.isArray(v.snapshot)&&JSON.stringify(v.snapshot,null,2).length<8000)
 }
 function holdouts(i,offset=0){
  const [,s,,a,b]=workspace.domains[i]
@@ -42,6 +42,29 @@ function holdouts(i,offset=0){
  const wrong=row(a)
  wrong.req.path+='/other';wrong.status=404;wrong.after={...wrong.seed};delete wrong.body
  return [wrong,row(-1-offset),row(String(a)),row(0.5),row(null),row(a,s+2+offset),row(b,s+3),row(a,0),row(b+1),row(Math.max(1,a-1)),row(1+offset,s+5),row(999+offset)]
+}
+function change(i,ticket){
+ const [key,s,,a,b]=workspace.domains[i]
+ const choices=[
+  ['Preview a change','When req.body.preview is true, return the same successful result without changing '+key+'. Invalid and denied requests must still fail.'],
+  ['Pause writes','When req.body.paused is true, return 503 after checking member access and the route. Leave '+key+' unchanged.'],
+  ['Check for stale data','If req.body.expected is present and differs from the current '+key+', return 412 before applying the business rule. Check access and route first.']
+ ]
+ const cases=[workspace.compute(i,a),workspace.compute(i,b),workspace.compute(i,a,'guest'),workspace.compute(i,a,'member','GET'),workspace.compute(i,a)]
+ for(const [index,t] of cases.entries()){
+  if(ticket===1){
+   t.req.body.preview=true
+   t.after={...t.seed}
+  }else if(ticket===2){
+   t.req.body.paused=true
+   if(index===4){t.req.body.paused=false;continue}
+   if(![403,404].includes(t.status)){t.status=503;t.after={...t.seed};delete t.body}
+  }else{
+   t.req.body.expected=index===4?s:s+1
+   if(![403,404].includes(t.status)&&index!==4){t.status=412;t.after={...t.seed};delete t.body}
+  }
+ }
+ return {title:choices[ticket-1][0],task:choices[ticket-1][1],cases}
 }
 function mount(ctx){
  const {p,q,choose,guard,storeNow,list,active,invalidate,msg,dbView,download}=ctx
@@ -160,6 +183,7 @@ function mount(ctx){
    q('#countL').textContent=state.notes.filter(s=>s.trim()).length+' / 20 notes'
    host.querySelector('select').options[index].textContent=pad(index+1)+' · '+title+(field.value.trim()?' ✓':'')
    q('#answersL').replaceChildren()
+   q('#qualityL').replaceChildren()
   }
   q('#prevL').onclick=()=>jump(index-1)
   const summary=()=>guide.map(([name,,,],n)=>pad(n+1)+' · '+name+'\n'+(state.notes[n]?.trim()||'No evidence yet')).join('\n\n')
@@ -173,6 +197,19 @@ function mount(ctx){
   })
  }
  pathView()
+ if(lab&&!Object.keys(p.files).length)q('#pathL').open=true
+ const ticket=q('#ticketL')
+ if(lab){
+  const show=()=>{
+   const data=change(i,state.ticket)
+   ticket.innerHTML='<h3>'+esc(data.title)+'</h3><p>'+esc(data.task)+'</p><p>Preserve all original cases. Add a regression test in tests.json and explain the change in stage 20. Then run the checks again.</p>'
+  }
+  if(state.ticket)show()
+  else ticket.querySelector('button').onclick=guard(()=>{
+   state.ticket=1+crypto.getRandomValues(new Uint8Array(1))[0]%3
+   storeNow();show();update()
+  })
+ }else ticket.remove()
  protocols(q,lab,p)
  return {switched,restore,update,backupView}
 }
@@ -245,11 +282,41 @@ function protocols(q,lab,p){
  <select aria-label="API scenario">${cases.map(([name])=>'<option>'+esc(name)+'</option>').join('')}</select>
  <p class="promptL"></p><textarea aria-label="Scenario input JSON" rows="4" maxlength="600"></textarea>
  <div class="controlsA"><button id="sendL" class="goA">Run scenario</button><button id="sampleL">Reset input</button></div>
- <div id="stepsL" aria-label="Request timeline"></div><div class="controlsA"><button id="backL">← Back</button><button id="forwardL">Next step →</button></div>
+ <div id="routeL" hidden></div><div id="stepsL" aria-label="Request timeline"></div><div class="controlsA"><button id="playL">Play</button><button id="backL">← Back</button><button id="forwardL">Next step →</button></div>
  <pre id="resultL" role="status"></pre><details><summary>Inspect OpenAPI contract</summary><pre></pre></details>`
  const menu=area.querySelector('select'),text=area.querySelector('textarea'),out=q('#resultL')
- let at=0,frames=[]
- function paint(){
+ // Each step names the two participants in the operation being explained.
+ function transfer(){
+  const [event,detail]=frames[at]
+  switch(menu.selectedIndex){
+   case 0:return [['Browser','Events API'],['API','Index'],['Index','API'],['API','Browser']][at]
+   case 1:return [['Browser','Service'],['SQLite','Service'],['Service','Browser'],['Browser','Screen']][at]
+   case 2:return event==='Validation'?['Schema','Client']:[['Client','GraphQL'],['Query','Schema'],['Resolver','Store'],['GraphQL','Client']][at]
+   case 3:return event==='Upgrade'?['Browser','Server']:event==='Screen'?['Client','Screen']:String(detail).includes('Gap')?['Client','State API']:['Server','Client']
+   case 4:return event==='Producer'?['App','Outbox']:event==='No reply'?['Timer','Retry policy']:at%2?['Sender','Receiver']:['Receiver','Sender']
+   case 5:return [['Client','Handler'],['Handler','SQLite'],['Client','Handler'],['Handler','Client'],['SQLite','Inspector']][at]
+   case 6:return [['Store','Readers'],['Writer A','Store'],['Store','Writer B'],['Writer B','Read API']][at]
+   case 7:return [['Browser','Gateway'],['Gateway','Limiter'],['Gateway','Browser']][at]
+   case 8:return [['Service','Redis'],['Writer','SQLite'],['Service','Cache policy'],[event==='Miss'?'SQLite':'Redis','Client']][at]
+  }
+ }
+ let at=0,frames=[],timer
+ const stop=()=>{clearTimeout(timer);timer=0;q('#playL').textContent='Play'}
+ function animate(){
+  if(!area.isConnected||!area.open){clearTimeout(timer);timer=0;return}
+  if(at===frames.length-1){stop();return}
+  timer=setTimeout(()=>{if(!area.isConnected)return;at++;paint(true);animate()},1800)
+ }
+ function paint(playing=false){
+  if(!playing)stop()
+  q('#playL').disabled=frames.length<2
+  const route=q('#routeL')
+  route.hidden=!frames.length
+  if(frames.length){
+   const [a,b]=transfer()
+   route.innerHTML='<b>'+esc(a)+'</b><span aria-hidden="true"><i></i></span><b>'+esc(b)+'</b>'
+
+  }
   q('#backL').disabled=at<1;q('#forwardL').disabled=at>=frames.length-1
   q('#stepsL').innerHTML=frames.map(([name],n)=>'<button aria-pressed="'+(n===at)+'">'+(n+1)+' · '+esc(name)+'</button>').join('')
   q('#stepsL').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{at=n;paint();q('#stepsL').children[n].focus()})
@@ -265,6 +332,12 @@ function protocols(q,lab,p){
   try{frames=cases[menu.selectedIndex][4](JSON.parse(text.value));at=0;paint()}
   catch(e){frames=[];at=0;paint();out.textContent=e.message}
  }
+ q('#playL').onclick=()=>{
+  if(timer){stop();return}
+  if(at===frames.length-1)at=0
+  paint(true);q('#playL').textContent='Pause';animate()
+ }
+ area.addEventListener('toggle',()=>{if(area.isConnected&&!area.open)stop()})
  q('#backL').onclick=()=>{at--;paint()}
  q('#forwardL').onclick=()=>{at++;paint()}
  text.oninput=()=>{at=0;frames=[];paint()}
@@ -272,6 +345,6 @@ function protocols(q,lab,p){
  area.querySelector('details pre').textContent=JSON.stringify(serviceKit.openapi(p.name,lab?workspace.compute(p.lab,lab[3]).req:{}),null,2)
  start()
 }
-return {stages,valid,mount,scenarios,holdouts}
+return {stages,valid,mount,scenarios,holdouts,change}
 })()
 
